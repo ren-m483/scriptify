@@ -2,6 +2,21 @@
 
 新しい順。日付・版・変更点。
 
+## 0.3.2 — 2026-12-10
+
+GitHub Actions（Ubuntu・Windows・macOS × Python 3.9・3.12 の6通り）で初めて全テストを実行し、見つかった問題を修正。6通りすべて成功。
+
+### 修正
+- PowerShell の部品：試し実行で前の工程の出力を読もうとして失敗していた。読む前に試し実行を終える
+- PowerShell の部品・定期実行の登録・解除：エラー時の Write-Error が "Stop" の設定で例外になり、終了コードが 2 ではなく 1 になっていた。標準エラーへの書き込みに変更
+- 各コマンド（scan_skills・scaffold_layers・check_conventions・measure_tokens・set-owner・bump-version）が、英語版Windows（cp1252）で日本語を表示しようとして止まっていた。表示できない文字は置き換えて続ける
+- set-owner.py：GitHub のユーザー名（URL）と作者名を別々に指定できる（--author）
+
+### CI
+- このリポジトリは Git の SHA-256 形式のため、actions/checkout の代わりに SHA-256 形式で取得する手順を使う
+- ubuntu-latest（Ubuntu 26.04）に Python 3.9 がないため ubuntu-24.04 に固定
+- Windows の確認手順のスクリプトを英数字だけで書く（BOM なしで保存されるため）
+
 ## 0.3.1 — 2026-12-09
 
 ### 修正
