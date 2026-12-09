@@ -15,16 +15,7 @@ jobs:
         python: ["3.9", "3.12"]
     runs-on: ${{ matrix.os }}
     steps:
-      # このリポジトリは SHA-256 形式。actions/checkout は SHA-1 形式で準備してから取得するため失敗する。
-      # そのため、SHA-256 形式で初期化してから取得する（公開リポジトリなので認証は不要）
-      - name: コードを取得（SHA-256 形式）
-        shell: bash
-        run: |
-          git init --object-format=sha256 .
-          git remote add origin "https://github.com/${GITHUB_REPOSITORY}"
-          git fetch --no-tags --depth=1 origin "${GITHUB_SHA}"
-          git checkout --detach FETCH_HEAD
-          git log -1 --format="取得したコミット: %H"
+      - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python }}

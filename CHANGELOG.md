@@ -13,7 +13,7 @@ GitHub Actions（Ubuntu・Windows・macOS × Python 3.9・3.12 の6通り）で�
 - set-owner.py：GitHub のユーザー名（URL）と作者名を別々に指定できる（--author）
 
 ### CI
-- このリポジトリは Git の SHA-256 形式のため、actions/checkout の代わりに SHA-256 形式で取得する手順を使う
+- リポジトリを Git の通常の形式（SHA-1）で作り直し、コード取得を GitHub 標準の actions/checkout に戻した（SHA-256 形式では actions/checkout が動かなかったため）
 - ubuntu-latest（Ubuntu 26.04）に Python 3.9 がないため ubuntu-24.04 に固定
 - Windows の確認手順のスクリプトを英数字だけで書く（BOM なしで保存されるため）
 
