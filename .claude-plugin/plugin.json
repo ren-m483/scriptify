@@ -1,0 +1,19 @@
+{
+  "name": "scriptify",
+  "description": "Audit an agent's skills, find deterministic steps that can become scripts, and design layered (L0-L4) scripts with detailed design docs and implementation plans to cut token usage.",
+  "version": "0.3.1",
+  "author": {
+    "name": "ren-webstep"
+  },
+  "homepage": "https://github.com/ren-m483/scriptify",
+  "repository": "https://github.com/ren-m483/scriptify",
+  "license": "MIT",
+  "keywords": [
+    "skills",
+    "token-reduction",
+    "scripts",
+    "automation",
+    "audit",
+    "design-doc"
+  ]
+}

@@ -1,0 +1,78 @@
+name: test
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:   # GitHub の画面から手動で再実行できるようにする
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python: ["3.9", "3.12"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+
+      - name: Unit tests（各OS専用のテストはそのOSでだけ実行される）
+        shell: bash
+        run: |
+          python -m unittest discover -s tests -v 2>&1 | tee unittest.log
+          test "${PIPESTATUS[0]}" -eq 0
+      - name: 飛ばされたテストの一覧（そのOS専用のテストがここに出ていないことを確認する）
+        if: always()
+        shell: bash
+        run: grep -E "skipped" unittest.log || echo "飛ばされたテストはありません"
+      - name: Script tests
+        run: python tests/test_scripts.py
+      - name: Skill size and layout
+        shell: bash
+        run: |
+          bash tests/test-skill-size.sh
+          bash tests/test-skill-layout.sh
+
+      - name: サンプルのツールを生成して試し実行
+        shell: bash
+        run: |
+          python skills/building-layered-scripts/scripts/scaffold_layers.py --name ci --steps build_mail,draft_outlook:os,check_notify --out "$RUNNER_TEMP/ci"
+          python "$RUNNER_TEMP/ci/run_all.py" --dry-run
+          python skills/building-layered-scripts/scripts/check_conventions.py "$RUNNER_TEMP/ci"
+
+      - name: Windows：日本語の表示と定期実行の登録内容（Windows PowerShell 5.1）
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          # GitHub の Windows は英語環境なので、run_all.py の出力を UTF-8 として受け取る設定にしてから確かめる
+          $env:PYTHONIOENCODING = "utf-8"
+          [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+          $out = & python "$env:RUNNER_TEMP\ci\run_all.py" --dry-run
+          $out | Write-Output
+          if (-not ($out -match "外部操作は行いません")) { throw "PowerShell の部品の日本語が化けています" }
+          $log = Get-Content (Get-ChildItem "$env:RUNNER_TEMP\ci\logs\*.log")[0] -Raw -Encoding UTF8
+          if (-not ($log -match "02_draft_outlook")) { throw "ログに 02_draft_outlook がありません" }
+          $reg = & powershell -NoProfile -ExecutionPolicy Bypass -File "$env:RUNNER_TEMP\ci\scheduler\register_win.ps1" -DryRun
+          $reg | Write-Output
+          if (-not ($reg -match "-X utf8")) { throw "定期実行が UTF-8 モードで登録されません" }
+
+      - name: macOS：AppleScript と定期実行の登録内容
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          osascript "$RUNNER_TEMP/ci/02_draft_outlook_mac.applescript" --dry-run
+          osascript "$RUNNER_TEMP/ci/02_draft_outlook_mac.applescript" | grep "確認モード"
+          python "$RUNNER_TEMP/ci/scheduler/register_mac.py" --dry-run
+
+      - name: 失敗したときの調査用に、生成物・ログ・テスト結果を保存
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: failure-${{ matrix.os }}-py${{ matrix.python }}
+          path: |
+            unittest.log
+            ${{ runner.temp }}/ci
+          if-no-files-found: ignore

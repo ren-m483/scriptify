@@ -1,0 +1,33 @@
+{
+  "name": "scriptify",
+  "version": "0.3.1",
+  "description": "Audit agent skills and turn their deterministic steps into layered scripts to cut token usage.",
+  "author": {
+    "name": "ren-webstep"
+  },
+  "homepage": "https://github.com/ren-m483/scriptify",
+  "repository": "https://github.com/ren-m483/scriptify",
+  "license": "MIT",
+  "keywords": [
+    "skills",
+    "token-reduction",
+    "scripts",
+    "automation"
+  ],
+  "skills": "./skills/",
+  "hooks": {},
+  "interface": {
+    "displayName": "Scriptify",
+    "shortDescription": "Find what your skills can hand off to scripts",
+    "longDescription": "Inventory Claude/Codex skills, classify each step as script / hybrid / AI, and produce detailed design docs and implementation plans for layered scripts (config, parts, check/notify, run-all, scheduler).",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Interactive",
+      "Read",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "スキルを棚卸しして、スクリプト化できるところを探して"
+    ]
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "name": "scriptify",
+  "description": "Marketplace for the scriptify skills plugin",
+  "owner": {
+    "name": "ren-webstep"
+  },
+  "plugins": [
+    {
+      "name": "scriptify",
+      "description": "Turn the deterministic parts of agent skills into layered scripts to cut token usage.",
+      "version": "0.3.1",
+      "source": "./"
+    }
+  ]
+}
