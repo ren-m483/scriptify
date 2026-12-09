@@ -1,5 +1,6 @@
 """scan_skills.py・scaffold_layers.py・check_conventions.py の動作確認。 python3 tests/test_scripts.py"""
 import json
+import os
 import pathlib
 import subprocess
 import sys
@@ -12,7 +13,9 @@ CHECK = ROOT / "skills/building-layered-scripts/scripts/check_conventions.py"
 
 
 def run(*args):
-    return subprocess.run([sys.executable, *map(str, args)], capture_output=True, text=True, encoding="utf-8")
+    # 子プロセスの出力を UTF-8 にそろえる（英語版Windowsでも日本語の判定が化けないように）
+    env = dict(os.environ, PYTHONIOENCODING="utf-8")
+    return subprocess.run([sys.executable, *map(str, args)], capture_output=True, text=True, encoding="utf-8", env=env)
 
 
 def scaffold(out, steps="build_mail,check_notify"):
