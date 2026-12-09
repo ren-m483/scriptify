@@ -56,18 +56,19 @@ jobs:
       - name: Windows：日本語の表示と定期実行の登録内容（Windows PowerShell 5.1）
         if: runner.os == 'Windows'
         shell: powershell
+        # GitHub はこのスクリプトを BOM なしで保存し、Windows PowerShell 5.1 は日本語を読み違えるため、中身は英数字だけで書く
         run: |
-          # GitHub の Windows は英語環境なので、run_all.py の出力を UTF-8 として受け取る設定にしてから確かめる
           $env:PYTHONIOENCODING = "utf-8"
           [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+          $expected = [regex]::Unescape("\u5916\u90e8\u64cd\u4f5c\u306f\u884c\u3044\u307e\u305b\u3093")
           $out = & python "$env:RUNNER_TEMP\ci\run_all.py" --dry-run
           $out | Write-Output
-          if (-not ($out -match "外部操作は行いません")) { throw "PowerShell の部品の日本語が化けています" }
+          if (-not ($out -match [regex]::Escape($expected))) { throw "Japanese output from the PowerShell part is garbled" }
           $log = Get-Content (Get-ChildItem "$env:RUNNER_TEMP\ci\logs\*.log")[0] -Raw -Encoding UTF8
-          if (-not ($log -match "02_draft_outlook")) { throw "ログに 02_draft_outlook がありません" }
+          if (-not ($log -match "02_draft_outlook")) { throw "02_draft_outlook is missing from the log" }
           $reg = & powershell -NoProfile -ExecutionPolicy Bypass -File "$env:RUNNER_TEMP\ci\scheduler\register_win.ps1" -DryRun
           $reg | Write-Output
-          if (-not ($reg -match "-X utf8")) { throw "定期実行が UTF-8 モードで登録されません" }
+          if (-not ($reg -match "-X utf8")) { throw "The scheduled task is not registered in UTF-8 mode" }
 
       - name: macOS：AppleScript と定期実行の登録内容
         if: runner.os == 'macOS'
