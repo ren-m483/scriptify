@@ -2,6 +2,15 @@
 
 新しい順。日付・版・変更点。
 
+## 未リリース
+
+### 変更
+- README を利用者向けに書き直した（できること・インストール・使い方・安全のための約束・よくある質問）。開発者向けの内容は CONTRIBUTING.md に移した
+- 旧形式のコマンド（commands/）を削除した。Claude のアプリにマーケットプレイスから入れると、同じスキルが一覧に二重に並ぶため。Claude Code ではスキル名で呼び出せる
+
+### 追加
+- scripts/build-plugin.py：Claude のアプリにアップロードできる scriptify.plugin を作る
+
 ## 0.3.2 — 2026-12-10
 
 GitHub Actions（Ubuntu・Windows・macOS × Python 3.9・3.12 の6通り）で初めて全テストを実行し、見つかった問題を修正。6通りすべて成功。

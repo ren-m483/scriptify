@@ -24,5 +24,5 @@
 - テスト用のシナリオや作成ログは `skills/` に置かず、`tests/` に置く
 - 外部ライブラリへの依存を追加しない
 - 生成テンプレート（`scaffold_layers.py`）を変えたら、生成結果が `check_conventions.py` でエラー0件になることを確認する
-- 変更後は `tests/` のテストをすべて実行する（`python3 -m unittest discover -s tests` と README の Testing 節）
+- 変更後は `tests/` のテストをすべて実行する（手順は CONTRIBUTING.md の「テスト」）
 - 版を上げるときは `scripts/bump-version.py` を使い、CHANGELOG.md に変更点を書く
