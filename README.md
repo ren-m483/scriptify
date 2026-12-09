@@ -1,5 +1,7 @@
 # scriptify
 
+[![test](https://github.com/ren-m483/scriptify/actions/workflows/test.yml/badge.svg)](https://github.com/ren-m483/scriptify/actions/workflows/test.yml)
+
 **AIエージェントのSkillsを棚卸しし、毎回AIがやっている「決まった処理」をスクリプトに置き換えて、トークン消費を減らすためのスキル集です。**
 
 Claude Code・Codexなど、[Agent Skills](https://agentskills.io) に対応したエージェントで使えます。
