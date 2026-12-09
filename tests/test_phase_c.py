@@ -113,7 +113,7 @@ class TestScheduler(unittest.TestCase):  # T-12
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("com.user.demo-tool", result.stdout)
         self.assertIn(sys.executable, result.stdout)
-        self.assertIn(str(self.out / "run_all.py"), result.stdout)
+        self.assertIn(str(self.out.resolve() / "run_all.py"), result.stdout)  # Windows の短い名前（RUNNER~1）を正式な名前にそろえる
         self.assertIn("<integer>7</integer>", result.stdout)   # Hour
         self.assertIn("<integer>45</integer>", result.stdout)  # Minute
         self.assertIn("<integer>0</integer>", result.stdout)   # 日曜は launchd では 0

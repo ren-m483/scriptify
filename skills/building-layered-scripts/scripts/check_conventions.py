@@ -262,6 +262,9 @@ def print_report(findings: list[Finding]) -> None:
 
 
 def main() -> int:
+    for stream in (sys.stdout, sys.stderr):  # 日本語を表示できない環境（英語版Windowsなど）でも止まらないようにする
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(errors="replace")
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("folder", help="scaffold_layers.py で作ったツールのフォルダ")
     parser.add_argument("--strict", action="store_true", help="TODO(scriptify) の残りもエラーにする（完成前の最終確認用）")

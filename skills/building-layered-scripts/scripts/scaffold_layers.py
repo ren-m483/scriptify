@@ -321,14 +321,16 @@ function Get-InputData {
 }
 
 try {
-    $inputData = Get-InputData
+    # 試し実行では前の工程の出力ファイルができていないので、読む前に終える
     if ($DryRun) { Write-Output "[dry-run] @@STEP@@: 外部操作は行いません"; exit 0 }
+    $inputData = Get-InputData
     # TODO(scriptify): 処理を実装する（例: $outlook = New-Object -ComObject Outlook.Application）
     # 送信・削除など元に戻せない操作は if ($Execute) { ... } の中にだけ書く（規約 R8）
     Write-Output "@@STEP@@: 完了しました"
     exit 0
 } catch {
-    Write-Error "@@STEP@@ でエラーが発生しました: $($_.Exception.Message)"
+    # Write-Error は "Stop" の設定ではそれ自体が例外になり、終了コードが 1 になってしまうため使わない（規約 R6）
+    [Console]::Error.WriteLine("@@STEP@@ でエラーが発生しました: $($_.Exception.Message)")
     exit 2
 }
 '''
@@ -547,7 +549,7 @@ try {
     Write-Output "登録しました。フォルダを移動したときは、もう一度このスクリプトを実行してください。"
     exit 0
 } catch {
-    Write-Error "定期実行の登録に失敗しました: $($_.Exception.Message)"
+    [Console]::Error.WriteLine("定期実行の登録に失敗しました: $($_.Exception.Message)")
     exit 2
 }
 '''
@@ -572,7 +574,7 @@ try {
     Write-Output "@@NAME@@ の定期実行を解除しました。"
     exit 0
 } catch {
-    Write-Error "解除に失敗しました: $($_.Exception.Message)"
+    [Console]::Error.WriteLine("解除に失敗しました: $($_.Exception.Message)")
     exit 2
 }
 '''
@@ -783,6 +785,9 @@ def parse_steps(raw_steps: str) -> list[tuple[str, str, bool]]:
 
 
 def main() -> int:
+    for stream in (sys.stdout, sys.stderr):  # 日本語を表示できない環境（英語版Windowsなど）でも止まらないようにする
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(errors="replace")
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--name", required=True, help="ツールの名前（英小文字とハイフン。例: telework-mail）")
     parser.add_argument("--steps", required=True, help="工程を実行順にカンマ区切り。OS別は name:os")

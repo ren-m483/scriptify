@@ -101,6 +101,9 @@ def print_report(r: dict) -> None:
 
 
 def main() -> int:
+    for stream in (sys.stdout, sys.stderr):  # 日本語を表示できない環境（英語版Windowsなど）でも止まらないようにする
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(errors="replace")
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("folder", nargs="?", help="SKILL.old.md と SKILL.md があるスキルのフォルダ")
     parser.add_argument("--old", help="置き換え前の SKILL.md")

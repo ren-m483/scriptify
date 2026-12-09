@@ -18,6 +18,9 @@ PLACEHOLDER = "YOUR_NAME"
 
 
 def main() -> int:
+    for stream in (sys.stdout, sys.stderr):  # 日本語を表示できない環境（英語版Windowsなど）でも止まらないようにする
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(errors="replace")
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--owner", required=True, help="GitHubのユーザー名（例: taro-yamada）")
     parser.add_argument("--author", help="作者として表示する名前（ニックネーム可）。省くとユーザー名と同じ")

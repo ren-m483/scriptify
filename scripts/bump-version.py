@@ -33,6 +33,9 @@ def set_version(path: Path, new: str, in_marketplace: bool) -> None:
 
 
 def main() -> int:
+    for stream in (sys.stdout, sys.stderr):  # 日本語を表示できない環境（英語版Windowsなど）でも止まらないようにする
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(errors="replace")
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("version", help="新しいバージョン（例: 0.3.0）")
     parser.add_argument("--dry-run", action="store_true")

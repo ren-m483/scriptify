@@ -307,6 +307,9 @@ def render_table(results: list[dict], rows: list[dict], mode: str, usage_days: i
 
 
 def main() -> int:
+    for stream in (sys.stdout, sys.stderr):  # 日本語を表示できない環境（英語版Windowsなど）でも止まらないようにする
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(errors="replace")
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--root", action="append", help="検索するフォルダ（複数指定可）。指定すると既定の場所は使わない")
     parser.add_argument("--out", default="./scriptify-report", help="出力フォルダ")
