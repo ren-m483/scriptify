@@ -54,7 +54,7 @@ class TestInventory(unittest.TestCase):
         make_skill(self.skills, "split", "本文 " * 200)
         data, table = self.scan()
         self.assertLess(data["split"]["description_tokens"], data["split"]["body_tokens"])
-        self.assertIn("常時", table)
+        self.assertIn("常に読み込まれる量", table)  # v0.4.0 から「常時」は表の上の集計に出す
 
     def test_usage_is_counted_from_transcripts(self):  # T-10
         make_skill(self.skills, "used", "1. run\n2. copy")

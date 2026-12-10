@@ -2,13 +2,28 @@
 
 新しい順。日付・版・変更点。
 
-## 未リリース
-
-### 変更
-- README を利用者向けに書き直した（できること・インストール・使い方・安全のための約束・よくある質問）。開発者向けの内容は CONTRIBUTING.md に移した
-- 旧形式のコマンド（commands/）を削除した。Claude のアプリにマーケットプレイスから入れると、同じスキルが一覧に二重に並ぶため。Claude Code ではスキル名で呼び出せる
+## 0.4.0 — 2026-12-10
 
 ### 追加
+- adopting-third-party-skills：他の人のスキルを、ライセンスを確かめてから別名の自分用の版にする（fork_skill.py）。出どころの記録（UPSTREAM.json・ATTRIBUTION.md）と、元のスキルの変化を確かめる check_upstream.py
+- finding-repeated-requests：会話の記録から、言い回しが似た依頼を数えて、スキルにする候補を出す（find_repeated_requests.py。了承を得てから、利用者の依頼の文だけを読む。--redact で伏せ字）
+- 棚卸し：持ち主（自作・Anthropic・作者名・不明）と書き換えの可否の列。自分の作者名は `~/.config/scriptify/config.json` の `my_names` か環境変数 `SCRIPTIFY_MY_NAMES`
+- 棚卸し：スキルの種類（手順型・心構え型・参照型・混合）と、1回あたりの削減上限（式は judgement-criteria.md の3章）
+- 棚卸し：`--compare` で前回の結果と比べる（増えた・なくなった・新しく High になったスキル）。SKILL.md に月1回の定期的な棚卸しの手順
+- outline_skill.py：候補スキルの見出し・番号付きの手順・コマンドだけを出し、本文を全部読まずに工程を判定できるようにする
+- 行動テスト（tests/skill-evals/）：Claude Code を scriptify あり・なしで動かして採点する。採点の仕組みは AI を呼ばないテストで確認
+- 完成例（examples/git-workspace/）：superpowers の2つのスキルを、棚卸し → 設計 → 計画 → 実装まで通しで行った例。使用時に読む量 3,549 → 371 トークン
+- 棚卸し報告の見本（references/example-audit-report.md）
+- README.en.md（英語版）
+- 各 SKILL.md に license と「最後に書くこと」（確かめていないこと・リスク）を追加。棚卸しのスキルに argument-hint（quick / standard / deep）
+- measure_tokens.py：`--old` に複数のファイルを指定できる（複数のスキルを1つにまとめた場合）
+
+### 変更
+- 棚卸しの点数：コードの行数ではなく、コマンドの行数で数える（説明用のコード例で点数が上がらないように）。心構え型は大きく下げる
+- 棚卸しの既定（standard）は、High と Medium の上位10件だけを表に載せる
+- measure_tokens.py の差の表示を「32 減」「5 増」の形にした
+- README を利用者向けに書き直した（できること・インストール・使い方・安全のための約束・よくある質問）。開発者向けの内容は CONTRIBUTING.md に移した
+- 旧形式のコマンド（commands/）を削除した。Claude のアプリにマーケットプレイスから入れると、同じスキルが一覧に二重に並ぶため。Claude Code ではスキル名で呼び出せる
 - scripts/build-plugin.py：Claude のアプリにアップロードできる scriptify.plugin を作る
 
 ## 0.3.2 — 2026-12-10

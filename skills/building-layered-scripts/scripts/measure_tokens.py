@@ -4,6 +4,7 @@
 使い方:
   python3 measure_tokens.py <スキルのフォルダ> [--uses-per-month N] [--json]
   python3 measure_tokens.py --old SKILL.old.md --new SKILL.md [--uses-per-month N]
+  python3 measure_tokens.py --old a/SKILL.md b/SKILL.md --new SKILL.md   （複数のスキルを1つにまとめた場合は合計で比べる）
   （フォルダを指定すると、中の SKILL.old.md と SKILL.md を比べる）
 
 出力: 常時（description）と使用時（本文）の推定トークンの新旧と差。
@@ -76,13 +77,14 @@ def split(text: str) -> tuple[str, str]:
     return parse_frontmatter(match.group(1)).get("description", ""), text[match.end():]
 
 
-def measure(old_path: Path, new_path: Path, uses: int | None) -> dict:
-    old_description, old_body = split(old_path.read_text(encoding="utf-8"))
+def measure(old_paths: Path | list[Path], new_path: Path, uses: int | None) -> dict:
+    old_paths = [old_paths] if isinstance(old_paths, Path) else list(old_paths)
+    old_parts = [split(path.read_text(encoding="utf-8")) for path in old_paths]
     new_description, new_body = split(new_path.read_text(encoding="utf-8"))
     report = {
-        "old": str(old_path), "new": str(new_path),
-        "description_old": est_tokens(old_description), "description_new": est_tokens(new_description),
-        "body_old": est_tokens(old_body), "body_new": est_tokens(new_body),
+        "old": ", ".join(map(str, old_paths)), "new": str(new_path),
+        "description_old": sum(est_tokens(d) for d, _ in old_parts), "description_new": est_tokens(new_description),
+        "body_old": sum(est_tokens(b) for _, b in old_parts), "body_new": est_tokens(new_body),
     }
     report["description_saved"] = report["description_old"] - report["description_new"]
     report["body_saved"] = report["body_old"] - report["body_new"]
@@ -91,10 +93,14 @@ def measure(old_path: Path, new_path: Path, uses: int | None) -> dict:
     return report
 
 
+def _change(saved: int) -> str:
+    return f"{saved:,} 減" if saved >= 0 else f"{-saved:,} 増"
+
+
 def print_report(r: dict) -> None:
     print(f"比較: {r['old']} → {r['new']}")
-    print(f"常時（description）: {r['description_old']:,} → {r['description_new']:,}（{r['description_saved']:+,} 減）")
-    print(f"使用時（本文）    : {r['body_old']:,} → {r['body_new']:,}（{r['body_saved']:+,} 減）")
+    print(f"常時（description）: {r['description_old']:,} → {r['description_new']:,}（{_change(r['description_saved'])}）")
+    print(f"使用時（本文）    : {r['body_old']:,} → {r['body_new']:,}（{_change(r['body_saved'])}）")
     if r["monthly_saved"] is not None:
         print(f"月あたりの推定削減: {r['monthly_saved']:,} トークン（使用時の差 × {r['uses_per_month']} 回）")
     print("※ 推定値。AIがツールを何度も呼んでいた分の削減は含まない。新旧で同じ依頼をして比べる測定と併用してください。")
@@ -106,19 +112,19 @@ def main() -> int:
             stream.reconfigure(errors="replace")
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("folder", nargs="?", help="SKILL.old.md と SKILL.md があるスキルのフォルダ")
-    parser.add_argument("--old", help="置き換え前の SKILL.md")
+    parser.add_argument("--old", nargs="+", help="置き換え前の SKILL.md（複数可）")
     parser.add_argument("--new", help="置き換え後の SKILL.md")
     parser.add_argument("--uses-per-month", type=int, help="月あたりの利用回数（scan_skills.py --usage-days 30 の値など）")
     parser.add_argument("--json", action="store_true", help="結果をJSONで出す")
     args = parser.parse_args()
     if args.folder:
-        old_path, new_path = Path(args.folder) / "SKILL.old.md", Path(args.folder) / "SKILL.md"
+        old_path, new_path = [Path(args.folder) / "SKILL.old.md"], Path(args.folder) / "SKILL.md"
     elif args.old and args.new:
-        old_path, new_path = Path(args.old), Path(args.new)
+        old_path, new_path = [Path(p) for p in args.old], Path(args.new)
     else:
         print("スキルのフォルダか、--old と --new を指定してください。", file=sys.stderr)
         return 2
-    for path in (old_path, new_path):
+    for path in (*old_path, new_path):
         if not path.is_file():
             print(f"{path} が見つかりません。\n→ 置き換え前のファイルは SKILL.old.md として残しておく決まりです（building-layered-scripts）。",
                   file=sys.stderr)

@@ -78,3 +78,35 @@ jobs:
             unittest.log
             ${{ runner.temp }}/ci
           if-no-files-found: ignore
+
+  # スキルの行動テスト（AIを実際に呼ぶ）。利用量がかかるため、手動で実行したときだけ、
+  # リポジトリに ANTHROPIC_API_KEY が登録されている場合に動く。
+  skill-evals:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: APIキーの確認
+        id: key
+        shell: bash
+        run: |
+          if [ -z "$ANTHROPIC_API_KEY" ]; then
+            echo "ANTHROPIC_API_KEY が登録されていないため、行動テストを省きます。"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Claude Code のインストール
+        if: steps.key.outputs.skip != 'true'
+        run: npm install -g @anthropic-ai/claude-code
+      - name: 行動テスト（scriptify あり・なし）
+        if: steps.key.outputs.skip != 'true'
+        run: python tests/skill-evals/run_evals.py --out eval-results
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.key.outputs.skip != 'true'
+        with:
+          name: eval-results
+          path: eval-results/

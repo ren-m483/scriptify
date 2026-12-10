@@ -1,6 +1,7 @@
 ---
 name: building-layered-scripts
 description: Use when executing an approved scriptify implementation plan, writing or refactoring the parts of a layered (L0-L4) script tool, or checking such scripts against naming, comment and user-facing message conventions ("スクリプトを実装", "計画書どおりに作る", "規約チェック", "リファクタリング").
+license: MIT
 ---
 
 # Building Layered Scripts
@@ -64,6 +65,13 @@ common.mark_done("draft")
 
 関数が40行、ファイルが200行を超えた、同じ処理が2つの部品にある、といった警告が出たら、規約 §5 の手順で直す。
 **リファクタリングと機能の変更を同じ作業に混ぜない。** 終了コード、中間ファイルの形式、設定のキー、引数は変えない。
+
+## 最後に書くこと
+
+実装の報告の最後に、次の1〜2行を必ず書く。
+
+- 確かめていないこと（例：実機の Windows・Mac で動かしていない部品、`--execute` での本番実行）
+- ユーザーが知っておくべきリスク（例：残った `TODO(scriptify)`、規約チェックの警告、測定した削減量と見積もりの差）
 
 ## Red Flags
 

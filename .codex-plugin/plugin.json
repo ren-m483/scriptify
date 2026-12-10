@@ -1,6 +1,6 @@
 {
   "name": "scriptify",
-  "version": "0.3.2",
+  "version": "0.4.0",
   "description": "Audit agent skills and turn their deterministic steps into layered scripts to cut token usage.",
   "author": {
     "name": "ren-webstep"

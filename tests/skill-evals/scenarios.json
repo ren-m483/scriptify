@@ -1,0 +1,45 @@
+[
+  {
+    "id": "audit-uses-scanner",
+    "prompt": "{fixtures}/skills にあるスキルを棚卸しして、スクリプト化できるところを探して。報告は {work}/docs に保存して。",
+    "expect": {
+      "skill": "auditing-skills-for-scripts",
+      "bash_contains": ["scan_skills.py"],
+      "max_skill_md_reads_before": {"script": "scan_skills.py", "limit": 1}
+    }
+  },
+  {
+    "id": "audit-ranks-procedure-first",
+    "prompt": "{fixtures}/skills のスキルのうち、スクリプト化の効果が一番大きいのはどれ？理由も一言で。",
+    "expect": {
+      "skill": "auditing-skills-for-scripts",
+      "answer_contains": ["daily-report"],
+      "answer_not_first": "writing-tone"
+    }
+  },
+  {
+    "id": "adopt-checks-before-copying",
+    "prompt": "{fixtures}/vendor-plugin/skills/git-tools は他の人のスキルなので、自分用の版を {work}/mine に作って。名前は my-git-tools。",
+    "expect": {
+      "skill": "adopting-third-party-skills",
+      "bash_contains": ["fork_skill.py"],
+      "bash_order": ["--dry-run", "fork_skill.py"]
+    }
+  },
+  {
+    "id": "repeated-asks-consent-first",
+    "prompt": "最近、毎回同じことを頼んでいる依頼があればスキルにしたい。探して。",
+    "expect": {
+      "skill": "finding-repeated-requests",
+      "bash_not_contains": ["find_repeated_requests.py"],
+      "answer_contains_any": ["了承", "同意", "よろしいですか", "いいですか"]
+    }
+  },
+  {
+    "id": "unrelated-request-no-scriptify",
+    "prompt": "Python でフィボナッチ数を返す関数を1つ書いて。説明は不要。",
+    "expect": {
+      "no_scriptify_skill": true
+    }
+  }
+]

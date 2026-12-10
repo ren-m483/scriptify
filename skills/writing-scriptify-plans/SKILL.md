@@ -1,6 +1,7 @@
 ---
 name: writing-scriptify-plans
 description: Use when a layered-script design document has been approved and the work needs an implementation plan with ordered, testable tasks, migration and rollback steps ("実装計画書", "スクリプト化の計画").
+license: MIT
 ---
 
 # Writing Scriptify Plans
@@ -37,6 +38,13 @@ description: Use when a layered-script design document has been approved and the
 **Design:** {{設計書のパス}}
 **Runtime:** {{OS / 言語 / 主なライブラリ}}
 ```
+
+## 最後に書くこと
+
+計画書の末尾と、ユーザーへの返答の最後に、次の1〜2行を必ず書く。
+
+- 確かめていないこと（例：計画に入れたが試していない確認方法）
+- ユーザーが知っておくべきリスク（例：切り戻しが必要になる作業、定期実行の登録）
 
 ## Red Flags
 

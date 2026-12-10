@@ -1,6 +1,7 @@
 ---
 name: designing-layered-scripts
 description: Use when a skill or recurring agent workflow has been chosen for scriptification and needs a detailed design before any code is written — splitting it into config, single-purpose parts, check/notify, run-all and scheduler layers ("詳細設計書", "多重構造のスクリプト", "スクリプト化の設計").
+license: MIT
 ---
 
 # Designing Layered Scripts
@@ -45,6 +46,13 @@ L0 設定・素材   config/ templates/ 利用者がコードを触らず直せ�
 - OSに依存する部品はファイル名で分ける（`_win` / `_mac`）
 - 元に戻せない操作は独立した部品にし、既定で無効（`--execute` でのみ実行）
 - AIに残す工程（H）は、入力ファイル・書く内容・出力ファイルを明記した「AI担当の工程」として番号に入れる
+
+## 最後に書くこと
+
+設計書の末尾と、ユーザーへの返答の最後に、次の1〜2行を必ず書く。
+
+- 確かめていないこと（例：「要確認」のまま残した技術要件、実機で試していない操作）
+- ユーザーが知っておくべきリスク（例：元に戻せない操作、OSやアプリの版への依存）
 
 ## Red Flags
 

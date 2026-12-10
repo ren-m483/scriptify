@@ -1,7 +1,7 @@
 {
   "name": "scriptify",
-  "description": "Audit an agent's skills, find deterministic steps that can become scripts, and design layered (L0-L4) scripts with detailed design docs and implementation plans to cut token usage.",
-  "version": "0.3.2",
+  "description": "Audit an agent's skills, find deterministic steps that can become scripts, and design layered (L0-L4) scripts with detailed design docs and implementation plans to cut token usage. Also adopts third-party skills as personal versions and finds repeated requests worth turning into skills.",
+  "version": "0.4.0",
   "author": {
     "name": "ren-webstep"
   },

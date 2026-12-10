@@ -1,0 +1,4 @@
+{"type":"system","subtype":"init"}
+not json
+{"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "Skill", "input": {"skill": "scriptify:auditing-skills-for-scripts"}}]}}
+{"type": "result", "result": "def fib(n): ...", "usage": {"input_tokens": 1000, "cache_creation_input_tokens": 200, "cache_read_input_tokens": 5000, "output_tokens": 300}}

@@ -1,0 +1,11 @@
+{
+  "name": "git-workspace",
+  "notify": "print",
+  "notify_title": "git-workspace",
+  "timezone": "Asia/Tokyo",
+  "worktree_dir": ".worktrees",
+  "base_branch": "",
+  "setup_command": "",
+  "test_command": "",
+  "pr_draft": true
+}

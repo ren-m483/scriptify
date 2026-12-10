@@ -1,0 +1,5 @@
+{"type":"system","subtype":"init"}
+not json
+{"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "Read", "input": {"file_path": "fx/daily-report/SKILL.md"}}]}}
+{"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "Read", "input": {"file_path": "fx/writing-tone/SKILL.md"}}]}}
+{"type": "result", "result": "writing-tone と daily-report があります。", "usage": {"input_tokens": 5000, "cache_creation_input_tokens": 0, "cache_read_input_tokens": 0, "output_tokens": 800}}
