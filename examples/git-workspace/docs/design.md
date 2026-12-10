@@ -114,4 +114,4 @@
 | 別のツール（IDE など）が作った worktree の場所と食い違う | 01 は git の情報だけで判定し、場所の決まりは設定で変えられる |
 | 片付け方を AI が勝手に選ぶ | 新しい SKILL.md の手順と Red Flags で、ユーザーが選ぶことを明記 |
 
-確かめていないこと：Windows・macOS での実行（テストは Linux で実施）、gh での PR 作成（テストでは実行していない）。
+確かめていないこと：gh での PR 作成（テストでは実行していない）。Windows・macOS・Linux での実行は GitHub Actions の通しのテストで確認済み。
