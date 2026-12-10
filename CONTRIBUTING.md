@@ -18,6 +18,8 @@ skills/
 .claude-plugin/   Claude（アプリ・Claude Code）用のプラグイン定義とマーケットプレイス定義
 .codex-plugin/    Codex 用のプラグイン定義
 scripts/          公開用の補助（build-plugin.py・set-owner.py・bump-version.py）
+cli/              npx で使うインストーラー（scriptify-skills.mjs。外部パッケージなし）
+package.json      npm 用の定義（公開するのは cli/・skills/・LICENSE・README だけ）
 tests/            テスト（skill-evals/ は AI を実際に呼ぶ行動テスト）
 .github/          GitHub Actions（Ubuntu・Windows・macOS × Python 3.9・3.12）
 examples/         完成例（git-workspace：棚卸し〜実装までの通しの例）
@@ -60,12 +62,13 @@ GitHub では、Actions の画面から手動で実行したときだけ動き�
 
 ## 新しい版を出す
 
-1. 版を上げる：`python3 scripts/bump-version.py 0.4.0`（3つのプラグイン定義をまとめて更新）
+1. 版を上げる：`python3 scripts/bump-version.py 0.5.0`（プラグイン定義と package.json をまとめて更新）
 2. [CHANGELOG.md](CHANGELOG.md) に変更点を書く
 3. テストをすべて実行して、push する
 4. GitHub Actions がすべて成功したことを確かめる
-5. アプリ用のファイルを作る：`python3 scripts/build-plugin.py`（`dist/scriptify.plugin` ができる）
-6. GitHub の Releases で新しいリリースを作り、`dist/scriptify.plugin` を添付する
+5. 配るファイルを作る：`node cli/scriptify-skills.mjs zip --out dist/skills`（スキルごとの zip）、`python3 scripts/build-plugin.py`（`dist/scriptify.plugin`）
+6. GitHub の Releases で新しいリリースを作り、`dist/skills/*.zip` と `dist/scriptify.plugin` を添付する
+7. npm に公開する：`npm login` のあと `npm publish`（初回は npm のアカウントが必要。`npm pack --dry-run` で中身を確かめてから）
 
 マーケットプレイスから入れている人は、Claude Code なら `/plugin marketplace update scriptify` で新しい版を受け取れます。
 

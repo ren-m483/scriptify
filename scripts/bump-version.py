@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-MANIFESTS = [".claude-plugin/plugin.json", ".codex-plugin/plugin.json"]
+MANIFESTS = [".claude-plugin/plugin.json", ".codex-plugin/plugin.json", "package.json"]
 MARKETPLACE = ".claude-plugin/marketplace.json"
 
 

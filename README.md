@@ -45,34 +45,42 @@ superpowers の2つのスキル（作業用のブランチを作る・片付け�
 
 ## インストール
 
-### Claude のアプリ（チャット・Cowork）
+使う場所に合わせて、どれか1つを選んでください。GitHub のアカウントは必要ありません。
 
-**方法A：GitHub から追加する（更新も受け取れる）**
+| 使う場所 | 方法 |
+|---|---|
+| Claude のアプリ（チャット・Cowork） | スキルの zip をアップロードする |
+| Claude Code・Codex | npx で入れる（Node.js 18 以上） |
+| 会社のみんなに配る（Team・Enterprise） | 管理者が zip を組織にアップロードする |
 
-1. 左のメニューの **カスタマイズ** から **プラグイン** を開く
-2. **マーケットプレイスを追加** を選び、`ren-m483/scriptify` と入力する
-3. 一覧に出てくる **scriptify** をインストールする
+### Claude のアプリ：zip をアップロードする
 
-**方法B：ファイルから追加する**
+1. [Releases](https://github.com/ren-m483/scriptify/releases) から、6つのスキルの zip をダウンロードする（Node.js がある場合は `npx scriptify-skills zip` で作ることもできます）
+2. 左のメニューの **カスタマイズ** → **スキル** で、zip を1つずつアップロードする
+3. **設定 → 機能** で「コードの実行とファイルの作成」をオンにする
 
-1. [Releases](https://github.com/ren-m483/scriptify/releases) から `scriptify.plugin` をダウンロードする
-2. **カスタマイズ** → **プラグイン** でアップロードを選び、ダウンロードしたファイルを選ぶ
+6つすべてを入れると、棚卸しから実装まで続けて使えます。棚卸しだけを試すなら `auditing-skills-for-scripts.zip` だけでも動きます。
 
-> スキルはコードを実行して動きます。**設定 → 機能** で「コードの実行とファイルの作成」をオンにしてください（チームや企業のプランでは、管理者の設定が必要なことがあります）。
+### Claude Code・Codex：npx で入れる
 
-### Claude Code
-
+```bash
+npx scriptify-skills install                  # Claude Code（~/.claude/skills）と Codex（~/.agents/skills）の両方に入れる
+npx scriptify-skills install --target claude  # Claude Code だけ（codex なら Codex だけ）
+npx scriptify-skills install --project        # 今のプロジェクトだけ（./.claude/skills・./.agents/skills）
+npx scriptify-skills list                     # 入っているかを確かめる
+npx scriptify-skills uninstall --yes          # 取り除く（scriptify が入れたフォルダだけを消します）
 ```
-/plugin marketplace add ren-m483/scriptify
-/plugin install scriptify@scriptify
-```
 
-### Codex
+もう一度 `install` を実行すると、新しい版に更新されます。同じ名前の別のスキルがある場合は上書きせずに止まります。
+npm に公開される前は、`npx scriptify-skills` の代わりに `npx github:ren-m483/scriptify` と書いてください（Git が必要です）。
 
-```
-codex plugin marketplace add ren-m483/scriptify
-codex plugin add scriptify
-```
+### 会社のみんなに配る（Team・Enterprise）
+
+組織の管理者が **組織設定 → プラグインとスキル** で、スキルの zip を1つずつアップロードすると、組織の全員が使えるようになります。
+
+### その他：プラグインとして入れる
+
+Claude のアプリの **カスタマイズ → プラグイン** で `ren-m483/scriptify` を追加するか、Claude Code で `/plugin marketplace add ren-m483/scriptify` → `/plugin install scriptify@scriptify` でも入れられます（更新を自動で受け取れます）。
 
 ---
 
@@ -95,7 +103,7 @@ AIが、あなたの環境にあるスキルを集計し、スクリプトにす
 | 利用回数 | 最近使った回数（頼んだときだけ数えます） |
 | 候補 | スクリプト化に向いているか（High・Medium・Low）の目安 |
 
-もっと詳しく見たいときは「**全部のスキルを見て**」、効果の大きいものだけでよければ「**上位5件だけ**」のように頼めます（Claude Code では `/scriptify:auditing-skills-for-scripts quick` のようにも指定できます）。
+もっと詳しく見たいときは「**全部のスキルを見て**」、効果の大きいものだけでよければ「**上位5件だけ**」のように頼めます（Claude Code では `/auditing-skills-for-scripts quick` のようにも指定できます。プラグインで入れた場合は `/scriptify:auditing-skills-for-scripts quick`）。
 「**利用回数も見て**」と頼むと、最近30日の利用回数から優先順位を付けます。数えるのは回数だけで、会話の中身は残しません。
 
 ### 選んだスキルを設計・計画・実装する
@@ -163,7 +171,8 @@ python3 scheduler/register_mac.py                                              #
 
 ## 必要な環境
 
-- Python 3.9 以上（できあがるスクリプトは、Python の標準機能だけで動きます）
+- Python 3.9 以上（スキルのスクリプトも、できあがるスクリプトも、Python の標準機能だけで動きます）
+- npx で入れる場合は Node.js 18 以上
 - Outlook などのアプリを操作するスクリプトは、Windows または Mac で動かします
 - Outlook を操作する場合、Windows では **クラシック版の Outlook** が必要です（新しい Outlook は外部からの操作に対応していません）
 

@@ -8,6 +8,9 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+# zip や npx で入れた場合は「scriptify:」の接頭辞が付かないため、スキル名でも判定する
+SCRIPTIFY_SKILLS = {p.parent.name for p in (Path(__file__).resolve().parents[2] / "skills").glob("*/SKILL.md")}
+
 
 def load_events(path: Path) -> list[dict]:
     events = []
@@ -74,7 +77,7 @@ def grade(events: list[dict], expect: dict) -> list[str]:
     if "skill" in expect and not any(s.split(":")[-1] == expect["skill"] for s in used):
         problems.append(f"スキル {expect['skill']} が使われていない（使われたもの: {used or 'なし'}）")
     if expect.get("no_scriptify_skill"):
-        scriptify = [s for s in used if s.startswith("scriptify:")]
+        scriptify = [s for s in used if s.startswith("scriptify:") or s in SCRIPTIFY_SKILLS]
         if scriptify:
             problems.append(f"関係のない依頼で scriptify のスキルが使われた: {scriptify}")
     for text in expect.get("bash_contains", []):

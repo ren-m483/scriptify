@@ -1,0 +1,36 @@
+{
+  "name": "scriptify-skills",
+  "version": "0.5.0",
+  "description": "スキルの決まった作業を見つけて多層構造のスクリプトにする scriptify のスキル集を、Claude Code・Codex に入れる／Claude のアプリ用の zip を作る",
+  "type": "module",
+  "bin": {
+    "scriptify-skills": "cli/scriptify-skills.mjs"
+  },
+  "files": [
+    "cli/",
+    "skills/",
+    "!**/__pycache__/**",
+    "!**/*.pyc",
+    "!**/.DS_Store",
+    "LICENSE",
+    "README.md",
+    "README.en.md"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "claude",
+    "codex",
+    "agent-skills",
+    "skills",
+    "token-reduction"
+  ],
+  "author": "ren-webstep",
+  "license": "MIT",
+  "homepage": "https://github.com/ren-m483/scriptify",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ren-m483/scriptify.git"
+  }
+}

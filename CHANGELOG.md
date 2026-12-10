@@ -2,6 +2,20 @@
 
 新しい順。日付・版・変更点。
 
+## 0.5.0 — 2026-12-10
+
+### 追加
+- npx で入れられるようにした（package.json と cli/scriptify-skills.mjs。Node.js の標準機能だけで動く）
+  - `install`：Claude Code（~/.claude/skills）と Codex（~/.agents/skills）に入れる。`--target`・`--project`・`--skills`・`--dry-run`
+  - `list`・`uninstall`（`--yes` を付けたときだけ、scriptify が入れたフォルダだけを消す）
+  - `zip`：Claude のアプリにアップロードできる zip をスキルごとに作る
+  - 同じ名前の別のスキルは上書きしない（`--force` で上書き）。入れたスキルには LICENSE と目印のファイルを付ける
+- README：インストールの方法を「zip」「npx」「組織に配る」を中心に書き直した（プラグインはその他の方法として残した）
+
+### 変更
+- 行動テストの採点：zip や npx で入れた場合（スキル名に「scriptify:」が付かない）も、scriptify のスキルとして判定する
+- bump-version.py：package.json の版もそろえる
+
 ## 0.4.0 — 2026-12-10
 
 ### 追加

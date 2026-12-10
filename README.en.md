@@ -44,34 +44,34 @@ Two superpowers skills (creating and finishing a git worktree branch) were turne
 
 ## Install
 
-### Claude apps (chat and Cowork)
+Pick one. No GitHub account is needed.
 
-**Option A: add from GitHub (receives updates)**
+### Claude apps (chat and Cowork): upload the skill zips
 
-1. Open **Customize** → **Plugins** in the left menu
-2. Choose **Add marketplace** and enter `ren-m483/scriptify`
-3. Install **scriptify** from the list
+1. Download the six skill zips from [Releases](https://github.com/ren-m483/scriptify/releases) (or build them with `npx scriptify-skills zip`)
+2. Upload them one by one in **Customize** → **Skills**
+3. Turn on "Code execution and file creation" in **Settings → Capabilities**
 
-**Option B: add from a file**
+### Claude Code and Codex: install with npx (Node.js 18+)
 
-1. Download `scriptify.plugin` from [Releases](https://github.com/ren-m483/scriptify/releases)
-2. In **Customize** → **Plugins**, choose upload and select the file
-
-> The skills run code. Turn on "Code execution and file creation" in **Settings → Capabilities** (on Team and Enterprise plans an admin may need to allow it).
-
-### Claude Code
-
-```
-/plugin marketplace add ren-m483/scriptify
-/plugin install scriptify@scriptify
+```bash
+npx scriptify-skills install                  # both Claude Code (~/.claude/skills) and Codex (~/.agents/skills)
+npx scriptify-skills install --target claude  # only Claude Code (or --target codex)
+npx scriptify-skills install --project        # only this project (./.claude/skills, ./.agents/skills)
+npx scriptify-skills list
+npx scriptify-skills uninstall --yes          # removes only folders scriptify installed
 ```
 
-### Codex
+Run `install` again to update. A different skill with the same name is never overwritten (use `--force` to replace it).
+Until the package is on npm, use `npx github:ren-m483/scriptify` instead of `npx scriptify-skills` (requires Git).
 
-```
-codex plugin marketplace add ren-m483/scriptify
-codex plugin add scriptify
-```
+### For your whole organization (Team / Enterprise)
+
+An owner uploads the zips in **Organization settings → Plugins & skills**.
+
+### Other: as a plugin
+
+Add the marketplace `ren-m483/scriptify` in **Customize → Plugins**, or in Claude Code run `/plugin marketplace add ren-m483/scriptify` and `/plugin install scriptify@scriptify`.
 
 ---
 
@@ -92,7 +92,7 @@ The agent runs a scanner over your installed skills (it does not read every SKIL
 | Uses | Recent uses (counted only when you ask) |
 | Candidate | High / Medium / Low |
 
-Ask for "all skills" for a full review or "top 5 only" for a quick one (in Claude Code: `/scriptify:auditing-skills-for-scripts quick`).
+Ask for "all skills" for a full review or "top 5 only" for a quick one (in Claude Code: `/auditing-skills-for-scripts quick`).
 
 ### Design, plan and build
 
