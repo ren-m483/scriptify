@@ -1,5 +1,6 @@
 """テストの補助。部品を読み込む関数と、使い捨ての git リポジトリを作る関数。"""
 import importlib.util
+import os
 import shutil
 import subprocess
 import sys
@@ -43,4 +44,4 @@ def make_repo(ignore_worktrees=True):
 
 def run(tool, script, *args):
     return subprocess.run([sys.executable, str(tool / script), *map(str, args)], capture_output=True, text=True,
-                          encoding="utf-8", errors="replace", env={"PYTHONIOENCODING": "utf-8", "PATH": __import__("os").environ["PATH"]})
+                          encoding="utf-8", errors="replace", env=dict(os.environ, PYTHONIOENCODING="utf-8"))  # Windows では SYSTEMROOT などがないと Python が起動しない
