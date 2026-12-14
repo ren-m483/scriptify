@@ -23,9 +23,8 @@
 残課題・制約・設計変更案：
   1 README がない。リポジトリは public だが、README は実装計画では 09-01。開発中である旨の最小限の README を
     先に置くかどうかは要判断
-  2 リポジトリが iCloud の下にあるため、ほかの生成物（.scriptfy-work/ や、将来の状態ファイルの試験）でも、
-    hidden フラグや dataless によるファイルの退避が起こりうる。01-02（ハッシュ・TOCTOU の試験）では、作業ディレクトリを
-    iCloud の外（tmp_path）に置くことを前提にする
+  2 （解決済み）リポジトリが iCloud の下にあった問題。ユーザーの指示で ~/Projects/Scriptfy に移した（D-11）。
+    移動後に hidden フラグ（27件）を外し、editable install を入れ直して、23 passed・lint 合格を確認した
   3 ビルドのバックエンドを venv に入れて --no-build-isolation で導入する方式にした（ハッシュで検証するため）。
     利用者向けの配布方法は 09-02 で改めて決める
   4 CI はまだない（設計 §3 では GitHub Actions を使う。どの STEP で導入するかは計画書に書かれていない）

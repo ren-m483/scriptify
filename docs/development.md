@@ -4,15 +4,13 @@
 
 ## venv の場所（重要）
 
-この端末ではリポジトリが iCloud Drive（`~/Documents`）の下にある（D-7）。iCloud はリポジトリ内のファイルに macOS の **hidden フラグ**を後から付けることがあり、Python 3.12.13 は hidden フラグの付いた `.pth` を読み込まない。そのため、リポジトリの中に venv を置くと、editable install が**時間がたってから壊れる**（2026-12-14 に実際に起きた。`docs/evidence/STEP-00-02/test-results.txt` の D 節）。
-
-**venv はリポジトリの外、iCloud の対象外の `~/.venvs/scriptfy` に作る。** 以下では `VENV` と書く。
+リポジトリは `~/Projects/Scriptfy` に置く（D-11。iCloud の対象外）。venv は `~/.venvs/scriptfy` に作る（D-10）。以下では `VENV` と書く。
 
 ```bash
 VENV="$HOME/.venvs/scriptfy"
 ```
 
-iCloud の対象外にリポジトリを置く環境なら、`.venv` をリポジトリの中に作ってもよい（`.venv/` は Git の対象外）。
+**リポジトリや venv を iCloud Drive（`~/Documents`、`~/Desktop`）の下に置かないこと。** iCloud はファイルに macOS の hidden フラグを後から付けることがある。Python 3.12.13 は hidden フラグの付いた `.pth` を読み込まないので、editable install が時間がたってから壊れる（2026-12-14 に実際に起きた。`docs/evidence/STEP-00-02/test-results.txt` の D 節）。
 
 ## 導入
 
@@ -71,6 +69,7 @@ Scriptfy は、venv の外（`~/.claude` やシステムの Python）には何�
 
 | 種類 | 場所 | Git |
 |---|---|---|
+| リポジトリ | `~/Projects/Scriptfy`（iCloud の外） | — |
 | 開発用の venv | `~/.venvs/scriptfy`（リポジトリと iCloud の外） | 対象外 |
 | 生成した候補や実行結果（将来） | `.scriptfy-work/` | 対象外 |
 | テストの一時領域 | pytest の `tmp_path`（OS の一時ディレクトリ） | 対象外 |

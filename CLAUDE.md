@@ -25,7 +25,7 @@
 
 ## 環境
 - Python は 3.12 だけ（D-3）。開発用の venv は `~/.venvs/scriptfy`（リポジトリと iCloud の外）。既定の `python3`（3.8）は使わない。
-- venv をリポジトリの中に作らない。iCloud が hidden フラグを付けると、Python が editable install の `.pth` を読み込まなくなる（D-10）。
+- リポジトリは `~/Projects/Scriptfy`（iCloud の外。D-11）に置く。リポジトリも venv も、iCloud の下（`~/Documents`、`~/Desktop`）に置かない。iCloud が hidden フラグを付けると、Python が editable install の `.pth` を読み込まなくなる（D-10）。
 - git は `/usr/bin/git`（2.50）を使う。PATH の先頭にある `/usr/local/bin/git` は 2.15 で古い。
 - 依存はこの venv の中にだけ入れる。グローバルにはインストールしない。
 - 検証のコマンドは `set -e` で動かすか、終了コードを1つずつ確認する。パイプの `| tail` で失敗を見落とさない。

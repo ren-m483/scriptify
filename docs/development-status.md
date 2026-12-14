@@ -55,10 +55,11 @@
 | 2026-12-14 | D-6 旧版は履歴ごと削除する。新しい1コミットで main を force push して置き換える（置き換え前の main は d82a491、13コミット） | ユーザーが「履歴ごと置き換え」を選択 | 決定 |
 | 2026-12-14 | D-9 公開コミットの作成者は ren-webstep <support@ren-webstep.com>。このリポジトリのローカル設定にだけ指定する | ユーザーが選択（綴りは DNS で確認） | 決定 |
 | 2026-12-14 | STEP 00-02 のうち「ローカルリポジトリの作成と初回の push」だけを、ユーザーの指示で前倒しする（`git init`、`.gitignore` に .DS_Store、docs/ のみ）。pyproject、CLI、venv などは 00-02 の承認後に行う | D-5・D-6 | 実施 |
-| 2026-12-14 | D-7 作業場所は iCloud の内側（~/Documents/Scriptfy）のままでよい | ユーザーの「内側でいい」 | 決定（課題2は受容したリスクとして扱う） |
+| 2026-12-14 | D-7 作業場所は iCloud の内側（~/Documents/Scriptfy）のままでよい | ユーザーの「内側でいい」 | **廃止**（D-11 で置き換え） |
 | 2026-12-14 | D-8 Docker Desktop を更新する。データは退避しない | ユーザーの「更新してほしい」と「そのまま更新」 | **完了**: 4.102.0 / Engine 29.10.1 に更新。データは件数で引き継ぎを確認。隔離オプションも実機で確認済み（docs/evidence/STEP-00-01/docker-update.md） |
 | 2026-12-14 | 初回の push（force）を実施。main は d82a491 から 4cfacda（1コミット）に置き換わり、旧 test.yml も消えた | git push の結果 | 完了 |
 | 2026-12-14 | D-10 開発用の venv は ~/.venvs/scriptfy（リポジトリと iCloud の外）に置く。iCloud が付ける hidden フラグで、リポジトリ内の .venv の editable install が壊れたため | docs/evidence/STEP-00-02/test-results.txt の D 節 | 実施（00-02 の承認で確定） |
+| 2026-12-14 | D-11 リポジトリを iCloud の外の ~/Projects/Scriptfy に移した（D-7 は廃止）。移動は同じボリューム内の mv。iCloud が付けた hidden フラグ（27件）を外し、venv の editable install を入れ直して、23 passed・lint 合格を確認 | ユーザーの「iCloud外に移しましょう」 | 完了 |
 | 2026-12-14 | /skills の実機照合を前倒しで実施（init イベントで 64件を確認） | docs/evidence/STEP-00-01/skills-realcheck.md | 完了 |
 | 2026-12-14 | D-1 旧 scriptify はすべて削除し、Scriptfy を新しい Skill として作り直す | ユーザー回答 | 決定 |
 | 2026-12-14 | D-2 Git は旧 scriptify のリポジトリ（ren-m483/scriptify）を、中身をすべて削除したうえで使う | ユーザー回答 | 決定（手順は 00-02 で） |
