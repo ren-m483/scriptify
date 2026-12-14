@@ -24,15 +24,17 @@
 - パッケージの公開、自動実行の登録、実環境の Skill への適用。
 
 ## 環境
-- Python は 3.12 だけ（D-3）。`.venv/bin/python` を使う。既定の `python3`（3.8）は使わない。
+- Python は 3.12 だけ（D-3）。開発用の venv は `~/.venvs/scriptfy`（リポジトリと iCloud の外）。既定の `python3`（3.8）は使わない。
+- venv をリポジトリの中に作らない。iCloud が hidden フラグを付けると、Python が editable install の `.pth` を読み込まなくなる（D-10）。
 - git は `/usr/bin/git`（2.50）を使う。PATH の先頭にある `/usr/local/bin/git` は 2.15 で古い。
-- 依存は `.venv` の中にだけ入れる。グローバルにはインストールしない。
+- 依存はこの venv の中にだけ入れる。グローバルにはインストールしない。
+- 検証のコマンドは `set -e` で動かすか、終了コードを1つずつ確認する。パイプの `| tail` で失敗を見落とさない。
 - コミットの作成者は、このリポジトリのローカル設定にある ren-webstep を使う。グローバル設定のメールアドレスを使わない。
 
 ## コマンド
 ```bash
-.venv/bin/python -m pytest          # テスト
-.venv/bin/ruff check .              # lint
-.venv/bin/ruff format --check .     # フォーマットの確認
+~/.venvs/scriptfy/bin/python -m pytest          # テスト
+~/.venvs/scriptfy/bin/ruff check .              # lint
+~/.venvs/scriptfy/bin/ruff format --check .     # フォーマットの確認
 ```
 導入と撤去の手順は `docs/development.md` を参照。

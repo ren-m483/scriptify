@@ -69,3 +69,59 @@ tests/integration/test_repo_hygiene.py::test_credentials_and_work_area_are_git_i
 tests/integration/test_repo_hygiene.py::test_credentials_and_work_area_are_git_ignored[.DS_Store]
 tests/integration/test_repo_hygiene.py::test_console_script_runs_from_the_venv
 tests/integration/test_repo_hygiene.py::test_dev_requirements_are_pinned_and_hashed
+
+== D. 不具合: コミット前の最終確認で pytest が 1 error（2026-12-14）
+現象: 開発用の venv（当時は ~/Documents/Scriptfy/.venv）で 'ModuleNotFoundError: No module named scriptfy' が出て、tests/unit の収集でエラー。
+     A 節の 23 passed の後に発生した。確認のコマンドを '| tail' でつないでいたため失敗を見落とし、6f31de5 をコミットして push した。
+原因: iCloud の同期（D-7）で .venv 配下の 305 ファイルに macOS の hidden フラグが後から付いた。
+      Python 3.12.13 は hidden の .pth を読み込まないため、editable install（__editable__.scriptfy-0.1.0.dev0.pth）が無効になった。
+確認: その .pth だけ chflags nohidden → import ok / 23 passed。chflags hidden に戻す → ModuleNotFoundError を再現（原因を特定）。
+対処: venv を iCloud の外の ~/.venvs/scriptfy に移した（D-10）。リポジトリ内の .venv は削除した。テストと期待値は変えていない。
+      CLAUDE.md に「確認は set -e か、終了コードを1つずつ確かめる」を追加した。
+
+== E. 対処後の再検証（手順書どおり、iCloud の外の一時的な venv で。終了コードは1つずつ記録）
+$ /usr/local/opt/python@3.12/bin/python3.12 -m venv <scratch>/venv-check
+[exit=0]
+$ <scratch>/venv-check/bin/python -m pip install --disable-pip-version-check -q --require-hashes -r requirements-dev.lock
+[exit=0]
+$ <scratch>/venv-check/bin/python -m pip install --disable-pip-version-check -q --no-build-isolation --no-deps -e .
+[exit=0]
+$ <scratch>/venv-check/bin/scriptfy --version
+scriptfy 0.1.0.dev0
+[exit=0]
+$ <scratch>/venv-check/bin/scriptfy --help
+usage: scriptfy [-h] [--version]
+
+Inventory, analyze and safely convert Agent Skills into validated scripts. No
+subcommands are implemented yet.
+
+options:
+  -h, --help  show this help message and exit
+  --version   show program's version number and exit
+[exit=0]
+$ <scratch>/venv-check/bin/scriptfy
+usage: scriptfy [-h] [--version]
+scriptfy: error: no command given (try --help)
+[exit=2]
+$ <scratch>/venv-check/bin/scriptfy inventory
+usage: scriptfy [-h] [--version]
+scriptfy: error: unrecognized arguments: inventory
+[exit=2]
+$ <scratch>/venv-check/bin/python -m pytest -q -p no:cacheprovider
+.......................                                                  [100%]
+23 passed in 2.38s
+[exit=0]
+$ <scratch>/venv-check/bin/ruff check --no-cache .
+All checks passed!
+[exit=0]
+$ <scratch>/venv-check/bin/ruff format --check --no-cache .
+24 files already formatted
+[exit=0]
+$ find <scratch>/venv-check -name *.pth -flags +hidden
+[exit=0]
+$ <scratch>/venv-check/bin/python -m pip uninstall -y -q scriptfy
+[exit=0]
+$ rm -rf <scratch>/venv-check
+[exit=0]
+
+開発用の venv（~/.venvs/scriptfy）: 23 passed（exit 0）、hidden のファイル 0

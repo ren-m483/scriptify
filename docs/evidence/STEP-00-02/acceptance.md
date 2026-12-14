@@ -33,4 +33,5 @@
 - 実行時の依存: なし（argparse と importlib.metadata だけ）。
 - 開発用の依存は `requirements-dev.in` で `==` 固定する。`uv pip compile --generate-hashes` でハッシュ付きの `requirements-dev.lock` を作る。
   - pytest==9.2.0、ruff==0.17.7、setuptools==84.2.1（ビルドに使うバックエンド。ハッシュを検証できるよう、venv に入れてから `--no-build-isolation` で導入する）
-- 導入はプロジェクトの `.venv` の中だけに行う。グローバルやユーザー全体の環境には入れない。
+- 導入はプロジェクト専用の venv の中だけに行う。グローバルやユーザー全体の環境には入れない。
+  - （2026-12-14 追記）venv の場所は、当初の `.venv`（リポジトリの中）から `~/.venvs/scriptfy` に変えた（D-10）。期待する振る舞いと合格条件は変えていない。

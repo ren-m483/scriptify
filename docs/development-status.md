@@ -58,6 +58,7 @@
 | 2026-12-14 | D-7 作業場所は iCloud の内側（~/Documents/Scriptfy）のままでよい | ユーザーの「内側でいい」 | 決定（課題2は受容したリスクとして扱う） |
 | 2026-12-14 | D-8 Docker Desktop を更新する。データは退避しない | ユーザーの「更新してほしい」と「そのまま更新」 | **完了**: 4.102.0 / Engine 29.10.1 に更新。データは件数で引き継ぎを確認。隔離オプションも実機で確認済み（docs/evidence/STEP-00-01/docker-update.md） |
 | 2026-12-14 | 初回の push（force）を実施。main は d82a491 から 4cfacda（1コミット）に置き換わり、旧 test.yml も消えた | git push の結果 | 完了 |
+| 2026-12-14 | D-10 開発用の venv は ~/.venvs/scriptfy（リポジトリと iCloud の外）に置く。iCloud が付ける hidden フラグで、リポジトリ内の .venv の editable install が壊れたため | docs/evidence/STEP-00-02/test-results.txt の D 節 | 実施（00-02 の承認で確定） |
 | 2026-12-14 | /skills の実機照合を前倒しで実施（init イベントで 64件を確認） | docs/evidence/STEP-00-01/skills-realcheck.md | 完了 |
 | 2026-12-14 | D-1 旧 scriptify はすべて削除し、Scriptfy を新しい Skill として作り直す | ユーザー回答 | 決定 |
 | 2026-12-14 | D-2 Git は旧 scriptify のリポジトリ（ren-m483/scriptify）を、中身をすべて削除したうえで使う | ユーザー回答 | 決定（手順は 00-02 で） |

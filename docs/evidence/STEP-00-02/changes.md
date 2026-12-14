@@ -27,7 +27,8 @@
 
 ## Git の対象外として作成したもの
 
-- `.venv/`（開発用の venv）、`src/scriptfy.egg-info/`、`.pytest_cache/`、`.ruff_cache/`
+- `~/.venvs/scriptfy`（開発用の venv。リポジトリの外。D-10）、`src/scriptfy.egg-info/`、`.pytest_cache/`、`.ruff_cache/`
+- 当初はリポジトリの中に `.venv/` を作ったが、iCloud の hidden フラグで壊れたため削除した（test-results.txt の D 節）
 
 ## 行っていないこと
 
