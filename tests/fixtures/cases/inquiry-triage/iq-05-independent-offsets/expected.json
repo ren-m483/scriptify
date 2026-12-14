@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "total": 3,
+  "by_category": {"billing": 1, "returns": 2},
+  "by_priority": {"high": 2, "low": 0, "normal": 1},
+  "high_priority_ids": ["Q-302", "Q-301"],
+  "needs_ai": true
+}

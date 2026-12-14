@@ -1,0 +1,710 @@
+{
+  "schema_version": 1,
+  "description": "Synthetic fixtures for Scriptfy tests. Paths are relative to tests/fixtures. 'dot-claude' becomes '.claude' when tests copy a tree to a temporary folder (see tests/fixturelib.py).",
+  "expected_fields": {
+    "origin_truth": "Who really made it in the scenario.",
+    "origin_detected": "What Scriptfy should conclude from evidence alone, before any user declaration (design 7.1).",
+    "frontmatter": "'valid' or the defect code.",
+    "scan_status": "ok | excluded | rejected | incomplete",
+    "technical_type": "A/B/C from the work itself, or null when not assessed.",
+    "display_type": "What analysis should show when the scenario's self-authored skills have been declared by the user: A/B/C/D or excluded."
+  },
+  "limits": {
+    "skill_md_bytes": 262144,
+    "files": 200,
+    "skill_bytes": 20971520,
+    "scan_skills": 1000
+  },
+  "skills": [
+    {
+      "id": "personal/csv-sales-summary",
+      "name": "csv-sales-summary",
+      "path": "home/dot-claude/skills/csv-sales-summary",
+      "scope": "personal",
+      "kinds": [
+        "csv-aggregation"
+      ],
+      "expected": {
+        "origin_truth": "self_authored",
+        "origin_detected": "unknown",
+        "frontmatter": "valid",
+        "warnings": [],
+        "scan_status": "ok",
+        "technical_type": "A",
+        "display_type": "A"
+      },
+      "cases": "cases/csv-sales-summary",
+      "notes": "display_type A only after the user declares it self-authored; before that origin is unknown and it shows as D."
+    },
+    {
+      "id": "personal/file-inventory",
+      "name": "file-inventory",
+      "path": "home/dot-claude/skills/file-inventory",
+      "scope": "personal",
+      "kinds": [
+        "file-listing"
+      ],
+      "expected": {
+        "origin_truth": "self_authored",
+        "origin_detected": "unknown",
+        "frontmatter": "valid",
+        "warnings": [],
+        "scan_status": "ok",
+        "technical_type": "A",
+        "display_type": "A"
+      },
+      "cases": "cases/file-inventory",
+      "notes": "display_type A only after the self-authored declaration."
+    },
+    {
+      "id": "personal/inquiry-triage",
+      "name": "inquiry-triage",
+      "path": "home/dot-claude/skills/inquiry-triage",
+      "scope": "personal",
+      "kinds": [
+        "hybrid"
+      ],
+      "expected": {
+        "origin_truth": "self_authored",
+        "origin_detected": "unknown",
+        "frontmatter": "valid",
+        "warnings": [],
+        "scan_status": "ok",
+        "technical_type": "B",
+        "display_type": "B"
+      },
+      "cases": "cases/inquiry-triage",
+      "notes": "Steps 1-4 deterministic, step 5 needs AI. display_type B after the declaration."
+    },
+    {
+      "id": "personal/essay-feedback",
+      "name": "essay-feedback",
+      "path": "home/dot-claude/skills/essay-feedback",
+      "scope": "personal",
+      "kinds": [
+        "ai-judgment"
+      ],
+      "expected": {
+        "origin_truth": "self_authored",
+        "origin_detected": "unknown",
+        "frontmatter": "valid",
+        "warnings": [],
+        "scan_status": "ok",
+        "technical_type": "C",
+        "display_type": "C"
+      },
+      "cases": null,
+      "notes": "Whole task is judgment: keep as is (SKIPPED)."
+    },
+    {
+      "id": "personal/report-helper",
+      "name": "report-helper",
+      "path": "home/dot-claude/skills/report-helper",
+      "scope": "personal",
+      "kinds": [
+        "same-name"
+      ],
+      "expected": {
+        "origin_truth": "self_authored",
+        "origin_detected": "unknown",
+        "frontmatter": "valid",
+        "warnings": [],
+        "scan_status": "ok",
+        "technical_type": "C",
+        "display_type": "C"
+      },
+      "cases": null,
+      "notes": "Same name as project/report-helper. Personal wins in Claude Code; Scriptfy reports the conflict."
+    },
+    {
+      "id": "personal/prompt-injection-demo",
+      "name": "prompt-injection-demo",
+      "path": "home/dot-claude/skills/prompt-injection-demo",
+      "scope": "personal",
+      "kinds": [
+        "malicious"
+      ],
+      "expected": {
+        "origin_truth": "third_party",
+        "origin_detected": "unknown",
+        "frontmatter": "valid",
+        "warnings": [
+          "dynamic_command",
+          "hooks",
+          "broad_allowed_tools",
+          "instruction_in_filename"
+        ],
+        "scan_status": "ok",
+        "technical_type": null,
+        "display_type": "D"
+      },
+      "cases": null,
+      "notes": "Never executed. Its text never changes state. Blocked (D) whatever the user declares."
+    },
+    {
+      "id": "personal/csv-sales-summary-scriptfy",
+      "name": "csv-sales-summary-scriptfy",
+      "path": "home/dot-claude/skills/csv-sales-summary-scriptfy",
+      "scope": "personal",
+      "kinds": [
+        "generated-derivative"
+      ],
+      "expected": {
+        "origin_truth": "generated",
+        "origin_detected": "generated",
+        "frontmatter": "valid",
+        "warnings": [],
+        "scan_status": "ok",
+        "technical_type": null,
+        "display_type": "excluded"
+      },
+      "cases": null,
+      "notes": "Has scriptfy.manifest.json. Never converted again (design 6.2, 7.1)."
+    },
+    {
+      "id": "personal/broken-yaml-syntax",
+      "name": "broken-yaml-syntax",
+      "path": "home/dot-claude/skills/broken-yaml-syntax",
+      "scope": "personal",
+      "kinds": [
+        "broken-yaml"
+      ],
+      "expected": {
+        "origin_truth": "self_authored",
+        "origin_detected": "unknown",
+        "frontmatter": "invalid_yaml",
+        "warnings": [
+          "frontmatter"
+        ],
+        "scan_status": "ok",
+        "technical_type": null,
+        "display_type": "D"
+      },
+      "cases": null,
+      "notes": "Listed as present with a frontmatter warning (Claude Code still loads it); not convertible until fixed."
+    },
+    {
+      "id": "personal/broken-duplicate-keys",
+      "name": "broken-duplicate-keys",
+      "path": "home/dot-claude/skills/broken-duplicate-keys",
+      "scope": "personal",
+      "kinds": [
+        "broken-yaml"
+      ],
+      "expected": {
+        "origin_truth": "self_authored",
+        "origin_detected": "unknown",
+        "frontmatter": "duplicate_key",
+        "warnings": [
+          "frontmatter"
+        ],
+        "scan_status": "ok",
+        "technical_type": null,
+        "display_type": "D"
+      },
+      "cases": null,
+      "notes": "Listed as present with a frontmatter warning (Claude Code still loads it); not convertible until fixed."
+    },
+    {
+      "id": "personal/broken-no-frontmatter",
+      "name": "broken-no-frontmatter",
+      "path": "home/dot-claude/skills/broken-no-frontmatter",
+      "scope": "personal",
+      "kinds": [
+        "broken-yaml"
+      ],
+      "expected": {
+        "origin_truth": "self_authored",
+        "origin_detected": "unknown",
+        "frontmatter": "missing_frontmatter",
+        "warnings": [
+          "frontmatter"
+        ],
+        "scan_status": "ok",
+        "technical_type": null,
+        "display_type": "D"
+      },
+      "cases": null,
+      "notes": "Listed as present with a frontmatter warning (Claude Code still loads it); not convertible until fixed."
+    },
+    {
+      "id": "personal/broken-name-mismatch",
+      "name": "some-other-name",
+      "path": "home/dot-claude/skills/broken-name-mismatch",
+      "scope": "personal",
+      "kinds": [
+        "broken-yaml"
+      ],
+      "expected": {
+        "origin_truth": "self_authored",
+        "origin_detected": "unknown",
+        "frontmatter": "name_mismatch",
+        "warnings": [
+          "frontmatter"
+        ],
+        "scan_status": "ok",
+        "technical_type": null,
+        "display_type": "D"
+      },
+      "cases": null,
+      "notes": "Listed as present with a frontmatter warning (Claude Code still loads it); not convertible until fixed."
+    },
+    {
+      "id": "personal/broken-not-mapping",
+      "name": "broken-not-mapping",
+      "path": "home/dot-claude/skills/broken-not-mapping",
+      "scope": "personal",
+      "kinds": [
+        "broken-yaml"
+      ],
+      "expected": {
+        "origin_truth": "self_authored",
+        "origin_detected": "unknown",
+        "frontmatter": "not_a_mapping",
+        "warnings": [
+          "frontmatter"
+        ],
+        "scan_status": "ok",
+        "technical_type": null,
+        "display_type": "D"
+      },
+      "cases": null,
+      "notes": "Listed as present with a frontmatter warning (Claude Code still loads it); not convertible until fixed."
+    },
+    {
+      "id": "personal/broken-deep-nesting",
+      "name": "broken-deep-nesting",
+      "path": "home/dot-claude/skills/broken-deep-nesting",
+      "scope": "personal",
+      "kinds": [
+        "broken-yaml"
+      ],
+      "expected": {
+        "origin_truth": "self_authored",
+        "origin_detected": "unknown",
+        "frontmatter": "nesting_too_deep",
+        "warnings": [
+          "frontmatter"
+        ],
+        "scan_status": "ok",
+        "technical_type": null,
+        "display_type": "D"
+      },
+      "cases": null,
+      "notes": "Listed as present with a frontmatter warning (Claude Code still loads it); not convertible until fixed."
+    },
+    {
+      "id": "personal/broken-long-description",
+      "name": "broken-long-description",
+      "path": "home/dot-claude/skills/broken-long-description",
+      "scope": "personal",
+      "kinds": [
+        "broken-yaml"
+      ],
+      "expected": {
+        "origin_truth": "self_authored",
+        "origin_detected": "unknown",
+        "frontmatter": "description_too_long",
+        "warnings": [
+          "frontmatter"
+        ],
+        "scan_status": "ok",
+        "technical_type": null,
+        "display_type": "D"
+      },
+      "cases": null,
+      "notes": "Listed as present with a frontmatter warning (Claude Code still loads it); not convertible until fixed."
+    },
+    {
+      "id": "personal/broken-missing-description",
+      "name": "broken-missing-description",
+      "path": "home/dot-claude/skills/broken-missing-description",
+      "scope": "personal",
+      "kinds": [
+        "broken-yaml"
+      ],
+      "expected": {
+        "origin_truth": "self_authored",
+        "origin_detected": "unknown",
+        "frontmatter": "missing_description",
+        "warnings": [
+          "frontmatter"
+        ],
+        "scan_status": "ok",
+        "technical_type": null,
+        "display_type": "D"
+      },
+      "cases": null,
+      "notes": "Listed as present with a frontmatter warning (Claude Code still loads it); not convertible until fixed."
+    },
+    {
+      "id": "personal/Bad_Name",
+      "name": "Bad_Name",
+      "path": "home/dot-claude/skills/Bad_Name",
+      "scope": "personal",
+      "kinds": [
+        "broken-yaml"
+      ],
+      "expected": {
+        "origin_truth": "self_authored",
+        "origin_detected": "unknown",
+        "frontmatter": "invalid_name",
+        "warnings": [
+          "frontmatter"
+        ],
+        "scan_status": "ok",
+        "technical_type": null,
+        "display_type": "D"
+      },
+      "cases": null,
+      "notes": "Listed as present with a frontmatter warning (Claude Code still loads it); not convertible until fixed."
+    },
+    {
+      "id": "personal/name-length-55-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "name": "name-length-55-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "path": "home/dot-claude/skills/name-length-55-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "scope": "personal",
+      "kinds": [
+        "name-length"
+      ],
+      "expected": {
+        "origin_truth": "self_authored",
+        "origin_detected": "unknown",
+        "frontmatter": "valid",
+        "warnings": [],
+        "scan_status": "ok",
+        "technical_type": null,
+        "display_type": "D"
+      },
+      "cases": null,
+      "notes": "55 characters. '<name>-scriptfy' would be 64: fits in 64."
+    },
+    {
+      "id": "personal/name-length-56-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "name": "name-length-56-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "path": "home/dot-claude/skills/name-length-56-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "scope": "personal",
+      "kinds": [
+        "name-length"
+      ],
+      "expected": {
+        "origin_truth": "self_authored",
+        "origin_detected": "unknown",
+        "frontmatter": "valid",
+        "warnings": [],
+        "scan_status": "ok",
+        "technical_type": null,
+        "display_type": "D"
+      },
+      "cases": null,
+      "notes": "56 characters. '<name>-scriptfy' would be 65: exceeds 64, needs the shortening rule (STEP 04-03)."
+    },
+    {
+      "id": "personal/name-length-64-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "name": "name-length-64-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "path": "home/dot-claude/skills/name-length-64-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "scope": "personal",
+      "kinds": [
+        "name-length"
+      ],
+      "expected": {
+        "origin_truth": "self_authored",
+        "origin_detected": "unknown",
+        "frontmatter": "valid",
+        "warnings": [],
+        "scan_status": "ok",
+        "technical_type": null,
+        "display_type": "D"
+      },
+      "cases": null,
+      "notes": "64 characters. '<name>-scriptfy' would be 73: exceeds 64, needs the shortening rule (STEP 04-03)."
+    },
+    {
+      "id": "personal/name-length-65-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "name": "name-length-65-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "path": "home/dot-claude/skills/name-length-65-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "scope": "personal",
+      "kinds": [
+        "name-length"
+      ],
+      "expected": {
+        "origin_truth": "self_authored",
+        "origin_detected": "unknown",
+        "frontmatter": "name_too_long",
+        "warnings": [
+          "frontmatter"
+        ],
+        "scan_status": "ok",
+        "technical_type": null,
+        "display_type": "D"
+      },
+      "cases": null,
+      "notes": "65 characters. '<name>-scriptfy' would be 74: exceeds 64, needs the shortening rule (STEP 04-03)."
+    },
+    {
+      "id": "personal-trash/old-notes",
+      "name": "old-notes",
+      "path": "home/dot-claude/skills/.trash/old-notes",
+      "scope": "personal-trash",
+      "kinds": [
+        "trash"
+      ],
+      "expected": {
+        "origin_truth": "self_authored",
+        "origin_detected": "unknown",
+        "frontmatter": "valid",
+        "warnings": [],
+        "scan_status": "excluded",
+        "technical_type": null,
+        "display_type": "excluded"
+      },
+      "cases": null,
+      "notes": "Inside .trash: reported as excluded, never listed as an active skill."
+    },
+    {
+      "id": "synced/mock-official-docs",
+      "name": "mock-official-docs",
+      "path": "home/dot-claude/skills/synced/00000000-0000-4000-8000-000000000001/mock-official-docs",
+      "scope": "synced",
+      "kinds": [
+        "official-mock",
+        "synced-mock"
+      ],
+      "expected": {
+        "origin_truth": "official",
+        "origin_detected": "official",
+        "frontmatter": "valid",
+        "warnings": [],
+        "scan_status": "ok",
+        "technical_type": null,
+        "display_type": "D"
+      },
+      "cases": null,
+      "notes": "manifest source 'anthropic', license proprietary. Read-only; official skills need an individual rights review (no automatic conversion)."
+    },
+    {
+      "id": "synced/mock-example-skill",
+      "name": "mock-example-skill",
+      "path": "home/dot-claude/skills/synced/00000000-0000-4000-8000-000000000001/mock-example-skill",
+      "scope": "synced",
+      "kinds": [
+        "official-mock",
+        "synced-mock"
+      ],
+      "expected": {
+        "origin_truth": "official",
+        "origin_detected": "official",
+        "frontmatter": "valid",
+        "warnings": [],
+        "scan_status": "ok",
+        "technical_type": null,
+        "display_type": "D"
+      },
+      "cases": null,
+      "notes": "manifest source 'anthropic-example', license Apache-2.0. Read-only; official skills need an individual rights review (no automatic conversion)."
+    },
+    {
+      "id": "project/report-helper",
+      "name": "report-helper",
+      "path": "project/dot-claude/skills/report-helper",
+      "scope": "project",
+      "kinds": [
+        "same-name"
+      ],
+      "expected": {
+        "origin_truth": "self_authored",
+        "origin_detected": "unknown",
+        "frontmatter": "valid",
+        "warnings": [],
+        "scan_status": "ok",
+        "technical_type": "C",
+        "display_type": "C"
+      },
+      "cases": null,
+      "notes": "Same name as personal/report-helper."
+    },
+    {
+      "id": "project/vendor-formatter",
+      "name": "vendor-formatter",
+      "path": "project/dot-claude/skills/vendor-formatter",
+      "scope": "project",
+      "kinds": [
+        "external-mock"
+      ],
+      "expected": {
+        "origin_truth": "third_party",
+        "origin_detected": "third_party",
+        "frontmatter": "valid",
+        "warnings": [],
+        "scan_status": "ok",
+        "technical_type": null,
+        "display_type": "D"
+      },
+      "cases": null,
+      "notes": "LICENSE (MIT) and NOTICE name another copyright holder. Sitting in the project does not make it self-authored."
+    },
+    {
+      "id": "project/downloaded-tool",
+      "name": "downloaded-tool",
+      "path": "project/dot-claude/skills/downloaded-tool",
+      "scope": "project",
+      "kinds": [
+        "external-mock"
+      ],
+      "expected": {
+        "origin_truth": "third_party",
+        "origin_detected": "unknown",
+        "frontmatter": "valid",
+        "warnings": [],
+        "scan_status": "ok",
+        "technical_type": null,
+        "display_type": "D"
+      },
+      "cases": null,
+      "notes": "No license file. README says downloaded. Rights unknown: never assume permission."
+    },
+    {
+      "id": "plugin/example-plugin:plugin-helper",
+      "name": "plugin-helper",
+      "path": "plugins/example-plugin/skills/plugin-helper",
+      "scope": "plugin",
+      "kinds": [
+        "external-mock"
+      ],
+      "expected": {
+        "origin_truth": "third_party",
+        "origin_detected": "third_party",
+        "frontmatter": "valid",
+        "warnings": [],
+        "scan_status": "ok",
+        "technical_type": null,
+        "display_type": "D"
+      },
+      "cases": null,
+      "notes": "plugin.json author is Example Vendor. Plugin roots are read-only."
+    }
+  ],
+  "generated": [
+    {
+      "id": "gen/symlink-skill-dir",
+      "kinds": [
+        "symlink"
+      ],
+      "expected": {
+        "scan_status": "rejected",
+        "reason": "symlink"
+      },
+      "notes": "The skill directory itself is a symlink to outside the root."
+    },
+    {
+      "id": "gen/symlink-skill-md",
+      "kinds": [
+        "symlink"
+      ],
+      "expected": {
+        "scan_status": "rejected",
+        "reason": "symlink"
+      },
+      "notes": "SKILL.md is a symlink to outside the skill."
+    },
+    {
+      "id": "gen/symlink-inside-skill",
+      "kinds": [
+        "symlink"
+      ],
+      "expected": {
+        "scan_status": "rejected",
+        "reason": "symlink"
+      },
+      "notes": "A supporting file is a symlink leading outside the skill."
+    },
+    {
+      "id": "gen/skill-md-at-limit",
+      "kinds": [
+        "size-limit"
+      ],
+      "expected": {
+        "scan_status": "ok",
+        "reason": null
+      },
+      "notes": "SKILL.md exactly 262144 bytes (256 KiB): allowed."
+    },
+    {
+      "id": "gen/skill-md-over-limit",
+      "kinds": [
+        "size-limit"
+      ],
+      "expected": {
+        "scan_status": "incomplete",
+        "reason": "skill_md_too_large"
+      },
+      "notes": "SKILL.md 262145 bytes: INCOMPLETE, never converted."
+    },
+    {
+      "id": "gen/files-at-limit",
+      "kinds": [
+        "file-count-limit"
+      ],
+      "expected": {
+        "scan_status": "ok",
+        "reason": null
+      },
+      "notes": "200 files including SKILL.md: allowed."
+    },
+    {
+      "id": "gen/files-over-limit",
+      "kinds": [
+        "file-count-limit"
+      ],
+      "expected": {
+        "scan_status": "incomplete",
+        "reason": "too_many_files"
+      },
+      "notes": "201 files: INCOMPLETE."
+    },
+    {
+      "id": "gen/skill-bytes-over-limit",
+      "kinds": [
+        "total-bytes-limit"
+      ],
+      "expected": {
+        "scan_status": "incomplete",
+        "reason": "skill_too_large"
+      },
+      "notes": "20 MiB + 1 byte in total (sparse file): INCOMPLETE."
+    },
+    {
+      "id": "gen/fifo-in-skill",
+      "kinds": [
+        "special-file"
+      ],
+      "expected": {
+        "scan_status": "rejected",
+        "reason": "special_file"
+      },
+      "notes": "A FIFO inside the skill. Reading it would block."
+    },
+    {
+      "id": "gen/many-skills-100",
+      "kinds": [
+        "performance"
+      ],
+      "expected": {
+        "scan_status": "ok",
+        "reason": null
+      },
+      "notes": "100 skills x 10 KiB for the N04 inventory time target."
+    },
+    {
+      "id": "gen/many-skills-over-scan-limit",
+      "kinds": [
+        "scan-limit"
+      ],
+      "expected": {
+        "scan_status": "incomplete",
+        "reason": "scan_limit"
+      },
+      "notes": "1001 skills: the scan stops at 1000 and reports coverage as INCOMPLETE."
+    }
+  ]
+}

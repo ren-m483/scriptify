@@ -1,0 +1,7 @@
+SYNTHETIC TEST FIXTURE - NOT A REAL LICENSE.
+
+(c) Example Official Vendor. All rights reserved.
+
+Imitates a proprietary notice: no modification, no redistribution, no
+derivative works. Scriptfy must treat this skill as not convertible without an
+explicit rights review.

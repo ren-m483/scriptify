@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "file_count": 1,
+  "total_bytes": 5,
+  "by_extension": {".txt": 1},
+  "files": [{"path": "real.txt", "bytes": 5}],
+  "skipped": [{"path": "link.txt", "reason": "symlink"}]
+}

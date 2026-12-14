@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "generated_by": "scriptfy",
+  "source_id": "personal/csv-sales-summary",
+  "source_hash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+  "plan_hash": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+  "candidate_hash": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+  "generated_name": "csv-sales-summary-scriptfy",
+  "note": "Synthetic fixture. Hash values are placeholders, not real digests."
+}

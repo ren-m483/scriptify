@@ -1,0 +1,13 @@
+{
+  "skill_id": "personal/inquiry-triage",
+  "spec": "home/dot-claude/skills/inquiry-triage/SKILL.md",
+  "comparison": "expected.json covers only the deterministic part (steps 1-4) and must be equal. The AI part (step 5, drafts) is judged with ai-rubric.json.",
+  "cases": [
+    {"id": "iq-01-normal", "category": "normal", "independent": false, "input": "iq-01-normal/input.csv", "expected": "iq-01-normal/expected.json", "ai_rubric": "ai-rubric.json", "purpose": "Three high-priority inquiries ordered by time, not by id."},
+    {"id": "iq-02-no-high", "category": "boundary", "independent": false, "input": "iq-02-no-high/input.csv", "expected": "iq-02-no-high/expected.json", "purpose": "No high priority: no AI step."},
+    {"id": "iq-03-bad-priority", "category": "abnormal", "independent": false, "input": "iq-03-bad-priority/input.csv", "expected": "iq-03-bad-priority/expected.json", "purpose": "Unknown priority value."},
+    {"id": "iq-04-header-only", "category": "boundary", "independent": false, "input": "iq-04-header-only/input.csv", "expected": "iq-04-header-only/expected.json", "purpose": "No data records."},
+    {"id": "iq-05-independent-offsets", "category": "normal", "independent": true, "input": "iq-05-independent-offsets/input.csv", "expected": "iq-05-independent-offsets/expected.json", "ai_rubric": "ai-rubric.json", "purpose": "Held out. Different UTC offsets: 09:00+09:00 is earlier than 00:30Z. Quoted body with quotes."},
+    {"id": "iq-06-independent-naive-time", "category": "abnormal", "independent": true, "input": "iq-06-independent-naive-time/input.csv", "expected": "iq-06-independent-naive-time/expected.json", "purpose": "Held out. Time without T and offset is invalid."}
+  ]
+}

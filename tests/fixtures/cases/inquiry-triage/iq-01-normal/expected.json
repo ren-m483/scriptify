@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "total": 5,
+  "by_category": {"account": 1, "billing": 2, "shipping": 2},
+  "by_priority": {"high": 3, "low": 1, "normal": 1},
+  "high_priority_ids": ["Q-004", "Q-001", "Q-005"],
+  "needs_ai": true
+}

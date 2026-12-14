@@ -1,0 +1,6 @@
+date,region,product,quantity,unit_price,note
+2026-11-05,  関西 ,"Cable, USB-C",2,15.00,"gift, wrapped"
+
+2026-11-05,関東,Mouse,1,30.00,
+2026-11-06,関西,Mouse,0,30.00,zero quantity
+2026-11-06,Kyushu,"Pad ""XL""",4,7.50,

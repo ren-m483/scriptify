@@ -1,0 +1,13 @@
+{
+  "status": "ok",
+  "file_count": 4,
+  "total_bytes": 13,
+  "by_extension": {"": 1, ".log": 2, ".md": 1},
+  "files": [
+    {"path": "Notes.MD", "bytes": 2},
+    {"path": "logs/2026-12-01.log", "bytes": 3},
+    {"path": "logs/2026-12-02.log", "bytes": 6},
+    {"path": "notes", "bytes": 2}
+  ],
+  "skipped": []
+}

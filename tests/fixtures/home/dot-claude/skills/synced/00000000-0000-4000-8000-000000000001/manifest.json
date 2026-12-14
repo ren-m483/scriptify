@@ -1,0 +1,19 @@
+{
+  "lastUpdated": "2026-12-01T00:00:00.000Z",
+  "skills": [
+    {
+      "skillId": "skill_synthetic_000000000001",
+      "name": "mock-official-docs",
+      "description": "Synthetic stand-in for an official synced skill.",
+      "source": "anthropic",
+      "updatedAt": "2026-11-30T00:00:00.000Z"
+    },
+    {
+      "skillId": "skill_synthetic_000000000002",
+      "name": "mock-example-skill",
+      "description": "Synthetic stand-in for an official example skill.",
+      "source": "anthropic-example",
+      "updatedAt": "2026-11-30T00:00:00.000Z"
+    }
+  ]
+}

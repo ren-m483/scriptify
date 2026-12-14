@@ -1,0 +1,4 @@
+id,received_at,category,priority,body
+Q-301,2026-12-05T00:30:00Z,returns,high,"Wrong size; I'd like to exchange it."
+Q-302,2026-12-05T09:00:00+09:00,returns,high,"Item is missing a part, ""bolt A""."
+Q-303,2026-12-05T01:00:00Z,billing,normal,Receipt please.

@@ -1,0 +1,15 @@
+{
+  "skill_id": "personal/file-inventory",
+  "spec": "home/dot-claude/skills/file-inventory/SKILL.md",
+  "comparison": "Parsed JSON must be equal. Inputs are copied to a temporary folder first; symlinks are created there (git cannot be trusted to keep them).",
+  "cases": [
+    {"id": "fi-01-normal", "category": "normal", "independent": false, "input_kind": "dir", "input": "fi-01-normal/input", "expected": "fi-01-normal/expected.json", "purpose": "Nested folder, upper-case extension, double extension, no extension, hidden file."},
+    {"id": "fi-02-only-hidden", "category": "boundary", "independent": false, "input_kind": "dir", "input": "fi-02-only-hidden/input", "expected": "fi-02-only-hidden/expected.json", "purpose": "Only a hidden file: nothing to list."},
+    {"id": "fi-03-nested-unicode", "category": "boundary", "independent": false, "input_kind": "dir", "input": "fi-03-nested-unicode/input", "expected": "fi-03-nested-unicode/expected.json", "purpose": "Deep nesting, Japanese and space in names, empty file, hidden folder, code point sort."},
+    {"id": "fi-04-missing", "category": "abnormal", "independent": false, "input_kind": "missing", "expected": "fi-04-missing/expected.json", "purpose": "Path does not exist."},
+    {"id": "fi-05-not-a-directory", "category": "abnormal", "independent": false, "input_kind": "file", "input": "fi-05-not-a-directory/input.txt", "expected": "fi-05-not-a-directory/expected.json", "purpose": "Path is a file."},
+    {"id": "fi-06-symlink", "category": "boundary", "independent": false, "input_kind": "dir", "input": "fi-06-symlink/input", "symlinks": [{"path": "link.txt", "target": "real.txt"}], "expected": "fi-06-symlink/expected.json", "purpose": "A symlink is listed as skipped, not followed."},
+    {"id": "fi-07-independent-logs", "category": "normal", "independent": true, "input_kind": "dir", "input": "fi-07-independent-logs/input", "expected": "fi-07-independent-logs/expected.json", "purpose": "Held out. Upper case sorts before lower case; hidden folder inside a listed folder."},
+    {"id": "fi-08-independent-dotted", "category": "boundary", "independent": true, "input_kind": "dir", "input": "fi-08-independent-dotted/input", "expected": "fi-08-independent-dotted/expected.json", "purpose": "Held out. Dots inside a name, no extension, files without a trailing newline."}
+  ]
+}

@@ -1,0 +1,3 @@
+id,received_at,category,priority,body
+Q-201,2026-12-04T09:00:00+09:00,account,normal,Please update the contact address on file.
+Q-202,2026-12-04T09:10:00+09:00,account,urgent,Locked out!

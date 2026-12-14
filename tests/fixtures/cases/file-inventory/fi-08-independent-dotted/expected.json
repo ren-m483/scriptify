@@ -1,0 +1,12 @@
+{
+  "status": "ok",
+  "file_count": 3,
+  "total_bytes": 9,
+  "by_extension": {"": 1, ".json": 1, ".txt": 1},
+  "files": [
+    {"path": "dotted.name.txt", "bytes": 5},
+    {"path": "no_ext_file", "bytes": 1},
+    {"path": "sub/visible.json", "bytes": 3}
+  ],
+  "skipped": []
+}

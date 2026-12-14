@@ -30,6 +30,8 @@ where = ["src"]
 line-length = 100
 target-version = "py312"
 src = ["src", "tests"]
+# Frozen fixture bytes (FROZEN.sha256): never let the formatter rewrite them.
+extend-exclude = ["tests/fixtures"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "S", "SIM", "PTH"]
@@ -42,3 +44,6 @@ select = ["E", "F", "W", "I", "B", "UP", "S", "SIM", "PTH"]
 testpaths = ["tests"]
 addopts = ["-ra", "--strict-markers", "--strict-config"]
 xfail_strict = true
+# tests/fixtures holds synthetic skills, some deliberately malicious. Never collect
+# (import) anything from it. The other entries are pytest's defaults.
+norecursedirs = ["fixtures", "*.egg", ".*", "_darcs", "build", "CVS", "dist", "node_modules", "venv", "{arch}"]

@@ -1,0 +1,11 @@
+{
+  "status": "ok",
+  "row_count": 6,
+  "total_quantity": 21,
+  "total_revenue": "525.75",
+  "regions": [
+    {"region": "East", "row_count": 3, "quantity": 8, "revenue": "374.25"},
+    {"region": "West", "row_count": 2, "quantity": 11, "revenue": "135.00"},
+    {"region": "North", "row_count": 1, "quantity": 2, "revenue": "16.50"}
+  ]
+}

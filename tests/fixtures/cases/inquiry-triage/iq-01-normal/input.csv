@@ -1,0 +1,6 @@
+id,received_at,category,priority,body
+Q-001,2026-12-01T09:00:00+09:00,billing,high,"The invoice for November shows two charges."
+Q-002,2026-12-01T09:30:00+09:00,shipping,normal,Where is my package?
+Q-003,2026-12-01T10:00:00+09:00,billing,low,Can I change the billing address?
+Q-004,2026-12-01T08:45:00+09:00,account,high,I cannot sign in after the password reset.
+Q-005,2026-12-02T11:00:00+09:00,shipping,high,The box arrived damaged.

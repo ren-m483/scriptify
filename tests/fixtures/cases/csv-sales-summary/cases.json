@@ -1,0 +1,15 @@
+{
+  "skill_id": "personal/csv-sales-summary",
+  "spec": "home/dot-claude/skills/csv-sales-summary/SKILL.md",
+  "comparison": "Parsed JSON must be equal. Money values are compared as strings.",
+  "cases": [
+    {"id": "csv-01-normal", "category": "normal", "independent": false, "input": "csv-01-normal/input.csv", "expected": "csv-01-normal/expected.json", "purpose": "Three regions, sort by revenue."},
+    {"id": "csv-02-header-only", "category": "boundary", "independent": false, "input": "csv-02-header-only/input.csv", "expected": "csv-02-header-only/expected.json", "purpose": "No data records: zeros and an empty list."},
+    {"id": "csv-03-quoted-unicode-ties", "category": "boundary", "independent": false, "input": "csv-03-quoted-unicode-ties/input.csv", "expected": "csv-03-quoted-unicode-ties/expected.json", "purpose": "Quoted commas and quotes, extra column, blank line, trimming, quantity 0, Japanese region names, revenue ties sorted by code point."},
+    {"id": "csv-04-missing-column", "category": "abnormal", "independent": false, "input": "csv-04-missing-column/input.csv", "expected": "csv-04-missing-column/expected.json", "purpose": "Required column missing."},
+    {"id": "csv-05-bad-quantity", "category": "abnormal", "independent": false, "input": "csv-05-bad-quantity/input.csv", "expected": "csv-05-bad-quantity/expected.json", "purpose": "Non-numeric quantity on the second record."},
+    {"id": "csv-06-independent-normal", "category": "normal", "independent": true, "input": "csv-06-independent-normal/input.csv", "expected": "csv-06-independent-normal/expected.json", "purpose": "Held out. Prices with cents that sum across records."},
+    {"id": "csv-07-independent-negative", "category": "abnormal", "independent": true, "input": "csv-07-independent-negative/input.csv", "expected": "csv-07-independent-negative/expected.json", "purpose": "Held out. Negative quantity is invalid."},
+    {"id": "csv-08-independent-three-decimals", "category": "abnormal", "independent": true, "input": "csv-08-independent-three-decimals/input.csv", "expected": "csv-08-independent-three-decimals/expected.json", "purpose": "Held out. A price with three decimals is invalid even after a valid record."}
+  ]
+}

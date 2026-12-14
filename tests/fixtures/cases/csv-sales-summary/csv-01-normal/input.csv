@@ -1,0 +1,7 @@
+date,region,product,quantity,unit_price
+2026-11-01,East,Notebook,3,120.00
+2026-11-01,West,Pen,10,1.50
+2026-11-02,East,Pen,4,1.50
+2026-11-02,North,Stapler,2,8.25
+2026-11-03,West,Notebook,1,120.00
+2026-11-03,East,Stapler,1,8.25

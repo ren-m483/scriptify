@@ -14,6 +14,8 @@
 ## 変更してはいけないもの
 - 既存の Skills（`~/.claude/skills/**`）、同期キャッシュ（`synced/`）、プラグイン（`~/.claude/plugins/**`）、Claude の設定、認証情報。
 - 実データ、秘密情報、認証情報をテストやレポートに使わない。テストは `tests/conftest.py` の一時 HOME の中で動かす。
+- `tests/fixtures/` は凍結済み（`FROZEN.sha256`）。変更は ADR 0002 §4 の手順でだけ行う。fixture は一時領域にコピーしてから使う（`tests/fixturelib.py`）。
+- リポジトリの中に `.claude` という名前のディレクトリを作らない（fixture では `dot-claude`）。Claude Code が中の Skill を自動で読み込むため。
 - 外部の OSS のコードを取り込むときは、権利、依存、安全性を確かめてから承認を得る。
 - 生成したコードは隔離環境（Docker: 非 root、read-only、`--network none`、資源の上限）でだけ実行する。時間切れのときは `docker kill` でコンテナを止める（CLI を止めてもコンテナは止まらない）。
 - 権限の回避や、ネットワーク許可を自動で広げることは禁止。

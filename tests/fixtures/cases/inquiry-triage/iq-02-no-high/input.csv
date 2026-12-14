@@ -1,0 +1,3 @@
+id,received_at,category,priority,body
+Q-101,2026-12-03T09:00:00+09:00,shipping,low,Do you ship to Okinawa?
+Q-102,2026-12-03T09:05:00+09:00,shipping,normal,Can I combine two orders?

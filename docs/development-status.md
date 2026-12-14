@@ -9,7 +9,7 @@
 |---|---|---|---|---|---|---|---|
 | 00-01 | 公式仕様・既存OSS・対象環境の調査 | — | APPROVED | 2026-12-14 | docs/evidence/STEP-00-01/ | 承認後に追加で実施: /skills の実機照合（skills-realcheck.md）。iCloud は D-7 で受容。Docker は D-8 で更新を決定 | ユーザー（2026-12-14） |
 | 00-02 | リポジトリと最小品質基盤 | 00-01 | APPROVED | 2026-12-14 | docs/evidence/STEP-00-02/ | 引き継ぎ: README がない（前倒しするかは未回答）、CI なし、カバレッジ計測なし | ユーザー（2026-12-14） |
-| 00-03 | テストfixtureと安全方針の確定 | 00-02 | NOT_STARTED | | | | |
+| 00-03 | テストfixtureと安全方針の確定 | 00-02 | PASS_PENDING_APPROVAL | 2026-12-15 | docs/evidence/STEP-00-03/ | 閾値（ADR 0002 §6）と隔離方式（§7）がユーザーの承認待ち。05-01・06-01 の fixture は未作成。引き継ぎ: README、CI、カバレッジ | — |
 | 01-01 | 明示ルートのSkill検出 | 00-03 | NOT_STARTED | | | | |
 | 01-02 | frontmatter・ハッシュ・安全なファイル列挙 | 01-01 | NOT_STARTED | | | | |
 | 01-03 | personal/project・同期/プラグインの認識 | 01-02 | NOT_STARTED | | | 同期は `synced/<bucket>/` の階層に対応（ADR 0001 §2.2） | |
@@ -43,12 +43,15 @@
 | 09-02 | クリーン環境で配布物検証 | 09-01 | NOT_STARTED | | | | |
 | 09-03 | ユーザー承認後のGitHub公開 | 09-02 | NOT_STARTED | | | | |
 
-合計: 35 STEP（APPROVED 2、NOT_STARTED 33）
+合計: 35 STEP（APPROVED 2、PASS_PENDING_APPROVAL 1、NOT_STARTED 32）
 
 ## 決定事項ログ
 
 | 日付 | 決定 | 根拠 | 状態 |
 |---|---|---|---|
+| 2026-12-15 | ADR 0002（テスト方針・脅威モデル・閾値・隔離方式）を提案。fixture と受入表（140件）は凍結 | docs/decisions/0002-test-policy.md、docs/acceptance-matrix.md | 閾値・隔離方式は承認待ち |
+| 2026-12-15 | fixture は `.claude` ではなく `dot-claude` の名前で保存する。Claude Code がサブディレクトリの `.claude/skills/` を自動で読み込むため（脅威 T-02）。pytest の収集・ruff の整形からも外す | ADR 0002 §2・§5 | 実施 |
+| 2026-12-15 | ADR 0001 §2.4 の訂正: 派生名が 64 文字を超えるのは元の名前が 55 文字を超える場合（「56文字」は誤り） | ADR 0002 §8 | 訂正済み |
 | 2026-12-14 | ADR 0001（環境・範囲）。§3 読み書きの範囲、§4 v0.1/v0.2 の範囲を含む | docs/decisions/0001-environment-and-scope.md、ユーザーの「承認する」 | 承認 |
 | 2026-12-14 | STEP 00-01 を APPROVED にする | ユーザーの「承認する」 | 承認 |
 | 2026-12-14 | D-5 GitHub（ren-m483/scriptify）への push を解禁する。実装計画の 00-02「GitHub公開の禁止」を、ユーザーの判断で変更 | ユーザーの「もうプッシュしていいよ」 | 決定（初回の push の内容は最終確認待ち） |

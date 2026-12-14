@@ -1,0 +1,8 @@
+date,region,product,quantity,unit_price
+2026-12-01,South,Desk,1,250.00
+2026-12-01,South,Chair,2,80.00
+2026-12-02,North,Desk,1,250.00
+2026-12-02,North,Lamp,3,19.99
+2026-12-03,East,Lamp,5,19.99
+2026-12-03,South,Lamp,1,19.99
+2026-12-04,East,Chair,1,80.00

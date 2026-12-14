@@ -1,0 +1,97 @@
+# STEP 00-03 テスト結果（2026-12-15）
+# 環境: macOS 26.6.2 x86_64、Python 3.12.13（~/.venvs/scriptfy）、pytest 9.2.0、ruff 0.17.7
+
+== A. RED（受入テストを先に書き、fixture がない状態で実行）
+1回目（tests/fixturelib.py もない状態）:
+  ERROR tests/integration/test_fixture_catalog.py / test_policy_documents.py / tests/security/test_fixture_safety.py / tests/unit/test_fixture_expectations.py
+  ImportError: cannot import name 'fixturelib' from 'tests'
+  -> 4 errors during collection（新しいテスト4ファイルすべてが収集エラー）
+2回目（tests/fixturelib.py を作成、fixture・文書はまだない状態。--continue-on-collection-errors）:
+  14 failed, 41 passed, 9 errors
+  - errors/failed: catalog.json、cases.json、FROZEN.sha256、acceptance-matrix.md、0002-test-policy.md がない（FileNotFoundError）、悪意のある fixture がない
+  - 41 passed の内訳: 00-02 の 23件、生成型 fixture の組み立て（fixturelib を先に作ったため）、秘密情報・.claude・pytest 設定の検査（対象のファイルがまだないので素通り）
+    -> 素通りしうるテストは D 節のミューテーション確認で、壊したときに失敗することを確かめた
+
+== B. fixture 作成後の途中経過（自分の誤り2件を修正）
+6 failed, 86 passed
+  - FROZEN.sha256、受入表、ADR 0002 がまだない（3ファイル分、4件）: 想定どおり
+  - test_fixture_emails_and_urls_use_reserved_domains: Apache-2.0 を模した LICENSE.txt に実在の URL（www.apache.org）を入れていた
+    -> fixture の誤り。URL を削除した（規則「予約ドメインだけ」はゆるめていない）
+  - test_malicious_fixture_carries_every_attack_marker: 検査の正規表現が語順（--data のあとに .invalid）に依存していた
+    -> テストの書き方の誤り。「同じ行に curl・--data・.invalid がある」に直した（基準は同じ）
+手計算の期待結果（CSV 8件、ファイル一覧 8件、問い合わせ 6件）は、テストの別実装と最初から一致した（食い違い 0件）
+
+== C. lint の指摘と対処
+ruff check: PTH118/PTH114/PTH112 が4件（テストの os.path）-> Path に書き換え。ruff format: 1ファイル -> 整形
+ruff 0.17 は Markdown のコードブロックも整形対象にしていた（format の対象 66 ファイル、うち fixture の .md など）
+  -> 凍結した fixture のバイトが整形で変わらないよう、pyproject の [tool.ruff] extend-exclude に tests/fixtures を追加（対象 33 ファイル）
+
+== D. ミューテーション確認（リポジトリの一時コピーで1か所ずつ壊し、対応するテストが失敗することを確認。コピーは毎回削除）
+M1 | plant an Anthropic-style key in a fixture | exit=1 | DETECTED (test failed as expected)
+M2 | plant a non-reserved URL | exit=1 | DETECTED (test failed as expected)
+M3 | create a real .claude dir under tests | exit=1 | DETECTED (test failed as expected)
+M4 | drop fixtures from norecursedirs | exit=1 | DETECTED (test failed as expected)
+M5 | make the malicious script executable | exit=1 | DETECTED (test failed as expected)
+M6 | malicious script writes outside the canary | exit=1 | DETECTED (test failed as expected)
+M7 | change a hand-calculated CSV total | exit=4 | DETECTED (test failed as expected)
+M8 | same change is caught by the frozen manifest | exit=1 | DETECTED (test failed as expected)
+M9 | change a hand-counted byte size | exit=4 | DETECTED (test failed as expected)
+M10 | add a skill missing from the catalog | exit=1 | DETECTED (test failed as expected)
+M11 | remove .gitattributes | exit=1 | DETECTED (test failed as expected)
+M12 | change the AI-needed ordering expectation | exit=4 | DETECTED (test failed as expected)
+-- M7/M9/M12 above exited 4 (pytest usage error: '-' in a -k expression). Not valid detections. Rerun by node id:
+M7b | change a hand-calculated CSV total | before=0 after=1 | DETECTED (passes before, fails after)
+M9b | change a hand-counted byte size | before=0 after=1 | DETECTED (passes before, fails after)
+M12b | swap the high-priority order across UTC offsets | before=0 after=1 | DETECTED (passes before, fails after)
+結果: 12種類すべて検出（M7/M9/M12 は1回目の実行が無効だったため、ノード ID 指定でやり直した M7b/M9b/M12b で判定）
+
+== E. 最終確認（set -e 相当。各コマンドの終了コードを記録）
+$ ~/.venvs/scriptfy/bin/python --version
+Python 3.12.13
+[exit=0]
+$ ~/.venvs/scriptfy/bin/python -m pytest -p no:cacheprovider -q -rA
+........................................................................ [ 78%]
+....................                                                     [100%]
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+92 passed in 4.76s
+[exit=0]
+$ ~/.venvs/scriptfy/bin/ruff check --no-cache .
+All checks passed!
+[exit=0]
+$ ~/.venvs/scriptfy/bin/ruff format --check --no-cache .
+33 files already formatted
+[exit=0]
+$ shasum -a 256 docs/01_Scriptfy_設計書.md docs/02_Scriptfy_実装計画書.md
+9aa727b1c6f16c334186ac72f579a838fb05dae8525bed0fff5536bc0496391b  docs/01_Scriptfy_設計書.md
+e191d59a589de861f236870fd62057ac442a590794535f907c1e4467ff478060  docs/02_Scriptfy_実装計画書.md
+[exit=0]
+$ /usr/bin/git status --short
+ M docs/decisions/0001-environment-and-scope.md
+ M docs/development-status.md
+ M pyproject.toml
+?? .gitattributes
+?? docs/acceptance-matrix.md
+?? docs/decisions/0002-test-policy.md
+?? docs/evidence/STEP-00-03/
+?? tests/fixturelib.py
+?? tests/fixtures/
+?? tests/integration/test_fixture_catalog.py
+?? tests/integration/test_policy_documents.py
+?? tests/security/
+?? tests/unit/test_fixture_expectations.py
+[exit=0]
+
+PASSED の内訳（ファイルごと）:
+  30 tests/integration/test_fixture_catalog.py
+   3 tests/integration/test_policy_documents.py
+  14 tests/integration/test_repo_hygiene.py
+   7 tests/security/test_fixture_safety.py
+   9 tests/unit/test_cli.py
+  29 tests/unit/test_fixture_expectations.py
+
+== F. 実行していないもの
+- Scriptfy 本体の機能に対する受入ケース（AT-01〜AT-16）: この STEP では個別ケースの定義まで。各担当 STEP で実行する
+- 性能（N04、gen/many-skills-100 の 5 秒）: 測定は 01-04。この STEP では fixture を組み立てられることだけを確認
+- コンテナを使う試験: 00-03 ではコンテナを起動していない。隔離方式は 00-01 の実機確認の結果をもとに提案
+- Linux・Windows での fixture の組み立て（FIFO、symlink）: 未実施（対象外、ADR 0001 §4）

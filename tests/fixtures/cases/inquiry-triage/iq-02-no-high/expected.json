@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "total": 2,
+  "by_category": {"shipping": 2},
+  "by_priority": {"high": 0, "low": 1, "normal": 1},
+  "high_priority_ids": [],
+  "needs_ai": false
+}

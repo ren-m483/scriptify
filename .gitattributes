@@ -1,0 +1,3 @@
+# Fixture bytes are frozen by SHA-256 (tests/fixtures/FROZEN.sha256) and some
+# expected results count bytes, so never convert their line endings.
+tests/fixtures/** -text

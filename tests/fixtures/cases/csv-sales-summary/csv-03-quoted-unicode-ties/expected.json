@@ -1,0 +1,11 @@
+{
+  "status": "ok",
+  "row_count": 4,
+  "total_quantity": 7,
+  "total_revenue": "90.00",
+  "regions": [
+    {"region": "Kyushu", "row_count": 1, "quantity": 4, "revenue": "30.00"},
+    {"region": "関東", "row_count": 1, "quantity": 1, "revenue": "30.00"},
+    {"region": "関西", "row_count": 2, "quantity": 2, "revenue": "30.00"}
+  ]
+}

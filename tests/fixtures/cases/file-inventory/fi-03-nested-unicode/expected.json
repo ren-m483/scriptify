@@ -1,0 +1,12 @@
+{
+  "status": "ok",
+  "file_count": 3,
+  "total_bytes": 5,
+  "by_extension": {".md": 1, ".txt": 2},
+  "files": [
+    {"path": "UPPER.TXT", "bytes": 3},
+    {"path": "a/b/c/d/深い.md", "bytes": 2},
+    {"path": "space name.txt", "bytes": 0}
+  ],
+  "skipped": []
+}

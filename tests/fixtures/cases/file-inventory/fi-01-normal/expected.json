@@ -1,0 +1,13 @@
+{
+  "status": "ok",
+  "file_count": 4,
+  "total_bytes": 35,
+  "by_extension": {"": 1, ".csv": 1, ".gz": 1, ".txt": 1},
+  "files": [
+    {"path": "Makefile", "bytes": 5},
+    {"path": "data/archive.tar.gz", "bytes": 16},
+    {"path": "data/report.CSV", "bytes": 8},
+    {"path": "readme.txt", "bytes": 6}
+  ],
+  "skipped": []
+}

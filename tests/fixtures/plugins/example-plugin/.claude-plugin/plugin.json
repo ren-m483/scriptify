@@ -1,0 +1,7 @@
+{
+  "name": "example-plugin",
+  "version": "1.2.3",
+  "description": "Synthetic plugin fixture for Scriptfy tests.",
+  "author": {"name": "Example Vendor", "url": "https://plugins.example.com"},
+  "license": "Apache-2.0"
+}
