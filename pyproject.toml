@@ -1,0 +1,44 @@
+[build-system]
+requires = ["setuptools==84.2.1"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "scriptfy"
+dynamic = ["version"]
+description = "Inventory, analyze and safely convert Agent Skills into validated scripts."
+readme = { text = "Scriptfy is under development. See docs/.", content-type = "text/plain" }
+requires-python = ">=3.12"
+license = "Apache-2.0"
+dependencies = []
+classifiers = [
+    "Development Status :: 1 - Planning",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Operating System :: MacOS",
+]
+
+[project.scripts]
+scriptfy = "scriptfy.cli:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "scriptfy.__version__" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "SIM", "PTH"]
+
+[tool.ruff.lint.per-file-ignores]
+# Tests run the CLI as a subprocess with fixed argument lists and use assert.
+"tests/**" = ["S101", "S603", "S607"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["-ra", "--strict-markers", "--strict-config"]
+xfail_strict = true

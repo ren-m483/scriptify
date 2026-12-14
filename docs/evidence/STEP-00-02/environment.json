@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "step": "00-02",
+  "collected_at": "2026-12-14",
+  "host": {"os": "macOS 26.6.2", "arch": "x86_64"},
+  "python": {"interpreter": "/usr/local/opt/python@3.12/bin/python3.12", "version": "3.12.13"},
+  "venv": ".venv (project-local, git-ignored)",
+  "installed_dev_packages": {
+    "pytest": "9.2.0", "ruff": "0.17.7", "setuptools": "84.2.1",
+    "iniconfig": "2.3.1", "packaging": "26.4", "pluggy": "1.7.0", "pygments": "2.21.0", "pip": "26.1.2"
+  },
+  "lock_tool": "uv 0.13.5 (uv pip compile --generate-hashes)",
+  "git": "/usr/bin/git 2.50.1",
+  "claude_code": "2.1.333 (not used by this step)",
+  "docker": "4.102.0 / Engine 29.10.1 (not used by this step)",
+  "runtime_dependencies": []
+}

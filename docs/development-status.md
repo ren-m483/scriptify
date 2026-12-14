@@ -8,7 +8,7 @@
 | STEP | 名称 | 依存先 | 状態 | 実施日 | 証拠パス | 残課題 | 承認者 |
 |---|---|---|---|---|---|---|---|
 | 00-01 | 公式仕様・既存OSS・対象環境の調査 | — | APPROVED | 2026-12-14 | docs/evidence/STEP-00-01/ | 承認後に追加で実施: /skills の実機照合（skills-realcheck.md）。iCloud は D-7 で受容。Docker は D-8 で更新を決定 | ユーザー（2026-12-14） |
-| 00-02 | リポジトリと最小品質基盤 | 00-01 | NOT_STARTED | | | 開始前に決めること: public リポジトリへの push の可否と時期、旧版の履歴をどう扱うか、ローカルの clone 先（iCloud の内か外か）（ADR 0001 §9 D-2 の注意点） | |
+| 00-02 | リポジトリと最小品質基盤 | 00-01 | PASS_PENDING_APPROVAL | 2026-12-14 | docs/evidence/STEP-00-02/ | README がない（public のため、前倒しするか要判断）、CI なし、カバレッジ計測なし | — |
 | 00-03 | テストfixtureと安全方針の確定 | 00-02 | NOT_STARTED | | | | |
 | 01-01 | 明示ルートのSkill検出 | 00-03 | NOT_STARTED | | | | |
 | 01-02 | frontmatter・ハッシュ・安全なファイル列挙 | 01-01 | NOT_STARTED | | | | |
@@ -43,7 +43,7 @@
 | 09-02 | クリーン環境で配布物検証 | 09-01 | NOT_STARTED | | | | |
 | 09-03 | ユーザー承認後のGitHub公開 | 09-02 | NOT_STARTED | | | | |
 
-合計: 35 STEP（APPROVED 1、NOT_STARTED 34）
+合計: 35 STEP（APPROVED 1、PASS_PENDING_APPROVAL 1、NOT_STARTED 33）
 
 ## 決定事項ログ
 

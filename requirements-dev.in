@@ -1,0 +1,8 @@
+# Development dependencies for Scriptfy. Pin every top-level package with ==.
+# Regenerate the hashed lock file after editing (see docs/development.md):
+#   uv pip compile requirements-dev.in --python-version 3.12 --generate-hashes -o requirements-dev.lock
+pytest==9.2.0
+ruff==0.17.7
+# Build backend, installed into the venv so it is hash-checked; the project is
+# then installed with --no-build-isolation.
+setuptools==84.2.1

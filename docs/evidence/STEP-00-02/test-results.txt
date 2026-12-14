@@ -1,0 +1,71 @@
+STEP 00-02 テスト結果（2026-12-14）
+
+== A. 開発用 venv（~/Documents/Scriptfy/.venv）
+RED（実装前）: tests/unit は 'ModuleNotFoundError: No module named scriptfy' で収集時にエラー。
+               tests/integration は 1 failed（console script が未導入）/ 13 passed（.gitignore とロックファイルは設定ファイルのため先に作成済み）
+GREEN（実装後）: 23 passed
+ruff check . → All checks passed!（exit 0） / ruff format --check . → already formatted（exit 0）
+
+== B. ミューテーション確認（先に合格していたテストが、壊れたときに失敗するか）
+M1 git check-ignore --no-index src/scriptfy/cli.py → exit 1（無視されないパスを正しく検出できる）
+M2 .gitignore から '.env' の行を一時的に消す → test_credentials_and_work_area_are_git_ignored[.env] は 1 failed（その後元に戻した）
+M3 ロックファイルからハッシュを一時的に消す → test_dev_requirements_are_pinned_and_hashed は 1 failed（その後元に戻し、ハッシュの一致を確認した）
+
+== C. 作業ツリーを複製し、新しい venv で手順書どおりに実行（AT-0002-06/09/10/11）
+$ /usr/local/opt/python@3.12/bin/python3.12 -m venv .venv
+[exit=0]
+$ .venv/bin/python -m pip install --disable-pip-version-check -q --require-hashes -r requirements-dev.lock
+[exit=0]
+$ .venv/bin/python -m pip install --disable-pip-version-check -q --no-build-isolation --no-deps -e .
+[exit=0]
+$ .venv/bin/scriptfy --version
+scriptfy 0.1.0.dev0
+[exit=0]
+$ .venv/bin/scriptfy --help
+usage: scriptfy [-h] [--version]
+
+Inventory, analyze and safely convert Agent Skills into validated scripts. No
+subcommands are implemented yet.
+
+options:
+  -h, --help  show this help message and exit
+  --version   show program's version number and exit
+[exit=0]
+$ .venv/bin/scriptfy
+usage: scriptfy [-h] [--version]
+scriptfy: error: no command given (try --help)
+[exit=2]
+$ .venv/bin/scriptfy inventory
+usage: scriptfy [-h] [--version]
+scriptfy: error: unrecognized arguments: inventory
+[exit=2]
+$ .venv/bin/python -m pytest -q -p no:cacheprovider
+.......................                                                  [100%]
+23 passed in 2.58s
+[exit=0]
+$ .venv/bin/ruff check --no-cache .
+All checks passed!
+[exit=0]
+$ .venv/bin/ruff format --check --no-cache .
+22 files already formatted
+[exit=0]
+$ .venv/bin/python -m pip uninstall -y -q scriptfy
+[exit=0]
+$ rm -rf .venv
+[exit=0]
+
+== テスト一覧（23件）
+tests/integration/test_repo_hygiene.py::test_credentials_and_work_area_are_git_ignored[.venv/bin/python]
+tests/integration/test_repo_hygiene.py::test_credentials_and_work_area_are_git_ignored[.env]
+tests/integration/test_repo_hygiene.py::test_credentials_and_work_area_are_git_ignored[.env.local]
+tests/integration/test_repo_hygiene.py::test_credentials_and_work_area_are_git_ignored[key.pem]
+tests/integration/test_repo_hygiene.py::test_credentials_and_work_area_are_git_ignored[id.key]
+tests/integration/test_repo_hygiene.py::test_credentials_and_work_area_are_git_ignored[credentials.json]
+tests/integration/test_repo_hygiene.py::test_credentials_and_work_area_are_git_ignored[.scriptfy-work/candidate/run.py]
+tests/integration/test_repo_hygiene.py::test_credentials_and_work_area_are_git_ignored[src/scriptfy/__pycache__/cli.cpython-312.pyc]
+tests/integration/test_repo_hygiene.py::test_credentials_and_work_area_are_git_ignored[.pytest_cache/v/cache]
+tests/integration/test_repo_hygiene.py::test_credentials_and_work_area_are_git_ignored[.ruff_cache/x]
+tests/integration/test_repo_hygiene.py::test_credentials_and_work_area_are_git_ignored[src/scriptfy.egg-info/PKG-INFO]
+tests/integration/test_repo_hygiene.py::test_credentials_and_work_area_are_git_ignored[.DS_Store]
+tests/integration/test_repo_hygiene.py::test_console_script_runs_from_the_venv
+tests/integration/test_repo_hygiene.py::test_dev_requirements_are_pinned_and_hashed

@@ -1,1 +1,29 @@
+# macOS
 .DS_Store
+
+# Python environments and build output
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# Tool caches
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Scriptfy local work area (generated candidates, run outputs). Never commit.
+.scriptfy-work/
+
+# Credentials and secrets. Never commit.
+.env
+.env.*
+*.pem
+*.key
+*.p12
+credentials.json
+secrets.json
