@@ -1,0 +1,52 @@
+STEP 00-01 実行記録（すべて読み取り専用の調査コマンド）
+実施日: 2026-12-14（JST）  実施者: Claude Code（開発担当）
+注: 本STEPは調査のみで、自動テストはない。以下は確認の手順と結果。終了コードは、出力が得られた場合は 0。
+
+[ENV-01] git rev-parse --show-toplevel                      exit 0  → ~ （ホームディレクトリ全体がGitリポジトリ）
+[ENV-02] claude --version / which -a claude                exit 0  → 2.1.333 (~/.local/bin), 2.1.156 (/usr/local/bin)
+[ENV-03] sw_vers / uname -a / sysctl machdep.cpu           exit 0  → macOS 26.6.2, x86_64, i5-1038NG7
+[ENV-04] python3.x --version / uv python list --only-installed  exit 0 → 3.11 なし。3.12〜3.15 あり。既定は 3.8.8
+[ENV-05] git --version（各実行ファイル）                    exit 0  → 2.15.0 / 2.50.1
+[ENV-06] docker version（perl alarm 20s）                   exit 0  → Client/Engine 20.10.6、デーモン稼働中
+[ENV-07] docker info / docker images                        exit 0  → cgroup v1、seccomp、4 CPU、約2 GB。既存イメージあり
+[ENV-08] command -v podman colima orbctl nerdctl lima shellcheck → すべて見つからない
+[ENV-09] ls -lOd ~/Documents、CloudDocs 内のリンク          exit 0  → Documents は iCloud で同期
+[ENV-10] df -h                                              exit 0  → 空き 18Gi
+[CC-01]  ls ~/.claude、~/.claude/skills                    exit 0  → personal 1件、.trash、synced
+[CC-02]  find ~/.claude/skills -maxdepth 3 -name SKILL.md  exit 0
+[CC-03]  synced の manifest.json（形と source の集計だけ） exit 0  → 13件（anthropic 4 / anthropic-example 9）
+[CC-04]  synced の LICENSE.txt の先頭3行、frontmatter のキー名  exit 0 → Apache-2.0 と独自条件が混在
+[CC-05]  settings.json / settings.local.json のトップレベルのキー名と enabledPlugins だけ  exit 0（値は記録していない）
+[CC-06]  installed_plugins.json / known_marketplaces.json の要約  exit 0
+[CC-07]  plugins/synced/*.meta.json、plugin.json の name/version/license/author  exit 0
+[CC-08]  scriptify プラグインのファイル一覧、README と CHANGELOG の冒頭  exit 0
+[CC-09]  claude plugin --help / claude --help（grep）       exit 0
+[CC-10]  claude plugin list                                 exit 0  → installed 1 / synced 8 / builtin 3
+[DOC-01] code.claude.com/docs/en/skills                     取得 OK（後半約3割は要約のみ）
+[DOC-02] agentskills.io/specification                       取得 OK（全文）
+[DOC-03] code.claude.com/docs/en/cli-reference, /headless   取得 OK（cli-reference の後半は要約）
+[DOC-04] sandboxing, sandbox-reference, plugins-reference, settings, managed-settings, settings-reference  取得 OK（長いページは後半が要約）
+[DOC-05] docs.github.com の secure-use, events-that-trigger-workflows  取得 OK（schedule/dispatch の節は要約）
+[OSS-01] gh search repos（calcifier / rote / skflow / skill-doctor / cc-skill-audit / scriptfy）  exit 0
+[OSS-02] gh api repos/<repo> と readme（8件）              exit 0
+[OSS-03] gh search repos（rote の追加検索2件）              exit 0 → 該当なし
+[OSS-04] PyPI / npm のJSON API（scriptfy, scriptify, calcifier）  → scriptfy: 404/404、scriptify: 200/200、calcifier: 200
+[HASH-01] shasum -a 256（設計書・計画書）                   exit 0 → 下記
+[HASH-02] personal ponytail-review / synced scriptify の構成ハッシュ  exit 0 → 下記
+[MTIME-01] find -newer（skills, plugins/synced, settings）  exit 0 → known_marketplaces.json のみ（20:00:12 に更新）
+[MTIME-02] 本セッションのコマンド実行時刻の照合（このセッション自身のログから時刻だけを抽出）  exit 0
+           → claude plugin list は 20:04:45。20:00:12 に claude コマンドは実行していない
+
+原本ハッシュ（調査の終了時。開始時には取っていない）:
+  9aa727b1c6f16c334186ac72f579a838fb05dae8525bed0fff5536bc0496391b  01_Scriptfy_設計書.md
+  e191d59a589de861f236870fd62057ac442a590794535f907c1e4467ff478060  02_Scriptfy_実装計画書.md
+  363f12117c84d2b876155241cdfd1ef916c9ae05af37ecf00ab1c70e9b492c47  ~/.claude/skills/ponytail-review（ファイルごとの sha256 の一覧のハッシュ）
+  af31fe026e7a127bb33efe5598f3c3aa5b1cdba5cd470c514148f115cd3b0d4c  ~/.claude/plugins/synced/<bucket>/scriptify（同上、.in_use を除く）
+
+未実施（合格には数えない）:
+  [NT-01] 対話画面での /skills の実機照合 — 対話専用のコマンド。-p で実行すると利用枠を消費するため、利用者の許可待ち
+  [NT-02] コンテナを起動して隔離オプションが効くかの確認 — イメージのダウンロードが必要。依存の導入とダウンロードは本STEPで禁止
+  [NT-03] Linux / arm64 / WSL2 — 実機がない
+  [NT-04] --output-format json の実際の出力 — モデルの利用枠を消費するため。STEP 04-02 で行う
+  [NT-05] 先行OSSのコードの確認と動作確認 — 取り込み禁止。README の確認にとどめた
+  [NT-06] 開始時点の原本ハッシュ — 取得していない。代わりにコマンドの記録で、書き込み操作をしていないことを示す

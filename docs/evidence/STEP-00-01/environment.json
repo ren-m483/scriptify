@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "step": "00-01",
+  "collected_at": "2026-12-14T20:05:18+09:00",
+  "collection_method": "read-only shell commands (see test-results.txt)",
+  "host": {
+    "os": "macOS 26.6.2 (25G83)",
+    "kernel": "Darwin 25.6.0",
+    "arch": "x86_64",
+    "cpu": "Intel Core i5-1038NG7 @ 2.00GHz",
+    "disk_free": "18Gi (96% used)",
+    "repo_dir_icloud_synced": true,
+    "repo_inside_home_git_repo": true
+  },
+  "claude_code": [
+    {"path": "~/.local/bin/claude", "version": "2.1.333", "kind": "native", "path_order": 1},
+    {"path": "/usr/local/bin/claude", "version": "2.1.156", "kind": "npm", "path_order": 2}
+  ],
+  "python": {
+    "default_python3": "3.8.8 (Anaconda)",
+    "available": ["3.8.8", "3.9.6", "3.10.11", "3.12.13", "3.13.18", "3.14.6", "3.14.9", "3.15.2"],
+    "python3_11": "not installed",
+    "uv": "0.13.5"
+  },
+  "git": [
+    {"path": "/usr/local/bin/git", "version": "2.15.0", "path_order": 1},
+    {"path": "/usr/bin/git", "version": "2.50.1 (Apple Git-155)", "path_order": 2}
+  ],
+  "gh": "2.106.0",
+  "node": "20.20.2",
+  "container_runtime": {
+    "docker_desktop": "3.3.3",
+    "docker_client": "20.10.6",
+    "docker_engine": "20.10.6 (built 2021-04-09)",
+    "daemon_reachable": true,
+    "vm_cpus": 4,
+    "vm_mem_bytes": 2084249600,
+    "cgroup": "v1 / cgroupfs",
+    "security_options": ["seccomp default"],
+    "container_run_tested": false,
+    "others": {"podman": null, "colima": null, "orbstack": null, "lima": null, "nerdctl": null}
+  },
+  "shellcheck": null,
+  "claude_skill_roots_observed": {
+    "personal": {"path": "~/.claude/skills", "skills": 1, "symlinks": 0, "extra_dirs": [".trash", "synced"]},
+    "synced": {"path": "~/.claude/skills/synced/<bucket>/", "skills": 13, "manifest_sources": {"anthropic": 4, "anthropic-example": 9}},
+    "project": {"path": "<repo>/.claude/skills", "exists": false},
+    "managed": {"path": "/Library/Application Support/ClaudeCode", "exists": false},
+    "legacy_commands": {"path": "~/.claude/commands", "exists": false}
+  },
+  "plugins_observed_via_cli": {
+    "installed_user": ["unslop@heydamir"],
+    "synced_from_claude_ai": ["skill-workshop", "scriptify 0.4.0", "superpowers 7.1.0", "claude-md-management 1.0.0", "claude-code-setup 1.0.1", "frontend-design 1.1.1", "ralph-loop 1.0.1", "security-guidance 2.0.25"],
+    "builtin": ["cc-plugin-agents-md", "cc-plugin-easel", "cc-plugin-plugin-authoring"]
+  },
+  "not_collected_by_policy": ["API keys", "settings values", "~/.claude.json", "conversation logs (except this session's own command timestamps)", "history.jsonl", "skill bodies of third-party/official skills"]
+}
