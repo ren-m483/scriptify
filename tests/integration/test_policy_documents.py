@@ -63,8 +63,11 @@ def test_matrix_rows_name_real_steps_and_fixtures():
 
 
 # AT-0003-15
-def test_policy_document_has_required_sections_and_pending_approval():
+def test_policy_document_has_required_sections_and_approval_state():
     text = POLICY.read_text(encoding="utf-8")
     for heading in ("脅威モデル", "閾値", "隔離方式", "fixture の規則", "期待値の凍結"):
         assert re.search(rf"^##+ .*{heading}", text, re.M), f"missing section: {heading}"
-    assert "承認待ち" in text
+    # The approval state of thresholds and isolation must be written down: pending before
+    # the user approves, approved (with the date) after.
+    assert re.search(r"閾値（.*(承認待ち|\d{4}-\d{2}-\d{2} 承認済み)）", text)
+    assert re.search(r"隔離方式（.*(承認待ち|\d{4}-\d{2}-\d{2} 承認済み)）", text)
