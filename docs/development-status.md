@@ -8,7 +8,7 @@
 | STEP | 名称 | 依存先 | 状態 | 実施日 | 証拠パス | 残課題 | 承認者 |
 |---|---|---|---|---|---|---|---|
 | 00-01 | 公式仕様・既存OSS・対象環境の調査 | — | APPROVED | 2026-12-14 | docs/evidence/STEP-00-01/ | 承認後に追加で実施: /skills の実機照合（skills-realcheck.md）。iCloud は D-7 で受容。Docker は D-8 で更新を決定 | ユーザー（2026-12-14） |
-| 00-02 | リポジトリと最小品質基盤 | 00-01 | PASS_PENDING_APPROVAL | 2026-12-14 | docs/evidence/STEP-00-02/ | README がない（public のため、前倒しするか要判断）、CI なし、カバレッジ計測なし | — |
+| 00-02 | リポジトリと最小品質基盤 | 00-01 | APPROVED | 2026-12-14 | docs/evidence/STEP-00-02/ | 引き継ぎ: README がない（前倒しするかは未回答）、CI なし、カバレッジ計測なし | ユーザー（2026-12-14） |
 | 00-03 | テストfixtureと安全方針の確定 | 00-02 | NOT_STARTED | | | | |
 | 01-01 | 明示ルートのSkill検出 | 00-03 | NOT_STARTED | | | | |
 | 01-02 | frontmatter・ハッシュ・安全なファイル列挙 | 01-01 | NOT_STARTED | | | | |
@@ -43,7 +43,7 @@
 | 09-02 | クリーン環境で配布物検証 | 09-01 | NOT_STARTED | | | | |
 | 09-03 | ユーザー承認後のGitHub公開 | 09-02 | NOT_STARTED | | | | |
 
-合計: 35 STEP（APPROVED 1、PASS_PENDING_APPROVAL 1、NOT_STARTED 33）
+合計: 35 STEP（APPROVED 2、NOT_STARTED 33）
 
 ## 決定事項ログ
 
@@ -58,7 +58,8 @@
 | 2026-12-14 | D-7 作業場所は iCloud の内側（~/Documents/Scriptfy）のままでよい | ユーザーの「内側でいい」 | **廃止**（D-11 で置き換え） |
 | 2026-12-14 | D-8 Docker Desktop を更新する。データは退避しない | ユーザーの「更新してほしい」と「そのまま更新」 | **完了**: 4.102.0 / Engine 29.10.1 に更新。データは件数で引き継ぎを確認。隔離オプションも実機で確認済み（docs/evidence/STEP-00-01/docker-update.md） |
 | 2026-12-14 | 初回の push（force）を実施。main は d82a491 から 4cfacda（1コミット）に置き換わり、旧 test.yml も消えた | git push の結果 | 完了 |
-| 2026-12-14 | D-10 開発用の venv は ~/.venvs/scriptfy（リポジトリと iCloud の外）に置く。iCloud が付ける hidden フラグで、リポジトリ内の .venv の editable install が壊れたため | docs/evidence/STEP-00-02/test-results.txt の D 節 | 実施（00-02 の承認で確定） |
+| 2026-12-14 | D-10 開発用の venv は ~/.venvs/scriptfy（リポジトリと iCloud の外）に置く。iCloud が付ける hidden フラグで、リポジトリ内の .venv の editable install が壊れたため | docs/evidence/STEP-00-02/test-results.txt の D 節 | 確定（00-02 の承認） |
+| 2026-12-14 | STEP 00-02 を APPROVED にする | ユーザーの「承認します」 | 承認 |
 | 2026-12-14 | D-11 リポジトリを iCloud の外の ~/Projects/Scriptfy に移した（D-7 は廃止）。移動は同じボリューム内の mv。iCloud が付けた hidden フラグ（27件）を外し、venv の editable install を入れ直して、23 passed・lint 合格を確認 | ユーザーの「iCloud外に移しましょう」 | 完了 |
 | 2026-12-14 | /skills の実機照合を前倒しで実施（init イベントで 64件を確認） | docs/evidence/STEP-00-01/skills-realcheck.md | 完了 |
 | 2026-12-14 | D-1 旧 scriptify はすべて削除し、Scriptfy を新しい Skill として作り直す | ユーザー回答 | 決定 |
