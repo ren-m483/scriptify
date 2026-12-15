@@ -1,0 +1,87 @@
+# STEP 02-03 テスト結果（2026-12-15）
+# 環境: macOS 26.6.2 x86_64、Python 3.12.13（~/.venvs/scriptfy）、pytest 9.2.0、ruff 0.17.7、PyYAML 6.0.5、git 2.50.1（/usr/bin/git）
+# 実際に実行したものだけを書く。実行していないものは report.md の「実行していないこと」に書いた
+
+== A. 事前の確認
+既存のテスト: 788 passed（STEP 02-02 の完了時点。この STEP の前）
+
+== B. RED（テストを acceptance.md とともに先に書いた。実装前の失敗の確認）
+実装のあと、直前のコミット（b0767f0）の src を一時領域に取り出し、新しいテスト 5 ファイルと補助関数・合成例を同じ場所に置いて実行した:
+  tests/unit/test_analysis_model.py, test_classification_rules.py, tests/integration/test_classify_examples.py
+    -> 収集の段階で ImportError（cannot import name 'analysis' from 'scriptfy'）。実装前のコードでは 1 件も走らない
+  tests/integration/test_classify_fixtures.py, tests/security/test_classify_safety.py（CLI を通すもの。53 件）
+    -> 最初の実行は 51 件失敗、2 件合格。合格した 2 件は、未知のサブコマンドを argparse が終了コード 2 で拒否するのを
+       「入力の誤り」と取り違えた、見かけだけの合格（test_a_state_dir_inside_a_scanned_folder_is_refused と
+       test_the_analysis_cannot_carry_what_scriptfy_decides[rights]）。標準エラーが "scriptfy classify:" で始まり、
+       原因（--state-dir、キー名）が入っていることも確かめるよう強くした。強くしたあと、実装前は 53 件すべて失敗、実装後は 53 件すべて合格
+  ※ 実装を書く前に、新しいテストだけを実行して失敗を 1 件ずつ記録することは、この STEP でもしていない（実装後に、前のコミットの src に対して確かめた）
+
+== C. GREEN と途中の修正
+1. 分析文書の検証（114 件）: 最初の実行で 1 件失敗（テストの補助関数が、キーの欠けた単位を受け付けなかった。補助関数を直した）→ 114 passed
+2. 規則（125 件）: 最初の実行で 1 件失敗（テストの引数の指定ミス: source_hash を二重に渡した）→ テストを直した。算術の期待値の誤り 1 件（頻度を述べた Skill の点数 86→90）も直した
+3. CLI の最初の実行: JSON が 17,289 バイトで 16 KiB を超え終了コード 8（受入テストが検出）
+   -> 分析のない Skill は結果だけの小さい形にし、ポリシー由来の阻害要因は説明を省いた（classification.compact）。26 件で 9,908 バイト、
+      分析 4 件つきで 13,195 バイト。期待値（16 KiB 以下）は変えていない
+4. ソース検査のテスト（security）が、語の単純な検索で誤検出（"environment" の中の "environ"、docstring の "write"、re.compile の "compile"）
+   -> AST で名前・属性・import だけを調べる形に直した（検査の厳しさは変えず、誤検出をなくした）
+5. 状態ディレクトリを作らないテストが、申告の補助関数（declare_own）が作った状態ディレクトリで失敗 -> 実行の前後のスナップショットの比較にした
+6. 合成の分析（essay-feedback）の技術候補を、単位ごとに 1 つでなく 5 つまとめて 1 つ（claude）にした（補助関数の現実性。期待値は変えていない）
+7. ミューテーション C19（出力の注の文字列のエスケープを外す）が最初は生き残った: その注には固定の符号しか入らず、変えても出力が変わらない同値の変異だった。
+   実際にエスケープする箇所（フォルダ名、分析者の名前・理由、順位の一覧）に変異を置き直し（C19a〜c）、順位の一覧を検出するテストが足りなかったので足した
+8. ruff: 長い行、zip の strict、symlink -> 直した
+全体: 1090 passed、skip 0
+
+== D. 最終の実行（コマンドと結果）
+~/.venvs/scriptfy/bin/python -m pytest tests -q -p no:cacheprovider   -> 1090 passed in 87.18s（終了コード 0）
+~/.venvs/scriptfy/bin/ruff check .                                     -> All checks passed!（終了コード 0）
+~/.venvs/scriptfy/bin/ruff format --check .                            -> 115 files already formatted
+  新しいテスト 302 件の内訳:
+    tests/unit/test_analysis_model.py             114（AT-0203-01、02、17。分析文書の検証、分析者が決められないもの、技術候補）
+    tests/unit/test_classification_rules.py       125（AT-0203-09〜16。型、点数、区分、資格、受け入れ、比較、順位、エスケープ）
+    tests/integration/test_classify_fixtures.py    28（AT-0203-03〜10、14、18、19。fixture の分類、入力の誤り、比較、スキーマ、16 KiB）
+    tests/integration/test_classify_examples.py    10（AT-0203-03〜06。合成例が有効で、カタログの型と一致する）
+    tests/security/test_classify_safety.py         25（AT-0203-02、19、20。強制の不在、環境変数、本文の語句、読み取り専用、リンク）
+  回帰: 既存の 788 件は、1 件も期待値を変えずにすべて合格（git status で既存のテストファイルに変更なし）
+
+== E. fixture と文書が変わっていないこと
+tests/fixtures: shasum -a 256 -c FROZEN.sha256 -> 105 件すべて OK（git status でも tests/fixtures に変更なし）
+docs/01_Scriptfy_設計書.md 9aa727b1c6f16c33…、docs/02_Scriptfy_実装計画書.md e191d59a589de861…（開始時と同じ）
+リポジトリの中に .claude という名前のディレクトリは作っていない
+
+== F. ミューテーション確認（実装を1か所ずつ壊し、対応するテストだけを実行。実行後に元へ戻した）
+  C1 type from the claim, not the units: KILLED  (1 failed, 68 passed in 2.03s)
+  C2 unclear units counted as deterministic: KILLED  (1 failed, 14 passed in 1.28s)
+  C3 the analysis's blockers ignored: KILLED  (1 failed, 70 passed in 1.25s)
+  C4 scan safety warnings not blocking: KILLED  (1 failed, 74 passed in 0.58s)
+  C5 rights gate ignored for eligibility: KILLED  (1 failed, 65 passed in 0.51s)
+  C6 a declaration lifts safety blockers: KILLED  (1 failed, 74 passed in 0.51s)
+  C7 unknown frequency filled with 3: KILLED  (1 failed, 95 passed in 0.70s)
+  C8 70 points is not priority: KILLED  (1 failed, 36 passed in 0.31s)
+  C9 50 points is not individual: KILLED  (1 failed, 39 passed in 0.32s)
+  C10 the analysis may carry a frequency: KILLED  (1 failed, 93 passed in 0.53s)
+  C11 stale analysis accepted: KILLED  (1 failed, 92 passed in 0.61s)
+  C12 the analysis is accepted without the gate: KILLED  (1 failed, 82 passed in 0.89s)
+  C13 disagreement not detected: KILLED  (1 failed, 101 passed in 0.84s)
+  C14 claimed-type mismatch not flagged: KILLED  (1 failed, 68 passed in 0.71s)
+  C15 type C is ranked: KILLED  (1 failed, 67 passed in 0.81s)
+  C16 order always certain: KILLED  (1 failed, 115 passed in 0.47s)
+  C17 source_refs file not checked: KILLED  (1 failed, 107 passed in 0.59s)
+  C18 judgment may be turned into code: KILLED  (1 failed, 68 passed in 0.34s)
+  C19 table prints notes unescaped: SURVIVED  (125 passed in 0.54s)
+  C20 determinism rounds down: KILLED  (1 failed, 15 passed in 0.38s)
+  C21 ranked by highest possible points: KILLED  (1 failed, 122 passed in 0.66s)
+  C22 a rights blocker may be named by the analysis: KILLED  (1 failed, 105 passed in 0.62s)
+  C23 held skills still ranked: KILLED  (1 failed, 65 passed in 0.59s)
+  C24 score range replaced by a guess (frequency 0 as the point): KILLED  (1 failed, 44 passed in 0.53s)
+  C19a table folder name unescaped: KILLED  (1 failed, 123 passed in 0.48s)
+  C19b table analyst reasons unescaped: KILLED  (1 failed, 123 passed in 0.61s)
+  C19c ranking list unescaped: KILLED  (1 failed, 124 passed in 0.52s)
+  最初の C19 は同値の変異（上記 C-7）で、検出できないのは正しい。置き直した C19a〜c を入れた 26 件すべて「失敗した」（検出できた）。
+  戻したあと全体を再実行して 1090 passed
+
+== G. 実行していないテスト
+- 実際の利用者の Skill・実ホームの走査、実際の状態ディレクトリへの書き込み（この STEP の範囲外。テストはすべて一時 HOME と一時の状態ディレクトリ）
+- 実際の Claude が作った分析文書（この STEP の分析文書は、この開発作業（Claude Code のセッション）が fixture の SKILL.md を読んで手で書いた合成例で、実際の分析の質を示すものではない。Claude に分析させる実験は 02-04）
+- Docker での実行（この STEP は生成コードを実行しない）
+- Claude Code の実機での確認（Claude Code を使っていない）
+- macOS 以外での確認（この STEP は pty を使わないが、全体のテストは macOS だけで実行した）

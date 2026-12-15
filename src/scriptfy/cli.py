@@ -9,6 +9,8 @@ what the user states about one skill (STEP 02-01, docs/specs/provenance.md).
 ``rights`` shows what each skill's license allows and what the gate says, ``approve`` records,
 at a terminal, the user's approval of one operation, and ``authorize`` asks the gate
 (STEP 02-02, docs/specs/rights.md). There is no option that answers for the user.
+``classify`` takes the analyses Claude made of skills (STEP 02-03, docs/specs/classification.md)
+and derives type A/B/C, D (held), scores and the conversion ranking. It is read-only.
 Any other command is rejected with exit code 2, and output larger than 16 KiB stops
 with exit code 8, so that nothing unimplemented or cut short is reported as a success.
 """
@@ -26,8 +28,10 @@ from importlib.metadata import version
 from pathlib import Path
 
 from scriptfy import (
+    analysis,
     approvals,
     approve,
+    classification,
     declarations,
     declare,
     inventory,
@@ -168,6 +172,36 @@ def build_parser() -> argparse.ArgumentParser:
         action="append",
         default=[],
         help="only this skill (repeatable); an ID is <ROOT>/<FOLDER> in the table",
+    )
+    cls = commands.add_parser(
+        "classify",
+        parents=[roots, state],
+        help="type A/B/C or D, score and conversion ranking of skills (read-only)",
+        description=(
+            "Show, for every skill directly under the folders you name, whether it can be "
+            "considered for conversion (rights and safety first) and, for the skills you give "
+            "an analysis of (--analysis), its type A/B/C, its score and its rank. The analysis "
+            "is a JSON document that Claude made; Scriptfy checks it and decides nothing from "
+            "its words. Nothing is written and nothing is converted."
+        ),
+    )
+    cls.add_argument(
+        "--skill-id", metavar="ID", action="append", default=[], help="only this skill (repeatable)"
+    )
+    cls.add_argument(
+        "--analysis",
+        metavar="FILE",
+        action="append",
+        default=[],
+        help="an analysis document (repeatable; several for one skill are compared)",
+    )
+    cls.add_argument(
+        "--frequency",
+        metavar="ID=WORD",
+        action="append",
+        default=[],
+        help="how often you use a skill: daily, weekly, monthly, quarterly, yearly, rarely or "
+        "unknown (the default; it is never guessed)",
     )
     operation = argparse.ArgumentParser(add_help=False)
     operation.add_argument(
@@ -404,6 +438,77 @@ def run_rights(args: argparse.Namespace) -> int:
     return EXIT_OK
 
 
+CLASSIFY_REASONS = {
+    "analysis_stale": "the skill changed after this analysis was made",
+    "too_many_analyses": f"at most {classification.MAX_ANALYSES_PER_SKILL} analyses of one skill",
+}
+
+
+def run_classify(args: argparse.Namespace) -> int:
+    """Run ``classify``: scan, derive types and ranks from the analyses. Writes nothing."""
+    frequencies: dict[str, int | None] = {}
+    for text in args.frequency:
+        try:
+            skill_id, value = classification.parse_frequency(text)
+        except ValueError as exc:
+            print(f"scriptfy classify: error: --frequency: {exc}", file=sys.stderr)
+            return EXIT_INPUT_ERROR
+        frequencies[skill_id] = value
+    documents = []
+    for name in args.analysis:
+        try:
+            documents.append(analysis.read_file(Path(name)))
+        except analysis.AnalysisError as exc:
+            shown = reporting.escape(Path(name).name)
+            print(f"scriptfy classify: error: {shown}: {exc}", file=sys.stderr)
+            return EXIT_INPUT_ERROR
+    report, state_dir = _scan_for(args, "classify")
+    if report is None:
+        return state_dir
+    problem = _known_skills(report, args.skill_id, "classify")
+    if problem is not None:
+        return problem
+    only = set(args.skill_id) if args.skill_id else None
+    try:
+        result = classification.build(
+            report,
+            declarations.read(state_dir),
+            approvals.read(state_dir),
+            datetime.now(UTC),
+            documents,
+            frequencies,
+            only,
+        )
+    except analysis.AnalysisError as exc:
+        print(f"scriptfy classify: error: analysis: {exc}", file=sys.stderr)
+        return EXIT_INPUT_ERROR
+    except classification.NotAccepted as exc:
+        shown = reporting.escape(exc.skill_id)
+        if exc.reason in ("unknown_skill", "not_selected"):
+            what = "no such skill" if exc.reason == "unknown_skill" else "not among --skill-id"
+            print(f"scriptfy classify: error: {shown}: {what}.", file=sys.stderr)
+            return EXIT_INPUT_ERROR
+        why = CLASSIFY_REASONS.get(exc.reason) or policy.REFUSALS.get(exc.reason, exc.reason)
+        print(
+            f"scriptfy classify: refused ({exc.reason}): the analysis of {shown} is not "
+            f"accepted: {why}.",
+            file=sys.stderr,
+        )
+        return EXIT_REFUSED
+    if args.format == "table":
+        text = reporting.classification_table(result)
+    else:
+        text = _json(classification.compact(result))
+    if not _fits(text):
+        return _too_large(
+            "classify",
+            f"the report has {len(result['skills'])} entries and is larger than 16 KiB; nothing "
+            "was printed. Name fewer folders or select skills with --skill-id.",
+        )
+    sys.stdout.write(text)
+    return EXIT_OK
+
+
 HASH_ARGUMENT = re.compile(r"^sha256:[0-9a-f]{64}$")
 
 
@@ -554,6 +659,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return run_declare(args)
     if args.command == "rights":
         return run_rights(args)
+    if args.command == "classify":
+        return run_classify(args)
     if args.command == "authorize":
         return run_authorize(args)
     if args.command == "approve":

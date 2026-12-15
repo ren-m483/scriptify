@@ -1,0 +1,184 @@
+{
+  "schema_version": 1,
+  "skill_id": "personal:<ROOT>/file-inventory",
+  "source_hash": "sha256:f9b3297b469ed45df17197004a6f6e913233423da21b0ba9611c37789d62e7c2",
+  "analyst": {
+    "kind": "llm",
+    "label": "example-analyst"
+  },
+  "claimed_type": "A",
+  "units": [
+    {
+      "unit_id": "u1",
+      "title": "Step u1",
+      "purpose": "Do one thing.",
+      "inputs": [
+        "a folder path"
+      ],
+      "outputs": [
+        "a JSON object"
+      ],
+      "conditions": [],
+      "exceptions": [],
+      "external_dependencies": [],
+      "side_effects": [],
+      "determinism": "deterministic",
+      "judgment_note": null,
+      "source_refs": [
+        {
+          "file": "SKILL.md",
+          "locator": "Steps 1"
+        }
+      ],
+      "verification": "Compare with the expected JSON."
+    },
+    {
+      "unit_id": "u2",
+      "title": "Step u2",
+      "purpose": "Do one thing.",
+      "inputs": [
+        "a folder path"
+      ],
+      "outputs": [
+        "a JSON object"
+      ],
+      "conditions": [],
+      "exceptions": [],
+      "external_dependencies": [],
+      "side_effects": [],
+      "determinism": "deterministic",
+      "judgment_note": null,
+      "source_refs": [
+        {
+          "file": "SKILL.md",
+          "locator": "Steps 2"
+        }
+      ],
+      "verification": "Compare with the expected JSON."
+    },
+    {
+      "unit_id": "u3",
+      "title": "Step u3",
+      "purpose": "Do one thing.",
+      "inputs": [
+        "a folder path"
+      ],
+      "outputs": [
+        "a JSON object"
+      ],
+      "conditions": [],
+      "exceptions": [],
+      "external_dependencies": [],
+      "side_effects": [],
+      "determinism": "deterministic",
+      "judgment_note": null,
+      "source_refs": [
+        {
+          "file": "SKILL.md",
+          "locator": "Steps 3"
+        }
+      ],
+      "verification": "Compare with the expected JSON."
+    },
+    {
+      "unit_id": "u4",
+      "title": "Step u4",
+      "purpose": "Do one thing.",
+      "inputs": [
+        "a folder path"
+      ],
+      "outputs": [
+        "a JSON object"
+      ],
+      "conditions": [],
+      "exceptions": [],
+      "external_dependencies": [],
+      "side_effects": [],
+      "determinism": "deterministic",
+      "judgment_note": null,
+      "source_refs": [
+        {
+          "file": "SKILL.md",
+          "locator": "Steps 4"
+        }
+      ],
+      "verification": "Compare with the expected JSON."
+    },
+    {
+      "unit_id": "u5",
+      "title": "Step u5",
+      "purpose": "Do one thing.",
+      "inputs": [
+        "a folder path"
+      ],
+      "outputs": [
+        "a JSON object"
+      ],
+      "conditions": [],
+      "exceptions": [],
+      "external_dependencies": [],
+      "side_effects": [],
+      "determinism": "deterministic",
+      "judgment_note": null,
+      "source_refs": [
+        {
+          "file": "SKILL.md",
+          "locator": "Steps 5"
+        }
+      ],
+      "verification": "Compare with the expected JSON."
+    }
+  ],
+  "techniques": [
+    {
+      "unit_ids": [
+        "u1"
+      ],
+      "technique": "python",
+      "rationale": "Fixed rules."
+    },
+    {
+      "unit_ids": [
+        "u2"
+      ],
+      "technique": "python",
+      "rationale": "Fixed rules."
+    },
+    {
+      "unit_ids": [
+        "u3"
+      ],
+      "technique": "python",
+      "rationale": "Fixed rules."
+    },
+    {
+      "unit_ids": [
+        "u4"
+      ],
+      "technique": "python",
+      "rationale": "Fixed rules."
+    },
+    {
+      "unit_ids": [
+        "u5"
+      ],
+      "technique": "python",
+      "rationale": "Fixed rules."
+    }
+  ],
+  "scores": {
+    "effect": {
+      "value": 4,
+      "rationale": "effect is 4 of 5."
+    },
+    "verifiability": {
+      "value": 4,
+      "rationale": "verifiability is 4 of 5."
+    },
+    "maintainability": {
+      "value": 4,
+      "rationale": "maintainability is 4 of 5."
+    }
+  },
+  "blockers": []
+}

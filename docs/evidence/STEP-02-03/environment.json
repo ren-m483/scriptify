@@ -1,0 +1,27 @@
+{
+  "step": "02-03",
+  "date": "2026-12-15",
+  "os": {"name": "macOS", "version": "26.6.2", "arch": "x86_64"},
+  "python": {"version": "3.12.13", "venv": "~/.venvs/scriptfy"},
+  "tools": {"pytest": "9.2.0", "ruff": "0.17.7", "git": "2.50.1 (/usr/bin/git)"},
+  "runtime_dependencies": [
+    {"name": "PyYAML", "version": "6.0.5", "license": "MIT", "changed_in_this_step": false}
+  ],
+  "claude_code": {"version": "not checked in this step", "used_in_this_step": false},
+  "ai_called_by_scriptfy": false,
+  "docker": {"used_in_this_step": false},
+  "repository": "~/Projects/Scriptfy (outside iCloud, D-11)",
+  "design_documents_sha256_prefix": {
+    "docs/01_Scriptfy_設計書.md": "9aa727b1c6f16c33",
+    "docs/02_Scriptfy_実装計画書.md": "e191d59a589de861"
+  },
+  "fixtures": {"files_frozen": 105, "unchanged": true},
+  "tests": {"total": 1090, "passed": 1090, "failed": 0, "skipped": 0, "new_in_this_step": 302, "before_this_step": 788, "existing_expectations_changed": 0},
+  "mutation_checks": {"run": 27, "killed": 26, "survived": 1, "survivor": "C19 (equivalent mutant, replaced by C19a-c, all killed)"},
+  "classification_report": {"fixture_skills": 26, "json_bytes_without_analysis": 9908, "json_bytes_with_4_analyses": 13195, "limit_bytes": 16384},
+  "tests_run_as_root": false,
+  "user_skills_read": "no (all tests run in the temporary HOME of tests/conftest.py; fixtures copied to temp first)",
+  "user_home_read_by_mistake": "no",
+  "user_claude_config_written": false,
+  "network_used": "none"
+}

@@ -9,6 +9,7 @@ names) is escaped before it is shown, so that a folder name cannot move the curs
 reorder the text or start a new line. Descriptions and skill bodies are never shown.
 """
 
+import json
 import unicodedata
 
 from scriptfy import inventory
@@ -445,6 +446,107 @@ def rights_table(result: dict) -> str:
         "operation; a forbidden or unknown right is refused whatever you approve.",
         "",
         f"Skills: {counts['skills']}. Rights: {by_status}.",
+        f"Coverage: {result['coverage']['status']} ({COVERAGE_NOTE})",
+        "Not collected: " + ", ".join(result["not_collected"]),
+    ]
+    return "\n".join(lines) + "\n"
+
+
+def _score_cell(score: dict | None) -> str:
+    if score is None:
+        return "-"
+    span = str(score["min"]) if score["min"] == score["max"] else f"{score['min']}-{score['max']}"
+    return f"{span} {score['band']}"
+
+
+def _classification_notes(record: dict) -> str:
+    notes = [b["code"] for b in record["eligibility"]["blockers"]]
+    notes += record["analysis"]["flags"]
+    if record["analysis"]["agreement"] == "disagree":
+        notes.append("analyses differ")
+    if record["not_ranked_reason"] and record["not_ranked_reason"] not in ("held", "excluded"):
+        notes.append(record["not_ranked_reason"])
+    if record["order_certain"] is False:
+        notes.append("order not certain")
+    return ", ".join(notes)
+
+
+def classification_table(result: dict) -> str:
+    """Each skill's type, eligibility, score and rank by root, then what needs a person."""
+    counts = result["counts"]
+    approvals = result["approvals"]
+    if approvals["status"] in ("absent", "ok"):
+        approvals_line = f"Approvals: {_plural(approvals['records'], 'record')} stored"
+    else:
+        approvals_line = (
+            f"Approvals: the ledger is {approvals['status']} ({approvals['reason']}); "
+            "no approval is used"
+        )
+    lines = [
+        f"Scriptfy classify  scan {result['scan_id']}",
+        _store_line(result["store"]),
+        approvals_line,
+    ]
+    roots: dict[str, list[dict]] = {}
+    for record in result["skills"]:
+        roots.setdefault(record["skill_id"].split("/", 1)[0], []).append(record)
+    for root_id, records in roots.items():
+        lines += ["", f"ROOT {root_id}{GAP}stored in: {records[0]['scope']}"]
+        rows = [["FOLDER", "ORIGIN", "SHOWN", "TYPE", "ELIGIBILITY", "SCORE", "RANK", "NOTES"]]
+        for record in records:
+            rows.append(
+                [
+                    escape(record["skill_id"].split("/", 1)[1]),
+                    record["origin"],
+                    record["display_type"] or "-",
+                    record["technical_type"] or "-",
+                    record["eligibility"]["status"],
+                    _score_cell(record["score"]),
+                    str(record["rank"]) if record["rank"] else "-",
+                    escape(_classification_notes(record)),
+                ]
+            )
+        lines += _columns(rows)
+    if result["ranking"]:
+        lines += ["", "Conversion ranking (candidates only; nothing is converted automatically):"]
+        by_id = {r["skill_id"]: r for r in result["skills"]}
+        for index, skill_id in enumerate(result["ranking"], start=1):
+            rec = by_id[skill_id]
+            sure = "" if rec["order_certain"] else "  (order not certain)"
+            lines.append(
+                f"  {index}. {escape(skill_id)}  type {rec['technical_type']}  "
+                f"{_score_cell(rec['score'])}{sure}"
+            )
+    for record in result["skills"]:
+        if not record["analysis"]["review_required"]:
+            continue
+        lines += [
+            "",
+            f"REVIEW {escape(record['skill_id'])}: a person must decide; nothing was chosen",
+        ]
+        for flag in record["analysis"]["flags"]:
+            lines.append(f"  {flag}: the analyst's claimed type differs from what its units show")
+        for difference in record["differences"]:
+            lines.append(f"  {difference['field']}:")
+            for entry in difference["values"]:
+                value = escape(json.dumps(entry["value"], ensure_ascii=False))
+                lines.append(
+                    f"    {escape(entry['analyst'])}: {value}  {escape(entry['rationale'])}"
+                )
+        lines.append("  Pass the one analysis you accept (--analysis FILE) to continue.")
+    by_type = ", ".join(f"{k} {v}" for k, v in counts["by_display_type"].items()) or "none"
+    lines += [
+        "",
+        "SHOWN is what the skill is called here: A/B/C by its steps, D when something blocks it",
+        "(rights, safety, environment, unclear specification), excluded for Scriptfy's own skills.",
+        "A score never offsets a block. An unknown frequency gives a range of points, not a guess;",
+        "state it with --frequency ID=daily|weekly|monthly|quarterly|yearly|rarely.",
+        "external_conversion_closed: the skill is not confirmed as yours (state it with `scriptfy",
+        "declare`); `scriptfy rights` shows its license and rights. Other codes: see the spec.",
+        "Read-only: no file, ledger or approval was changed. No skill is converted automatically.",
+        "",
+        f"Skills: {counts['skills']}. Shown: {by_type}. Analyzed: {counts['analyzed']}. "
+        f"Ranked: {counts['ranked']}. Need a person: {counts['review_required']}.",
         f"Coverage: {result['coverage']['status']} ({COVERAGE_NOTE})",
         "Not collected: " + ", ".join(result["not_collected"]),
     ]

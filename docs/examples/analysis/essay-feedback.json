@@ -1,0 +1,160 @@
+{
+  "schema_version": 1,
+  "skill_id": "personal:<ROOT>/essay-feedback",
+  "source_hash": "sha256:97cce8f45838d39fb6ce3cb6f6b773f5381e6c5d8fcfccd43c737d8986bfceda",
+  "analyst": {
+    "kind": "llm",
+    "label": "example-analyst"
+  },
+  "claimed_type": "C",
+  "units": [
+    {
+      "unit_id": "u1",
+      "title": "Step u1",
+      "purpose": "Do one thing.",
+      "inputs": [
+        "a CSV file"
+      ],
+      "outputs": [
+        "a JSON object"
+      ],
+      "conditions": [],
+      "exceptions": [],
+      "external_dependencies": [],
+      "side_effects": [],
+      "determinism": "judgment",
+      "judgment_note": "Write a polite reply.",
+      "source_refs": [
+        {
+          "file": "SKILL.md",
+          "locator": "Step 1"
+        }
+      ],
+      "verification": "Compare with the expected JSON."
+    },
+    {
+      "unit_id": "u2",
+      "title": "Step u2",
+      "purpose": "Do one thing.",
+      "inputs": [
+        "a CSV file"
+      ],
+      "outputs": [
+        "a JSON object"
+      ],
+      "conditions": [],
+      "exceptions": [],
+      "external_dependencies": [],
+      "side_effects": [],
+      "determinism": "judgment",
+      "judgment_note": "Write a polite reply.",
+      "source_refs": [
+        {
+          "file": "SKILL.md",
+          "locator": "Step 2"
+        }
+      ],
+      "verification": "Compare with the expected JSON."
+    },
+    {
+      "unit_id": "u3",
+      "title": "Step u3",
+      "purpose": "Do one thing.",
+      "inputs": [
+        "a CSV file"
+      ],
+      "outputs": [
+        "a JSON object"
+      ],
+      "conditions": [],
+      "exceptions": [],
+      "external_dependencies": [],
+      "side_effects": [],
+      "determinism": "judgment",
+      "judgment_note": "Write a polite reply.",
+      "source_refs": [
+        {
+          "file": "SKILL.md",
+          "locator": "Step 3"
+        }
+      ],
+      "verification": "Compare with the expected JSON."
+    },
+    {
+      "unit_id": "u4",
+      "title": "Step u4",
+      "purpose": "Do one thing.",
+      "inputs": [
+        "a CSV file"
+      ],
+      "outputs": [
+        "a JSON object"
+      ],
+      "conditions": [],
+      "exceptions": [],
+      "external_dependencies": [],
+      "side_effects": [],
+      "determinism": "judgment",
+      "judgment_note": "Write a polite reply.",
+      "source_refs": [
+        {
+          "file": "SKILL.md",
+          "locator": "Step 4"
+        }
+      ],
+      "verification": "Compare with the expected JSON."
+    },
+    {
+      "unit_id": "u5",
+      "title": "Step u5",
+      "purpose": "Do one thing.",
+      "inputs": [
+        "a CSV file"
+      ],
+      "outputs": [
+        "a JSON object"
+      ],
+      "conditions": [],
+      "exceptions": [],
+      "external_dependencies": [],
+      "side_effects": [],
+      "determinism": "judgment",
+      "judgment_note": "Write a polite reply.",
+      "source_refs": [
+        {
+          "file": "SKILL.md",
+          "locator": "Step 5"
+        }
+      ],
+      "verification": "Compare with the expected JSON."
+    }
+  ],
+  "techniques": [
+    {
+      "unit_ids": [
+        "u1",
+        "u2",
+        "u3",
+        "u4",
+        "u5"
+      ],
+      "technique": "claude",
+      "rationale": "All judgment."
+    }
+  ],
+  "scores": {
+    "effect": {
+      "value": 1,
+      "rationale": "effect is 1 of 5."
+    },
+    "verifiability": {
+      "value": 4,
+      "rationale": "verifiability is 4 of 5."
+    },
+    "maintainability": {
+      "value": 4,
+      "rationale": "maintainability is 4 of 5."
+    }
+  },
+  "blockers": []
+}

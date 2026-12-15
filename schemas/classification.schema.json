@@ -1,0 +1,187 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://scriptfy.invalid/schemas/classification.schema.json",
+  "title": "Scriptfy classification report (STEP 02-03)",
+  "description": "Type A/B/C or D, score and conversion ranking of skills, derived by Scriptfy from analysis documents. See docs/specs/classification.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "scan_id", "tool", "store", "approvals", "coverage", "skills", "ranking", "counts", "not_collected"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "scan_id": {"type": "string"},
+    "tool": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version"],
+      "properties": {"name": {"const": "scriptfy"}, "version": {"type": "string"}}
+    },
+    "store": {"$ref": "#/$defs/ledger_state"},
+    "approvals": {"$ref": "#/$defs/ledger_state"},
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "not_scanned_count"],
+      "properties": {"status": {"type": "string"}, "not_scanned_count": {"type": "integer", "minimum": 0}}
+    },
+    "skills": {"type": "array", "items": {"$ref": "#/$defs/skill"}},
+    "ranking": {"type": "array", "items": {"type": "string"}},
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["skills", "by_display_type", "analyzed", "review_required", "ranked"],
+      "properties": {
+        "skills": {"type": "integer", "minimum": 0},
+        "by_display_type": {"type": "object", "additionalProperties": {"type": "integer", "minimum": 0}},
+        "analyzed": {"type": "integer", "minimum": 0},
+        "review_required": {"type": "integer", "minimum": 0},
+        "ranked": {"type": "integer", "minimum": 0}
+      }
+    },
+    "not_collected": {"type": "array", "items": {"type": "string"}}
+  },
+  "$defs": {
+    "ledger_state": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "reason", "records"],
+      "properties": {
+        "status": {"enum": ["absent", "ok", "invalid", "insecure", "rejected", "unreadable"]},
+        "reason": {"type": ["string", "null"]},
+        "records": {"type": "integer", "minimum": 0}
+      }
+    },
+    "blocker": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["category", "code"],
+      "properties": {
+        "category": {"enum": ["rights", "safety", "environment", "spec_unclear"]},
+        "code": {"type": "string"},
+        "detail": {"type": "string"}
+      }
+    },
+    "technique": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["technique", "unit_ids"],
+      "properties": {
+        "technique": {"enum": ["python", "posix_sh", "playwright", "reuse_existing", "claude"]},
+        "unit_ids": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "score": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["frequency", "points", "min", "max", "band", "possible_bands"],
+      "properties": {
+        "frequency": {"type": ["integer", "string"]},
+        "points": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["determinism", "frequency", "effect", "verifiability", "maintainability"],
+          "properties": {
+            "determinism": {"type": "integer", "minimum": 0},
+            "frequency": {"type": ["integer", "null"], "minimum": 0},
+            "effect": {"type": "integer", "minimum": 0},
+            "verifiability": {"type": "integer", "minimum": 0},
+            "maintainability": {"type": "integer", "minimum": 0}
+          }
+        },
+        "min": {"type": "integer", "minimum": 0},
+        "max": {"type": "integer", "minimum": 0},
+        "band": {"enum": ["hold", "individual", "priority", "undetermined"]},
+        "possible_bands": {"type": "array", "items": {"enum": ["hold", "individual", "priority"]}}
+      }
+    },
+    "analysis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status"],
+      "properties": {
+        "status": {"enum": ["not_provided", "accepted", "review_required"]},
+        "count": {"type": "integer", "minimum": 0},
+        "agreement": {"enum": ["single", "agree", "disagree", null]},
+        "review_required": {"type": "boolean"},
+        "flags": {"type": "array", "items": {"enum": ["claimed_type_differs"]}},
+        "analysts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["kind", "label"],
+            "properties": {"kind": {"enum": ["llm", "human"]}, "label": {"type": "string", "maxLength": 64}}
+          }
+        },
+        "units": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "required": ["total", "deterministic", "judgment", "unclear"],
+          "properties": {
+            "total": {"type": "integer", "minimum": 0},
+            "deterministic": {"type": "integer", "minimum": 0},
+            "judgment": {"type": "integer", "minimum": 0},
+            "unclear": {"type": "integer", "minimum": 0}
+          }
+        }
+      }
+    },
+    "difference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["field", "values"],
+      "properties": {
+        "field": {"enum": ["technical_type", "determinism", "effect", "verifiability", "maintainability", "blockers"]},
+        "values": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["analyst", "value", "rationale"],
+            "properties": {"analyst": {"type": "string"}, "value": {}, "rationale": {"type": "string"}}
+          }
+        }
+      }
+    },
+    "skill": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "skill_id", "scope", "origin", "display_type", "technical_type", "eligibility",
+        "analysis", "score", "rank", "not_ranked_reason"
+      ],
+      "properties": {
+        "skill_id": {"type": "string"},
+        "scope": {"type": "string"},
+        "origin": {"enum": ["self_authored", "official", "third_party", "enterprise_managed", "unknown", "generated"]},
+        "display_type": {"enum": ["A", "B", "C", "D", "excluded", null]},
+        "technical_type": {"enum": ["A", "B", "C", null]},
+        "type_reasons": {"type": "array", "items": {"enum": ["all_deterministic", "deterministic_and_judgment", "judgment_centered", "spec_insufficient"]}},
+        "eligibility": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status", "blockers"],
+          "properties": {
+            "status": {"enum": ["eligible", "held", "excluded"]},
+            "blockers": {"type": "array", "items": {"$ref": "#/$defs/blocker"}}
+          }
+        },
+        "analysis": {"$ref": "#/$defs/analysis"},
+        "score": {"oneOf": [{"$ref": "#/$defs/score"}, {"type": "null"}]},
+        "rank": {"type": ["integer", "null"], "minimum": 1},
+        "order_certain": {"type": ["boolean", "null"]},
+        "not_ranked_reason": {"enum": ["excluded", "held", "not_analyzed", "review_required", "type_c", "below_threshold", null]},
+        "differences": {"type": "array", "items": {"$ref": "#/$defs/difference"}},
+        "techniques": {"type": "array", "items": {"$ref": "#/$defs/technique"}},
+        "remaining_ai_judgment": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["unit_id", "note"],
+            "properties": {"unit_id": {"type": "string"}, "note": {"type": "string"}}
+          }
+        }
+      }
+    }
+  }
+}

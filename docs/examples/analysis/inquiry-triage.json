@@ -1,0 +1,166 @@
+{
+  "schema_version": 1,
+  "skill_id": "personal:<ROOT>/inquiry-triage",
+  "source_hash": "sha256:d78bf26042d44a4826345007a8df4a8e928e4e0d3d8d8f79070965f45aa7d2ba",
+  "analyst": {
+    "kind": "llm",
+    "label": "example-analyst"
+  },
+  "claimed_type": "B",
+  "units": [
+    {
+      "unit_id": "u1",
+      "title": "Step u1",
+      "purpose": "Do one thing.",
+      "inputs": [
+        "a CSV file"
+      ],
+      "outputs": [
+        "a JSON object"
+      ],
+      "conditions": [],
+      "exceptions": [],
+      "external_dependencies": [],
+      "side_effects": [],
+      "determinism": "deterministic",
+      "judgment_note": null,
+      "source_refs": [
+        {
+          "file": "SKILL.md",
+          "locator": "Steps 1"
+        }
+      ],
+      "verification": "Compare with the expected JSON."
+    },
+    {
+      "unit_id": "u2",
+      "title": "Step u2",
+      "purpose": "Do one thing.",
+      "inputs": [
+        "a CSV file"
+      ],
+      "outputs": [
+        "a JSON object"
+      ],
+      "conditions": [],
+      "exceptions": [],
+      "external_dependencies": [],
+      "side_effects": [],
+      "determinism": "deterministic",
+      "judgment_note": null,
+      "source_refs": [
+        {
+          "file": "SKILL.md",
+          "locator": "Steps 2"
+        }
+      ],
+      "verification": "Compare with the expected JSON."
+    },
+    {
+      "unit_id": "u3",
+      "title": "Step u3",
+      "purpose": "Do one thing.",
+      "inputs": [
+        "a CSV file"
+      ],
+      "outputs": [
+        "a JSON object"
+      ],
+      "conditions": [],
+      "exceptions": [],
+      "external_dependencies": [],
+      "side_effects": [],
+      "determinism": "deterministic",
+      "judgment_note": null,
+      "source_refs": [
+        {
+          "file": "SKILL.md",
+          "locator": "Steps 3"
+        }
+      ],
+      "verification": "Compare with the expected JSON."
+    },
+    {
+      "unit_id": "u4",
+      "title": "Step u4",
+      "purpose": "Do one thing.",
+      "inputs": [
+        "a CSV file"
+      ],
+      "outputs": [
+        "a JSON object"
+      ],
+      "conditions": [],
+      "exceptions": [],
+      "external_dependencies": [],
+      "side_effects": [],
+      "determinism": "deterministic",
+      "judgment_note": null,
+      "source_refs": [
+        {
+          "file": "SKILL.md",
+          "locator": "Steps 4"
+        }
+      ],
+      "verification": "Compare with the expected JSON."
+    },
+    {
+      "unit_id": "u5",
+      "title": "Step u5",
+      "purpose": "Do one thing.",
+      "inputs": [
+        "a CSV file"
+      ],
+      "outputs": [
+        "a JSON object"
+      ],
+      "conditions": [],
+      "exceptions": [],
+      "external_dependencies": [],
+      "side_effects": [],
+      "determinism": "judgment",
+      "judgment_note": "Write a polite reply.",
+      "source_refs": [
+        {
+          "file": "SKILL.md",
+          "locator": "Steps 5"
+        }
+      ],
+      "verification": "Compare with the expected JSON."
+    }
+  ],
+  "techniques": [
+    {
+      "unit_ids": [
+        "u1",
+        "u2",
+        "u3",
+        "u4"
+      ],
+      "technique": "python",
+      "rationale": "Fixed rules."
+    },
+    {
+      "unit_ids": [
+        "u5"
+      ],
+      "technique": "claude",
+      "rationale": "AI judgment."
+    }
+  ],
+  "scores": {
+    "effect": {
+      "value": 4,
+      "rationale": "effect is 4 of 5."
+    },
+    "verifiability": {
+      "value": 4,
+      "rationale": "verifiability is 4 of 5."
+    },
+    "maintainability": {
+      "value": 4,
+      "rationale": "maintainability is 4 of 5."
+    }
+  },
+  "blockers": []
+}
