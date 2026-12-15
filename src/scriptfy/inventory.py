@@ -19,8 +19,13 @@ folder. They are marked ``generated`` and excluded from conversion, even when th
 manifest is broken: excluding is the safe side. A name ending in ``-scriptfy`` without
 that file only warns.
 
-Not collected yet (``NOT_COLLECTED``): origin, license and evidence other than the
-synced manifest (STEP 02-01). They are named instead of being guessed.
+Evidence of where a skill came from (STEP 02-01) is gathered from the bytes already read
+for the hash: the synced manifest's ``source``, a plugin manifest's ``author`` and the
+copyright holders in a top-level LICENSE or NOTICE file. The origin itself is decided by
+``scriptfy.provenance``, not here.
+
+Not collected (``NOT_COLLECTED``): the origin (see ``scriptfy provenance``), license terms,
+Git remotes and the metadata of installed plugins. They are named instead of being guessed.
 """
 
 import errno
@@ -35,7 +40,7 @@ from dataclasses import dataclass
 from importlib.metadata import version
 from pathlib import Path
 
-from scriptfy import frontmatter
+from scriptfy import frontmatter, provenance
 
 SCHEMA_VERSION = 1
 HASH_HEADER = b"scriptfy-content-hash-v1\n"
@@ -52,7 +57,7 @@ MANIFEST_MAX_BYTES = 1024 * 1024  # not in ADR 0002 §6; proposed in STEP 01-03
 # Written by Scriptfy into every skill it generates (design §16 "manifest", STEP 01-04).
 GENERATED_MANIFEST = "scriptfy.manifest.json"
 GENERATED_SUFFIX = "-scriptfy"  # design §9.1 derived names: <name>-scriptfy
-NOT_COLLECTED = ["origin", "license", "evidence_other_than_manifests"]
+NOT_COLLECTED = ["origin", "license_terms", "git_remote", "installed_plugin_metadata"]
 
 SCOPE_ORDER = ["personal", "synced", "project", "added", "plugin"]
 
@@ -427,7 +432,7 @@ def _inspect(skill_dir: Path, dir_name: str) -> dict:
             "generated": generated,
         } | listing
 
-    digests, skill_md, manifest = {}, b"", None
+    digests, skill_md, manifest, licenses = {}, b"", None, {}
     try:
         for rel in listing["files"]:
             data = _read_file(skill_dir / rel, files[rel])
@@ -436,6 +441,8 @@ def _inspect(skill_dir: Path, dir_name: str) -> dict:
                 skill_md = data
             elif rel == GENERATED_MANIFEST:
                 manifest = data
+            elif provenance.is_license_name(rel):
+                licenses[rel] = data[: provenance.LICENSE_READ_BYTES + 1]
         again = _walk(skill_dir)
     except _Stop as stop:
         if stop.reason in ("symlink", "special_file", "too_many_files"):
@@ -457,6 +464,7 @@ def _inspect(skill_dir: Path, dir_name: str) -> dict:
         "warnings": _warnings(fm, skill_md, listing["files"], files, [dir_name, base]),
         "content_hash": content_hash(digests, executable),
         "generated": _generated(files, manifest),
+        "evidence": provenance.license_evidence(licenses),
     } | listing
 
 
@@ -495,7 +503,7 @@ def _skill(rid: str, scope: str, rel: str, status: str, reason: str | None, **fi
         "content_hash": fields.get("content_hash"),
         "invocation_name": fields.get("invocation_name"),
         "same_name_candidates": [],
-        "evidence": [],
+        "evidence": fields.get("evidence", []),
         "generated": fields.get("generated"),
         "conversion_exclusion": "generated" if fields.get("generated") else None,
     }
@@ -591,29 +599,29 @@ def valid_plugin_name(name: object) -> bool:
     )
 
 
-def _plugin_manifest(root: Root) -> tuple[str, str | None, bool]:
-    """Return (manifest status, plugin name or None if invalid, has a ``skills`` key)."""
+def _plugin_manifest(root: Root) -> tuple[str, str | None, bool, str | None]:
+    """Return (manifest status, plugin name or None if invalid, has a ``skills`` key, author)."""
     folder = root.given / PLUGIN_MANIFEST[0]
     try:
         st = os.lstat(folder)
     except FileNotFoundError:
         st = None
     except PermissionError:
-        return "unreadable", None, False
+        return "unreadable", None, False, None
     if st is None:
         name = root.given.resolve().name  # no manifest: the folder name, as with --plugin-dir
-        return "missing", (name if valid_plugin_name(name) else None), False
+        return "missing", (name if valid_plugin_name(name) else None), False, None
     if not stat.S_ISDIR(st.st_mode):
-        return "rejected", None, False
+        return "rejected", None, False, None
     status, value = _read_json(folder / PLUGIN_MANIFEST[1])
     if status == "missing":
         name = root.given.resolve().name
-        return "missing", (name if valid_plugin_name(name) else None), False
+        return "missing", (name if valid_plugin_name(name) else None), False, None
     if status != "ok":
-        return status, None, False
+        return status, None, False, None
     if not isinstance(value, dict) or not valid_plugin_name(value.get("name")):
-        return "invalid", None, False
-    return "ok", value["name"], "skills" in value
+        return "invalid", None, False, None
+    return "ok", value["name"], "skills" in value, provenance.plugin_author(value.get("author"))
 
 
 # ------------------------------------------------------------------ scanning roots
@@ -781,12 +789,15 @@ class _Scan:
         for skill in self.found["skills"][first:]:
             source = sources.get(skill["relative_path"])
             if source is not None:
-                skill["evidence"] = [{"kind": "synced_manifest", "source": source}]
+                skill["evidence"] = [
+                    {"kind": "synced_manifest", "source": source},
+                    *skill["evidence"],
+                ]
             if skill["invocation_name"] is not None:
                 skill["invocation_name"] = f"{SYNCED_PREFIX}:{skill['invocation_name']}"
 
     def add_plugin(self, root: Root, rid: str, status: str) -> None:
-        manifest, name, custom_paths = _plugin_manifest(root)
+        manifest, name, custom_paths, author = _plugin_manifest(root)
         if name is None:
             self.roots.append(
                 _root_report(root, rid, INVALID_PLUGIN, None, manifest_status=manifest)
@@ -815,6 +826,11 @@ class _Scan:
         first = len(self.found["skills"])
         self.scan_skills(root, rid, **extra)
         for skill in self.found["skills"][first:]:
+            if author is not None:
+                skill["evidence"] = [
+                    {"kind": "plugin_manifest", "author": author},
+                    *skill["evidence"],
+                ]
             if skill["invocation_name"] is not None:
                 skill["invocation_name"] = f"{name}:{skill['invocation_name']}"
 
@@ -997,3 +1013,13 @@ def unscanned_roots(report: dict) -> list[dict]:
 def scanned_folders(roots: list[Root]) -> list[Path]:
     """Folders whose contents a scan reads: nothing may be written inside them."""
     return [root.given if root.scope == "plugin" else root.skills_dir for root in roots]
+
+
+def inside_scanned(path: Path | str, roots: list[Root]) -> bool:
+    """True if ``path`` is, or lies inside, a folder whose contents a scan reads."""
+    real = Path(os.path.realpath(path))
+    for folder in scanned_folders(roots):
+        base = Path(os.path.realpath(folder))
+        if real == base or base in real.parents:
+            return True
+    return False

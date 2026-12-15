@@ -262,7 +262,12 @@ def test_json_contract_and_no_absolute_paths(saved, tmp_path, personal_root, pro
     # STEP 01-02 collects name, description, frontmatter, files and content_hash; STEP 01-03
     # same-name candidates and manifest evidence. What is still not collected must be named,
     # never filled in by guessing.
-    assert data["not_collected"] == ["origin", "license", "evidence_other_than_manifests"]
+    assert data["not_collected"] == [
+        "origin",
+        "license_terms",
+        "git_remote",
+        "installed_plugin_metadata",
+    ]
     for skill in data["skills"]:
         assert list(skill) == [
             "skill_id",

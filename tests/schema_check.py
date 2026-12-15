@@ -2,7 +2,8 @@
 
 Supported: $ref (#/$defs/... and <file>.json#/$defs/... next to the schema), type
 (string or list), const, enum, pattern, minimum,
-maxLength, required, properties, additionalProperties (false), items. Any other
+maxLength, required, properties, additionalProperties (false), items, oneOf (exactly one
+subschema matches). Any other
 keyword makes the checker fail loudly, so the schema cannot silently use something
 this checker ignores.
 """
@@ -17,6 +18,7 @@ SCHEMA_PATH = REPO_ROOT / "schemas" / "inventory.schema.json"
 KNOWN = {
     "$schema", "$id", "title", "description", "$defs", "$ref", "type", "const", "enum",
     "pattern", "minimum", "maxLength", "required", "properties", "additionalProperties", "items",
+    "oneOf",
 }  # fmt: skip
 TYPES = {
     "object": dict,
@@ -52,6 +54,10 @@ def errors(value, schema: dict, root: dict | None = None, where: str = "$") -> l
             node = node[part]
         return errors(value, node, root, where)
     found = []
+    if "oneOf" in schema:
+        matching = [sub for sub in schema["oneOf"] if not errors(value, sub, root, where)]
+        if len(matching) != 1:
+            return [f"{where}: {value!r} matches {len(matching)} of the oneOf schemas, not one"]
     if "type" in schema:
         names = schema["type"] if isinstance(schema["type"], list) else [schema["type"]]
         if not any(_is_type(value, n) for n in names):

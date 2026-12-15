@@ -301,3 +301,72 @@ def inventory_table(report: dict) -> str:
     lines += ["", "A skill's ID is <ROOT>/<FOLDER>.", "", "Summary:"]
     lines += _summary_lines(summary(report, None), with_roots=False)
     return "\n".join(lines) + "\n"
+
+
+# ------------------------------------------------------------------ provenance (STEP 02-01)
+
+
+def _store_line(store: dict) -> str:
+    if store["status"] == "absent":
+        return "Declarations: none stored"
+    if store["status"] == "ok":
+        return f"Declarations: {_plural(store['records'], 'record')} stored"
+    return (
+        f"Declarations: the store is {store['status']} ({store['reason']}); "
+        "no declaration is applied"
+    )
+
+
+def _provenance_notes(record: dict) -> str:
+    notes = []
+    if record["basis"]:
+        notes.append("evidence: " + ", ".join(record["basis"]))
+    if record["origin"] != record["detected_origin"]:
+        notes.append(f"detected: {record['detected_origin']}")
+    if record["exclusion"] is not None:
+        notes.append(f"excluded: {record['exclusion']}")
+    declaration = record["declaration"]
+    if declaration is not None and declaration["conflict"] is not None:
+        notes.append(f"conflict: {declaration['conflict']}")
+    if record["rights_review_required"]:
+        notes.append("rights review required")
+    notes += record["notes"]
+    if record["status"] != "ok":
+        notes.append(f"skill status: {record['status']}")
+    return "; ".join(notes)
+
+
+def provenance_table(result: dict) -> str:
+    """Every skill's origin and first decision, grouped by the root it is stored in."""
+    counts = result["counts"]
+    lines = [f"Scriptfy provenance  scan {result['scan_id']}", _store_line(result["store"])]
+    roots: dict[str, list[dict]] = {}
+    for record in result["skills"]:
+        roots.setdefault(record["storage"]["root_id"], []).append(record)
+    for root_id, records in roots.items():
+        lines += ["", f"ROOT {root_id}{GAP}stored in: {records[0]['storage']['scope']}"]
+        rows = [["FOLDER", "ORIGIN", "DECISION", "REVIEW", "NOTES"]]
+        for record in records:
+            rows.append(
+                [
+                    escape(record["relative_path"]),
+                    record["origin"],
+                    record["initial_decision"],
+                    record["review_status"],
+                    _provenance_notes(record),
+                ]
+            )
+        lines += _columns(rows)
+    by_origin = ", ".join(f"{k} {v}" for k, v in counts["by_origin"].items()) or "none"
+    by_decision = ", ".join(f"{k} {v}" for k, v in counts["by_decision"].items()) or "none"
+    lines += [
+        "",
+        "A skill's ID is <ROOT>/<FOLDER>. ORIGIN comes from evidence in the files or from your",
+        "declaration (scriptfy declare); where a skill is stored decides nothing.",
+        "",
+        f"Skills: {counts['skills']}. By origin: {by_origin}.",
+        f"By decision: {by_decision}. Stopped: {counts['stopped']}.",
+        f"Coverage: {result['coverage']['status']} ({COVERAGE_NOTE})",
+        "Not collected: " + ", ".join(result["not_collected"]),
+    ]
+    return "\n".join(lines) + "\n"

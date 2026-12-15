@@ -4,6 +4,8 @@ Implemented: ``--help``, ``--version`` (STEP 00-02), ``inventory`` for explicitl
 given roots (STEP 01-01 to 01-03) and ``status``, its summary (STEP 01-04), each as a
 readable table (the default) or JSON (docs/specs/inventory.md). A report over 16 KiB
 is saved with ``inventory --output FILE`` and only a summary is printed.
+``provenance`` shows where each skill came from, and ``declare`` records, at a terminal,
+what the user states about one skill (STEP 02-01, docs/specs/provenance.md).
 Any other command is rejected with exit code 2, and output larger than 16 KiB stops
 with exit code 8, so that nothing unimplemented or cut short is reported as a success.
 """
@@ -18,7 +20,7 @@ from collections.abc import Sequence
 from importlib.metadata import version
 from pathlib import Path
 
-from scriptfy import inventory, reporting
+from scriptfy import declarations, declare, inventory, provenance, reporting
 
 EXIT_OK = 0
 EXIT_INPUT_ERROR = 2
@@ -89,6 +91,50 @@ def build_parser() -> argparse.ArgumentParser:
         metavar="FILE",
         help="save the full report to FILE (a new file, always JSON) and print only a summary",
     )
+    state = argparse.ArgumentParser(add_help=False)
+    state.add_argument(
+        "--state-dir",
+        metavar="DIR",
+        help="where Scriptfy keeps your declarations "
+        "(default: $XDG_STATE_HOME/scriptfy or ~/.local/state/scriptfy)",
+    )
+    prov = commands.add_parser(
+        "provenance",
+        parents=[roots, state],
+        help="show where each skill came from: the evidence and your declarations (read-only)",
+        description=(
+            "Show the origin of every skill directly under the folders you name: what the "
+            "files say (sync manifest, plugin author, license holders), what you declared "
+            "with `scriptfy declare`, and what Scriptfy may do next. Nothing is written."
+        ),
+    )
+    prov.add_argument(
+        "--skill-id",
+        metavar="ID",
+        action="append",
+        default=[],
+        help="only this skill (repeatable); an ID is <ROOT>/<FOLDER> in the table",
+    )
+    dec = commands.add_parser(
+        "declare",
+        parents=[roots, state],
+        help="state, at a terminal, where one skill came from",
+        description=(
+            "Record what you state about one skill: self_authored, third_party, or unknown "
+            "to withdraw an earlier declaration. It is asked on your terminal and cannot be "
+            "piped or scripted. It applies only to the exact content you were shown."
+        ),
+    )
+    dec.add_argument(
+        "skill_id", metavar="SKILL_ID", help="<ROOT>/<FOLDER> from `scriptfy provenance`"
+    )
+    dec.add_argument(
+        "--as",
+        dest="origin",
+        required=True,
+        choices=provenance.DECLARABLE,
+        help="what you declare",
+    )
     commands.add_parser(
         "status",
         parents=[roots],
@@ -155,9 +201,7 @@ def _json(data: dict) -> str:
     return json.dumps(data, ensure_ascii=False) + "\n"
 
 
-def run_scan(args: argparse.Namespace) -> int:
-    """Run ``inventory`` or ``status``: both scan the same roots and differ in what they print."""
-    command = args.command
+def _roots(args: argparse.Namespace) -> list[inventory.Root]:
     roots = []
     if args.personal_root is not None:
         roots.append(inventory.personal_root(args.personal_root))
@@ -167,11 +211,73 @@ def run_scan(args: argparse.Namespace) -> int:
     roots += [inventory.plugin_root(path) for path in args.plugin_root]
     if not roots:
         print(
-            f"scriptfy {command}: error: no root given. Name a folder with --personal-root, "
+            f"scriptfy {args.command}: error: no root given. Name a folder with --personal-root, "
             "--project-root, --add-dir or --plugin-root; Scriptfy does not search your home "
             "folder by itself.",
             file=sys.stderr,
         )
+    return roots
+
+
+def _state_dir(args: argparse.Namespace) -> Path:
+    return Path(args.state_dir) if args.state_dir is not None else declarations.default_state_dir()
+
+
+def run_provenance(args: argparse.Namespace) -> int:
+    """Run ``provenance``: scan the roots, read the declarations, print each skill's origin."""
+    roots = _roots(args)
+    if not roots:
+        return EXIT_INPUT_ERROR
+    state_dir = _state_dir(args)
+    if inventory.inside_scanned(state_dir, roots):
+        print(
+            "scriptfy provenance: error: --state-dir is inside a folder that is scanned.",
+            file=sys.stderr,
+        )
+        return EXIT_INPUT_ERROR
+    report = inventory.scan(roots)
+    known = {skill["skill_id"] for skill in report["skills"]}
+    for skill_id in args.skill_id:
+        if skill_id not in known:
+            print(
+                f"scriptfy provenance: error: no skill {reporting.escape(skill_id)} in the "
+                "folders you named (see `scriptfy inventory`).",
+                file=sys.stderr,
+            )
+            return EXIT_INPUT_ERROR
+    only = set(args.skill_id) if args.skill_id else None
+    result = provenance.assess(report, declarations.read(state_dir), only)
+    text = reporting.provenance_table(result) if args.format == "table" else _json(result)
+    if not _fits(text):
+        return _too_large(
+            "provenance",
+            f"the report has {len(result['skills'])} entries and is larger than 16 KiB; nothing "
+            "was printed. Name fewer folders or select skills with --skill-id.",
+        )
+    sys.stdout.write(text)
+    unscanned = inventory.unscanned_roots(report)
+    for root in unscanned:
+        print(
+            f"scriptfy provenance: error: {root['option']} ({root['root_id']}) "
+            f"{ROOT_MESSAGES[root['status']]}; it was not scanned.",
+            file=sys.stderr,
+        )
+    return EXIT_INPUT_ERROR if unscanned else EXIT_OK
+
+
+def run_declare(args: argparse.Namespace) -> int:
+    """Run ``declare``: the dialog is in ``scriptfy.declare`` and happens on the terminal."""
+    roots = _roots(args)
+    if not roots:
+        return EXIT_INPUT_ERROR
+    return declare.run(args.skill_id, args.origin, roots, _state_dir(args), args.format == "json")
+
+
+def run_scan(args: argparse.Namespace) -> int:
+    """Run ``inventory`` or ``status``: both scan the same roots and differ in what they print."""
+    command = args.command
+    roots = _roots(args)
+    if not roots:
         return EXIT_INPUT_ERROR
     output = getattr(args, "output", None)
     target = Path(output) if output is not None else None
@@ -242,6 +348,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = parser.parse_args(args_list)  # exits for --help, --version and bad arguments
     if args.command in ("inventory", "status"):
         return run_scan(args)
+    if args.command == "provenance":
+        return run_provenance(args)
+    if args.command == "declare":
+        return run_declare(args)
     # An option was accepted without any command to run.
     parser.print_usage(sys.stderr)
     return EXIT_INPUT_ERROR

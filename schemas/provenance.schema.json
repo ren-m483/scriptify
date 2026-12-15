@@ -1,0 +1,130 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Scriptfy provenance report",
+  "description": "Output of `scriptfy provenance --format json` (STEP 02-01, docs/specs/provenance.md). Evidence (what the files say) and declarations (what the user stated) are kept in separate fields.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "scan_id", "tool", "store", "coverage", "skills", "counts", "not_collected"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "scan_id": {"type": "string"},
+    "tool": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version"],
+      "properties": {"name": {"const": "scriptfy"}, "version": {"type": "string"}}
+    },
+    "store": {
+      "description": "The declarations store. Anything but ok or absent means no declaration was applied.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "reason", "records"],
+      "properties": {
+        "status": {"enum": ["absent", "ok", "invalid", "insecure", "rejected", "unreadable"]},
+        "reason": {"type": ["string", "null"]},
+        "records": {"type": "integer", "minimum": 0}
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "not_scanned_count"],
+      "properties": {
+        "status": {"enum": ["complete", "incomplete"]},
+        "not_scanned_count": {"type": "integer", "minimum": 0}
+      }
+    },
+    "skills": {"type": "array", "items": {"$ref": "#/$defs/record"}},
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["skills", "by_origin", "by_decision", "by_review_status", "stopped"],
+      "properties": {
+        "skills": {"type": "integer", "minimum": 0},
+        "by_origin": {"$ref": "#/$defs/counts"},
+        "by_decision": {"$ref": "#/$defs/counts"},
+        "by_review_status": {"$ref": "#/$defs/counts"},
+        "stopped": {"type": "integer", "minimum": 0}
+      }
+    },
+    "not_collected": {"type": "array", "items": {"type": "string"}}
+  },
+  "$defs": {
+    "counts": {"type": "object"},
+    "origin": {
+      "enum": ["self_authored", "official", "third_party", "enterprise_managed", "unknown", "generated"]
+    },
+    "record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "skill_id", "relative_path", "storage", "status", "source_hash", "detected_origin", "basis",
+        "evidence", "exclusion", "notes", "origin", "rights_review_required", "initial_decision",
+        "review_status", "declaration"
+      ],
+      "properties": {
+        "skill_id": {"type": "string"},
+        "relative_path": {"type": "string"},
+        "storage": {
+          "description": "Where the skill is stored. It decides nothing about the origin.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["scope", "root_id"],
+          "properties": {
+            "scope": {"enum": ["personal", "synced", "project", "added", "plugin", "enterprise"]},
+            "root_id": {"type": "string"}
+          }
+        },
+        "status": {"enum": ["ok", "empty", "missing", "unreadable", "rejected", "incomplete"]},
+        "source_hash": {"type": ["string", "null"], "pattern": "^sha256:[0-9a-f]{64}$"},
+        "detected_origin": {"$ref": "#/$defs/origin"},
+        "basis": {
+          "type": "array",
+          "items": {"enum": ["synced_manifest", "plugin_manifest", "license_file"]}
+        },
+        "evidence": {
+          "type": "array",
+          "items": {"$ref": "inventory.schema.json#/$defs/evidence_item"}
+        },
+        "exclusion": {"enum": ["generated", "scriptfy_self", null]},
+        "notes": {
+          "type": "array",
+          "items": {"enum": ["synced_source_unrecognized", "synced_without_source"]}
+        },
+        "origin": {"$ref": "#/$defs/origin"},
+        "rights_review_required": {"type": "boolean"},
+        "initial_decision": {
+          "enum": ["candidate", "individual_review", "not_convertible", "hold", "excluded", "stop"]
+        },
+        "review_status": {
+          "enum": [
+            "evidence_only", "declared", "declared_over_evidence", "declaration_stale",
+            "declaration_conflict", "not_assessable"
+          ]
+        },
+        "declaration": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "required": [
+            "declaration_id", "origin", "declared_at", "source_hash", "evidence_overridden",
+            "state", "conflict"
+          ],
+          "properties": {
+            "declaration_id": {"type": "string", "pattern": "^[0-9a-f]{32}$"},
+            "origin": {"enum": ["self_authored", "third_party"]},
+            "declared_at": {"type": "string", "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\dZ$"},
+            "source_hash": {"type": ["string", "null"], "pattern": "^sha256:[0-9a-f]{64}$"},
+            "evidence_overridden": {"type": "array", "items": {"type": "string"}},
+            "state": {"enum": ["applied", "stale", "conflict"]},
+            "conflict": {
+              "enum": [
+                "excluded", "enterprise_managed", "official_evidence",
+                "third_party_evidence_unconfirmed", null
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -266,13 +266,19 @@ def test_synced_bucket_is_recognised_read_only_with_manifest_source(personal):
     assert [s["relative_path"] for s in synced] == ["mock-example-skill", "mock-official-docs"]
     catalog = {s["name"]: s["expected"] for s in fixturelib.load_catalog()["skills"]}
     sources = {"mock-official-docs": "anthropic", "mock-example-skill": "anthropic-example"}
+    # "(c) Example Official Vendor." has no year, so it is not read as a copyright line.
+    holders = {"mock-official-docs": [], "mock-example-skill": ["Example Official Vendor"]}
     for skill in synced:
         rel = skill["relative_path"]
         assert skill["status"] == catalog[rel]["scan_status"]
         assert skill["frontmatter"]["status"] == catalog[rel]["frontmatter"]
         assert skill["warnings"] == catalog[rel]["warnings"]
         assert skill["invocation_name"] == f"anthropic-skills:{rel}"
-        assert skill["evidence"] == [{"kind": "synced_manifest", "source": sources[rel]}]
+        # STEP 02-01 adds the license file's copyright holders after the manifest source.
+        assert skill["evidence"] == [
+            {"kind": "synced_manifest", "source": sources[rel]},
+            {"kind": "license_file", "file": "LICENSE.txt", "copyright_holders": holders[rel]},
+        ]
         assert skill["root_id"] == bucket["root_id"]
         assert skill["content_hash"].startswith("sha256:")
         assert skill["files"] == ["LICENSE.txt", "SKILL.md"]
@@ -294,10 +300,20 @@ def test_synced_bucket_is_recognised_read_only_with_manifest_source(personal):
 def test_personal_skills_have_no_evidence_yet(personal):
     report = scan(P(personal))
     assert all(s["evidence"] == [] for s in report["skills"] if s["scope"] == "personal")
-    assert report["not_collected"] == ["origin", "license", "evidence_other_than_manifests"]
+    assert report["not_collected"] == [
+        "origin",
+        "license_terms",
+        "git_remote",
+        "installed_plugin_metadata",
+    ]
 
 
 # --- AT-0103-04: synced edge cases
+
+
+def _without_license(evidence: list[dict]) -> list[dict]:
+    """The manifest evidence only: ``license_file`` entries come from the skill folder."""
+    return [e for e in evidence if e["kind"] != "license_file"]
 
 
 def _manifest(personal: Path) -> Path:
@@ -324,7 +340,8 @@ def test_broken_or_missing_manifest_gives_no_evidence(personal, content, status)
     assert root_of(report, "synced")["manifest_status"] == status
     synced = [s for s in report["skills"] if s["scope"] == "synced"]
     assert len(synced) == 2
-    assert all(s["evidence"] == [] and s["status"] == "ok" for s in synced)
+    assert all(s["status"] == "ok" for s in synced)
+    assert all(_without_license(s["evidence"]) == [] for s in synced)
 
 
 def test_ambiguous_or_untyped_manifest_entries_give_no_evidence(personal):
@@ -335,7 +352,9 @@ def test_ambiguous_or_untyped_manifest_entries_give_no_evidence(personal):
     manifest.write_text(json.dumps(data))
     report = scan(P(personal))
     assert root_of(report, "synced")["manifest_status"] == "ok"
-    assert all(s["evidence"] == [] for s in report["skills"] if s["scope"] == "synced")
+    assert all(
+        _without_license(s["evidence"]) == [] for s in report["skills"] if s["scope"] == "synced"
+    )
 
 
 def test_manifest_symlink_or_oversized_manifest_is_not_read(personal, tmp_path):
@@ -427,8 +446,12 @@ def test_plugin_root_skills_are_namespaced_and_read_only(plugin):
     assert skill["warnings"] == expected["warnings"]
     assert report["conflicts"] == []
     assert report["coverage"]["status"] == "complete"
-    for leaked in ("Example Vendor", "plugins.example.com", "1.2.3", "Apache-2.0"):
+    # STEP 02-01: the author is evidence of the origin and is reported as such. The rest of
+    # the manifest (URL, version, license) is still not copied into the report.
+    assert skill["evidence"] == [{"kind": "plugin_manifest", "author": "Example Vendor"}]
+    for leaked in ("plugins.example.com", "1.2.3", "Apache-2.0"):
         assert leaked not in json.dumps(report)
+    assert json.dumps(report).count("Example Vendor") == 1
 
 
 def _plugin_json(plugin: Path) -> Path:

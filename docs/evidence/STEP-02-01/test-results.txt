@@ -1,0 +1,67 @@
+# STEP 02-01 テスト結果（2026-12-15）
+# 環境: macOS 26.6.2 x86_64、Python 3.12.13（~/.venvs/scriptfy）、pytest 9.2.0、ruff 0.17.7、PyYAML 6.0.5、git 2.50.1（/usr/bin/git）
+# 実際に実行したものだけを書く。実行していないものは report.md の「実行していないこと」に書いた
+
+== A. 事前の確認
+既存のテスト: 304 passed（STEP 01-04 の完了時点。この STEP の前）
+
+== B. RED（受入テストを acceptance.md とともに先に書き、実装より前に実行）
+tests/unit/test_provenance_evidence.py ほか 6 ファイルの収集が ImportError で失敗
+  理由: cannot import name 'provenance' from 'scriptfy'（scriptfy.provenance / scriptfy.declarations / scriptfy.declare がまだない）
+  → 実装前は 1 件も走らない。生ログは作業用の一時領域（公開リポジトリには載せない）
+
+== C. GREEN と途中の修正
+1. 単体（根拠・判定・台帳）: 170 passed、2 failed。どちらもテストの不具合で、期待値は変えていない
+   - test_declarations_store.py: monkeypatch.undo() が一時 HOME も元に戻す -> with monkeypatch.context() に変更（実ホームを読まないため）
+   - 同: 並べたファイル名の順序が逆（"provenance.json" < "provenance.lock"）-> sorted([...]) で比べる形に直した（2 か所）
+2. test_provenance_fixtures.py: ヘルパー by_rel が s["scope"] を見ていた（正しくは s["storage"]["scope"]）-> ヘルパーを直した
+3. 既存の test_inventory_contents.py::test_reports_conform_to_the_json_schema が失敗: 新しい根拠の kind（plugin_manifest・license_file）を
+   inventory.schema.json が許していなかった -> schemas/inventory.schema.json を oneOf にし、tests/schema_check.py に oneOf を足した
+4. 全体の実行で 2 failed、548 passed:
+   - test_inventory_scopes.py::test_plugin_root_skills_are_namespaced_and_read_only: プラグインの作者 "Example Vendor" を出さない、という期待値
+     -> 作者は根拠として出す仕様になったため、期待値を「plugin_manifest の根拠がちょうど1つ。URL・版・ライセンスは出さない」に変えた（確認は減らしていない）
+   - test_provenance_safety.py::test_names_that_move_the_cursor_are_escaped_in_the_table: 最後の assertion が意味のない比較だった
+     -> 「エスケープした名前の行がそれぞれちょうど1行」に置き換えた
+5. ruff: 長い行 1、PTH 系 4（os.path.isabs / makedirs / chmod / replace）、B007 2、S606 1、import の並び 1 -> 修正（S606 は pty の子プロセスで固定の引数を起動する箇所だけ noqa）
+全体: 550 passed、skip 0（ruff check: All checks passed!、ruff format --check: 87 files already formatted）
+
+== D. 最終の実行（コマンドと結果）
+~/.venvs/scriptfy/bin/python -m pytest tests -q -p no:cacheprovider   -> 550 passed in 32.43s（終了コード 0）
+~/.venvs/scriptfy/bin/ruff check .                                     -> All checks passed!
+~/.venvs/scriptfy/bin/ruff format --check .                            -> 87 files already formatted
+  新しいテスト 246 件の内訳:
+    tests/unit/test_provenance_evidence.py       60（AT-0201-15 ほか。著作権者・作者・ライセンスファイル名の規則）
+    tests/unit/test_provenance_model.py          67（AT-0201-02〜10。判定・申告との照合・除外）
+    tests/unit/test_declarations_store.py        45（AT-0201-12。台帳の読み書き・整合性・権限）
+    tests/integration/test_provenance_fixtures.py 33（AT-0201-01〜10、13、14。fixture 全体の分類、スキーマ、決定性）
+    tests/integration/test_declare_cli.py        26（AT-0201-09、11。擬似端末での対話、終了コード）
+    tests/security/test_provenance_safety.py     15（AT-0201-11、13。ターミナルへの出力のエスケープ、書き込み先、読み取り専用）
+  回帰: 既存の 304 件は、期待値を変えた 5 件（report.md 参照）を含めすべて合格
+
+== E. fixture と文書が変わっていないこと
+tests/fixtures: shasum -a 256 -c FROZEN.sha256 -> 105 件すべて OK（git status でも tests/fixtures に変更なし）
+docs/01_Scriptfy_設計書.md 9aa727b1c6f16c33…、docs/02_Scriptfy_実装計画書.md e191d59a589de861…（開始時と同じ）
+リポジトリの中に .claude という名前のディレクトリは作っていない
+
+== F. ミューテーション確認（実装を1か所ずつ壊し、対応するテストだけを実行。実行後に元へ戻した）
+  M1 location makes personal/project self_authored: KILLED  (1 failed in 3.47s)
+  M2 official evidence ignored when checking: KILLED  (1 failed, 42 passed in 6.75s)
+  M3 declare reads stdin instead of the terminal: KILLED  (1 failed in 6.60s)
+  M4 store chain not verified: KILLED  (1 failed, 10 passed in 0.19s)
+  M5 content hash not compared (stale ignored): KILLED  (1 failed, 51 passed in 0.35s)
+  M6 override accepted without confirmation: KILLED  (1 failed, 48 passed in 0.39s)
+  M7 generated exclusion dropped: KILLED  (1 failed, 18 passed in 0.28s)
+  M8 Scriptfy-self exclusion dropped: KILLED  (1 failed, 23 passed in 0.35s)
+  M9 SKILL.md text read as a license file: KILLED  (1 failed, 57 passed in 2.45s)
+  M10 re-scan after answer skipped: KILLED  (1 failed, 21 passed in 7.65s)
+  M11 store permissions not checked: KILLED  (1 failed, 8 passed in 0.17s)
+  M12 terminal text not escaped: KILLED  (1 failed, 25 passed in 9.63s)
+  M13 untrusted store still applies declarations: KILLED  (1 failed, 53 passed in 0.66s)
+  M14 synced source name 'anthropic' not exact (substring): KILLED  (1 failed, 9 passed in 0.19s)
+  14 件すべて「失敗した」（検出できた）。戻したあと全体を再実行して 550 passed
+
+== G. 実行していないテスト
+- 実際の利用者の Skill・実ホームへの走査（この STEP の範囲外。テストはすべて一時 HOME の fixture コピー）
+- Docker での実行（この STEP は生成コードを実行しない）
+- skill/scriptfy の実物に対する除外の確認（実物は 02-04。合成した Skill で確かめた）
+- Claude Code の実機での確認（Claude Code を使っていない）

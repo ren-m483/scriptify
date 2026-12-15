@@ -46,7 +46,7 @@ Skill のフォルダの中身を1つの値にまとめる。同じ中身なら�
 | `content_hash` | §1 の値、または `null` |
 | `invocation_name` | Claude Code で呼び出すときの名前（§6）。分からなければ `null` |
 | `same_name_candidates` | 同じ名前を持つほかの Skill の `skill_id`（§6）。出力の順 |
-| `evidence` | 出所の根拠。この版では同期の manifest の `source` だけ（`{"kind": "synced_manifest", "source": ...}`）。ほかの根拠（Git、LICENSE、利用者の申告）は STEP 02-01 で集める |
+| `evidence` | 出所の根拠（STEP 02-01）。`synced_manifest`（`source`）、`plugin_manifest`（`author`）、`license_file`（`file`、`copyright_holders`）の順。読み方は `docs/specs/provenance.md` §1。利用者の申告は根拠ではなく、ここには入らない |
 | `generated` | Scriptfy が生成した派生 Skill なら `{"by": "scriptfy", "manifest_status": ...}`、そうでなければ `null`（§10。STEP 01-04） |
 | `conversion_exclusion` | 変換の対象から外す理由。この版では `"generated"` か `null`（STEP 01-04） |
 
@@ -81,7 +81,7 @@ frontmatter の問題のコード（`frontmatter.status` はこの順で最初�
 
 - **出力の順:** personal、その同期バケット（バイト順）、project、追加ディレクトリ（指定順）、プラグイン（指定順）。オプションを書いた順には関係しない。
 - **同期:** `synced` の中の隠しでないフォルダを1つのバケットとし、`root_id` が `synced:<12桁>` のルートとして走査する（バケットの ID は出力しない）。`synced` の中のファイル（`.bucket-*`）は無視、隠しフォルダと symlink は未走査。バケットの中の `.staging` は除外。`synced` 自体が symlink ならたどらない。manifest（`<bucket>/manifest.json`、1 MiB まで、重複キーは不正）の `skills[]` に、`name` がフォルダ名と同じ項目がちょうど1つあり、`source` が文字列なら、その値を `evidence` に入れる。manifest のほかの値（`skillId` など）は出力しない。**この階層と manifest は公式資料にない実機の構造で、版によって変わりうる。**
-- **プラグイン:** `.claude-plugin/plugin.json`（1 MiB まで、重複キーは不正）の `name` を使う。manifest がなければフォルダ名（Claude Code が `--plugin-dir` で読み込む場合と同じ）。名前は空でなく、空白・`@`・`:`・`/`・`\`・制御文字・双方向書式文字を含まないこと。manifest・名前が不正なら `invalid_plugin` で Skill を読まない。manifest の `skills` キー（既定の `skills/` に追加されるパス）は読まずに未走査（`custom_skill_paths_not_supported`）とし、既定の `skills/` は走査する。`skills/` がなくルートに `SKILL.md` があるプラグイン（1つの Skill として読み込まれる）は未走査（`single_skill_plugin_not_supported`）。manifest の作者・版・ライセンスは出力しない（出所の判定は STEP 02-01）。
+- **プラグイン:** `.claude-plugin/plugin.json`（1 MiB まで、重複キーは不正）の `name` を使う。manifest がなければフォルダ名（Claude Code が `--plugin-dir` で読み込む場合と同じ）。名前は空でなく、空白・`@`・`:`・`/`・`\`・制御文字・双方向書式文字を含まないこと。manifest・名前が不正なら `invalid_plugin` で Skill を読まない。manifest の `skills` キー（既定の `skills/` に追加されるパス）は読まずに未走査（`custom_skill_paths_not_supported`）とし、既定の `skills/` は走査する。`skills/` がなくルートに `SKILL.md` があるプラグイン（1つの Skill として読み込まれる）は未走査（`single_skill_plugin_not_supported`）。manifest の作者（`author`。文字列、または `name` が文字列のオブジェクト。200 文字まで）だけを `plugin_manifest` の根拠として全 Skill に付ける。版・URL・ライセンスは出力しない（STEP 02-01）。
 - **追加ディレクトリ・project:** `.claude/commands/` があれば、中身を読まずに未走査（`legacy_commands_not_supported`）。
 - 同期とプラグインの Skill も personal と同じ方法で読む（frontmatter、ファイル一覧、構成ハッシュ）。実行せず、モデルに渡さず、書き込まない（2026-12-15 ユーザー決定。ADR 0001 §3 の「最小限のメタデータ」の解釈）。
 
@@ -167,5 +167,5 @@ frontmatter の問題のコード（`frontmatter.status` はこの順で最初�
 - `manifest_status`: 構成ハッシュに使ったのと同じバイト列を読む。1 MiB を超えれば `too_large`、UTF-8 の JSON（重複キー・NaN なし）のオブジェクトで `generated_by` が `"scriptfy"` なら `ok`、それ以外は `invalid`。上限を超えて読んでいない Skill（`incomplete`）は `not_read`。**`ok` 以外でも変換の対象から外す（安全側）。**
 - ファイルを列挙できなかった Skill（`rejected`・`unreadable`・`missing`）は判定せず `null`（もともと変換できない）。
 - フォルダ名か呼び出しの名前（接頭辞の前）が `-scriptfy` で終わり、manifest がない Skill には警告 `scriptfy_suffix_without_manifest` を付ける。`generated` にはしない。
-- manifest のほかの値（`source_id`、各ハッシュなど）は出力しない。出所の判定（`origin: generated` など）は STEP 02-01。
+- manifest のほかの値（`source_id`、各ハッシュなど）は出力しない。出所の判定（`origin: generated` など）は `scriptfy provenance`（`docs/specs/provenance.md`）。
 - 2026-12-15 ユーザー決定（STEP 01-04 の開始時）。
