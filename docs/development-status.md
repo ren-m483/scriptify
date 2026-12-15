@@ -3,7 +3,7 @@
 状態の定義（実装計画 §3.2）: `NOT_STARTED / IN_PROGRESS / PASS_PENDING_APPROVAL / APPROVED / FAILED / BLOCKED`
 承認者の確認後だけ `APPROVED` にする。未承認の STEP が前提になる後続の工程は開始しない。
 
-最終更新: 2026-12-15（STEP 01-04 実施、承認待ち）
+最終更新: 2026-12-15（STEP 01-04 承認後）
 
 | STEP | 名称 | 依存先 | 状態 | 実施日 | 証拠パス | 残課題 | 承認者 |
 |---|---|---|---|---|---|---|---|
@@ -13,7 +13,7 @@
 | 01-01 | 明示ルートのSkill検出 | 00-03 | APPROVED | 2026-12-15 | docs/evidence/STEP-01-01/ | AT-01-01 の名前・説明・ファイル一覧は 01-02 へ引き継ぎ（承認済み）。YAML の読み方は PyYAML に決定（01-02） | ユーザー（2026-12-15） |
 | 01-02 | frontmatter・ハッシュ・安全なファイル列挙 | 01-01 | APPROVED | 2026-12-15 | docs/evidence/STEP-01-02/ | AT-01-01 の残りも合格。出力が 16 KiB に届きやすい（23件で 13,560 バイト。01-04 で要約・保存を提案）。Claude Code の frontmatter の読み方は未確認（01-03 で照合） | ユーザー（2026-12-15） |
 | 01-03 | personal/project・同期/プラグインの認識 | 01-02 | APPROVED | 2026-12-15 | docs/evidence/STEP-01-03/ | 実機照合 16/16 一致。Claude Code は起動のたびに同期 Skill を書き換える（G5・F14 の扱いを後の STEP で決める）。実機の出力は 37 KB で --output が必須 | ユーザー（2026-12-15） |
-| 01-04 | 一覧表示と棚卸し品質検証 | 01-03 | PASS_PENDING_APPROVAL | 2026-12-15 | docs/evidence/STEP-01-04/ | 受入 11/11。100件の中央値 0.227 秒。**テストの不具合で実ホームを読み取った事故あり（report.md。修正・ガード追加済み）**。実機での要約の大きさは未測定 | |
+| 01-04 | 一覧表示と棚卸し品質検証 | 01-03 | APPROVED | 2026-12-15 | docs/evidence/STEP-01-04/ | 受入 11/11。100件の中央値 0.227 秒。**テストの不具合で実ホームを読み取った事故あり（report.md。修正・ガード追加済み）**。実機での要約の大きさは未測定 | ユーザー（2026-12-15） |
 | 02-01 | 出所分類とユーザー申告 | 01-04 | NOT_STARTED | | | | |
 | 02-02 | 権利判定と操作別承認ゲート | 02-01 | NOT_STARTED | | | | |
 | 02-03 | 処理分解・A/B/C/D判定・変換順位 | 02-02 | NOT_STARTED | | | | |
@@ -43,13 +43,14 @@
 | 09-02 | クリーン環境で配布物検証 | 09-01 | NOT_STARTED | | | | |
 | 09-03 | ユーザー承認後のGitHub公開 | 09-02 | NOT_STARTED | | | | |
 
-合計: 35 STEP（APPROVED 6、PASS_PENDING_APPROVAL 1、NOT_STARTED 28）
+合計: 35 STEP（APPROVED 7、NOT_STARTED 28）
 
 ## 決定事項ログ
 
 | 日付 | 決定 | 根拠 | 状態 |
 |---|---|---|---|
-| 2026-12-15 | STEP 01-04 を実施し PASS_PENDING_APPROVAL にする。inventory の表（既定）、status（要約だけ・保存なし）、要約の項目、派生 Skill の判定、性能（100件で中央値 0.227 秒）。report.md「この STEP で決めたこと」1〜8 の承認を求める | docs/evidence/STEP-01-04/report.md | 承認待ち |
+| 2026-12-15 | STEP 01-04 を APPROVED にする（444c2d4）。report.md「この STEP で決めたこと」1〜8 もこのまま採用。これで Phase 01（棚卸し）の 4 STEP がそろう | ユーザーの「承認します」 | 承認 |
+| 2026-12-15 | STEP 01-04 を実施し PASS_PENDING_APPROVAL にする。inventory の表（既定）、status（要約だけ・保存なし）、要約の項目、派生 Skill の判定、性能（100件で中央値 0.227 秒）。report.md「この STEP で決めたこと」1〜8 の承認を求める | docs/evidence/STEP-01-04/report.md | 承認 |
 | 2026-12-15 | **事故:** STEP 01-04 の安全のテストが `monkeypatch.undo()` のあとに `HOME` を読み、実際のホームフォルダのファイルを読み取ってハッシュにした（書き込み・保存・出力なし。`~/Desktop` の下で止まり、プロセスを止めた）。テストを直し、`snapshot` に実ホームを読まないガードを加えた | docs/evidence/STEP-01-04/report.md「事故の報告」 | 報告済み・修正済み |
 | 2026-12-15 | `scriptfy status` は「棚卸しの要約」（同じルートの指定で走査し、件数・重複・不完全・警告・網羅だけを表と JSON で出す。何も保存しない） | ユーザーが選択（01-04 の開始時） | 決定 |
 | 2026-12-15 | AT-01-11 の派生 Skill は `scriptfy.manifest.json` で判定し、壊れていても変換の対象から外す。名前が `-scriptfy` で終わるだけなら警告 | ユーザーが選択（01-04 の開始時） | 決定 |
