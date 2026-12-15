@@ -1,0 +1,132 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "scriptfy/inventory.schema.json",
+  "title": "Scriptfy inventory report (schema_version 1)",
+  "description": "Output of `scriptfy inventory --format json`. See docs/specs/inventory.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "scan_id", "tool", "roots", "coverage", "skills", "excluded", "not_collected"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "scan_id": {"type": "string", "pattern": "^[0-9a-f]{32}$"},
+    "tool": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version"],
+      "properties": {
+        "name": {"const": "scriptfy"},
+        "version": {"type": "string"}
+      }
+    },
+    "roots": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["root_id", "scope", "option", "status", "skill_count"],
+        "properties": {
+          "root_id": {"$ref": "#/$defs/root_id"},
+          "scope": {"$ref": "#/$defs/scope"},
+          "option": {"enum": ["--personal-root", "--project-root"]},
+          "status": {
+            "enum": [
+              "scanned", "no_skills_directory", "partial", "skipped_scan_limit",
+              "not_found", "not_a_directory", "unreadable", "symlink"
+            ]
+          },
+          "skill_count": {"type": ["integer", "null"], "minimum": 0}
+        }
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "not_scanned"],
+      "properties": {
+        "status": {"enum": ["complete", "incomplete"]},
+        "not_scanned": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["root_id", "relative_path", "reason"],
+            "properties": {
+              "root_id": {"$ref": "#/$defs/root_id"},
+              "relative_path": {"type": ["string", "null"]},
+              "reason": {"enum": ["synced_not_supported", "hidden_directory", "scan_limit"]}
+            }
+          }
+        }
+      }
+    },
+    "skills": {"type": "array", "items": {"$ref": "#/$defs/skill"}},
+    "excluded": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["root_id", "relative_path", "reason"],
+        "properties": {
+          "root_id": {"$ref": "#/$defs/root_id"},
+          "relative_path": {"type": "string"},
+          "reason": {"enum": ["trash"]}
+        }
+      }
+    },
+    "not_collected": {"type": "array", "items": {"type": "string"}}
+  },
+  "$defs": {
+    "scope": {"enum": ["personal", "project"]},
+    "root_id": {"type": "string", "pattern": "^(personal|project):[0-9a-f]{12}$"},
+    "relative_file": {"type": "string", "pattern": "^(?!/)(?!.*(^|/)\\.\\.(/|$)).+$"},
+    "skill": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "skill_id", "root_id", "scope", "relative_path", "status", "reason", "name", "description",
+        "frontmatter", "warnings", "files", "file_count", "total_bytes", "content_hash"
+      ],
+      "properties": {
+        "skill_id": {"type": "string"},
+        "root_id": {"$ref": "#/$defs/root_id"},
+        "scope": {"$ref": "#/$defs/scope"},
+        "relative_path": {"type": "string"},
+        "status": {"enum": ["ok", "empty", "missing", "unreadable", "rejected", "incomplete"]},
+        "reason": {
+          "enum": [
+            null, "symlink", "special_file", "changed_during_read", "file_unreadable",
+            "directory_unreadable", "skill_md_too_large", "too_many_files", "skill_too_large"
+          ]
+        },
+        "name": {"type": ["string", "null"], "maxLength": 64},
+        "description": {"type": ["string", "null"], "maxLength": 1024},
+        "frontmatter": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status", "problems"],
+          "properties": {
+            "status": {"enum": ["valid", "not_parsed", "missing_frontmatter", "invalid_encoding", "invalid_yaml",
+              "duplicate_key", "nesting_too_deep", "not_a_mapping", "missing_name", "invalid_name",
+              "name_too_long", "name_mismatch", "missing_description", "invalid_description",
+              "description_too_long"]},
+            "problems": {
+              "type": "array",
+              "items": {"enum": ["missing_frontmatter", "invalid_encoding", "invalid_yaml", "duplicate_key",
+                "nesting_too_deep", "not_a_mapping", "missing_name", "invalid_name", "name_too_long",
+                "name_mismatch", "missing_description", "invalid_description", "description_too_long"]}
+            }
+          }
+        },
+        "warnings": {
+          "type": "array",
+          "items": {"enum": ["frontmatter", "dynamic_command", "hooks", "broad_allowed_tools",
+            "instruction_in_filename", "hardlink"]}
+        },
+        "files": {"type": ["array", "null"], "items": {"$ref": "#/$defs/relative_file"}},
+        "file_count": {"type": ["integer", "null"], "minimum": 0},
+        "total_bytes": {"type": ["integer", "null"], "minimum": 0},
+        "content_hash": {"type": ["string", "null"], "pattern": "^sha256:[0-9a-f]{64}$"}
+      }
+    }
+  }
+}

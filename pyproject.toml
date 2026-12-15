@@ -9,7 +9,8 @@ description = "Inventory, analyze and safely convert Agent Skills into validated
 readme = { text = "Scriptfy is under development. See docs/.", content-type = "text/plain" }
 requires-python = ">=3.12"
 license = "Apache-2.0"
-dependencies = []
+# Runtime dependency approved in STEP 01-02 (frontmatter parsing). Keep it pinned.
+dependencies = ["PyYAML==6.0.5"]
 classifiers = [
     "Development Status :: 1 - Planning",
     "Programming Language :: Python :: 3",

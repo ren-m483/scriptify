@@ -29,7 +29,7 @@ python3.12 -m venv "$VENV"
 "$VENV/bin/scriptfy" --help
 ```
 
-現時点で動くのは `--help` と `--version` だけ。それ以外の引数は、終了コード 2 で拒否する。
+現時点で動くのは `--help`、`--version`、`inventory`（`--personal-root DIR`、`--project-root DIR`、`--format json`。指定したフォルダだけを読み取り専用で棚卸しする）。それ以外のサブコマンドは終了コード 2 で拒否し、この版で出せない出力（表、16 KiB を超える JSON）は終了コード 8 で止める。出力の項目は `docs/specs/inventory.md`。
 
 ## テストと静的検査
 
@@ -46,6 +46,10 @@ python3.12 -m venv "$VENV"
 ```bash
 find "$VENV" -name '*.pth' -flags +hidden
 ```
+
+## 実行時の依存
+
+実行時の依存は PyYAML だけ（`pyproject.toml` の `dependencies`、版は `==` で固定。STEP 01-02 でユーザーが承認。`docs/evidence/STEP-01-02/yaml-decision.md`）。開発環境では `requirements-dev.lock` に含め、ハッシュを確かめて入れる。導入の手順2で入る。
 
 ## 依存を更新する
 

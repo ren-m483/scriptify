@@ -1,9 +1,10 @@
 """Command-line entry point for Scriptfy.
 
 Implemented: ``--help``, ``--version`` (STEP 00-02) and ``inventory`` with JSON
-output for explicitly given roots (STEP 01-01). Any other command is rejected
-with exit code 2, and output this version cannot produce stops with exit code 8,
-so that nothing unimplemented is ever reported as a success.
+output for explicitly given roots (STEP 01-01, 01-02; docs/specs/inventory.md).
+Any other command is rejected with exit code 2, and output this version cannot
+produce stops with exit code 8, so that nothing unimplemented is ever reported
+as a success.
 """
 
 import argparse

@@ -6,3 +6,6 @@ ruff==0.17.7
 # Build backend, installed into the venv so it is hash-checked; the project is
 # then installed with --no-build-isolation.
 setuptools==84.2.1
+# Runtime dependency of scriptfy (pyproject [project].dependencies), kept in the same
+# hash-checked lock so the venv never installs it unverified.
+PyYAML==6.0.5

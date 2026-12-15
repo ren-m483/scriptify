@@ -1,0 +1,22 @@
+{
+  "step": "01-02",
+  "date": "2026-12-15",
+  "os": {"name": "macOS", "version": "26.6.2", "arch": "x86_64"},
+  "python": {"version": "3.12.13", "venv": "~/.venvs/scriptfy"},
+  "tools": {"pytest": "9.2.0", "ruff": "0.17.7", "uv": "0.13.5", "git": "2.50.1 (/usr/bin/git)"},
+  "runtime_dependencies": [
+    {"name": "PyYAML", "version": "6.0.5", "license": "MIT", "wheel": "pyyaml-6.0.5-cp312-cp312-macosx_10_15_x86_64.whl", "sha256_prefix": "0fffddba0026fe4e", "approved_by": "user (2026-12-15)", "c_extension_used": false}
+  ],
+  "claude_code": {"version": "2.1.333", "path": "~/.local/bin/claude", "used_in_this_step": false, "binary_inspected_read_only": true},
+  "docker": {"engine": "29.10.1", "used_in_this_step": false},
+  "repository": "~/Projects/Scriptfy (outside iCloud, D-11)",
+  "design_documents_sha256_prefix": {
+    "docs/01_Scriptfy_設計書.md": "9aa727b1c6f16c33",
+    "docs/02_Scriptfy_実装計画書.md": "e191d59a589de861"
+  },
+  "fixtures": {"files_frozen": 105, "unchanged": true},
+  "tests_run_as_root": false,
+  "user_skills_read": false,
+  "network_used": "PyPI and GitHub (public metadata, package download)",
+  "user_claude_config_written": false
+}

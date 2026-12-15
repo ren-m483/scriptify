@@ -249,10 +249,26 @@ def test_json_contract_and_no_absolute_paths(capsys, tmp_path, personal_root, pr
     ]
     assert data["schema_version"] == 1
     assert data["tool"]["name"] == "scriptfy"
-    for field in ("name", "description", "frontmatter", "files", "content_hash"):
-        assert field in data["not_collected"]
+    # STEP 01-02 collects name, description, frontmatter, files and content_hash; what is
+    # still not collected must be named, never filled in by guessing.
+    assert data["not_collected"] == ["origin", "evidence", "license", "same_name_candidates"]
     for skill in data["skills"]:
-        assert set(skill) == {"skill_id", "root_id", "scope", "relative_path", "status", "reason"}
+        assert list(skill) == [
+            "skill_id",
+            "root_id",
+            "scope",
+            "relative_path",
+            "status",
+            "reason",
+            "name",
+            "description",
+            "frontmatter",
+            "warnings",
+            "files",
+            "file_count",
+            "total_bytes",
+            "content_hash",
+        ]
     assert [r["option"] for r in data["roots"]] == ["--personal-root", "--project-root"]
     order = [(s["scope"], s["relative_path"]) for s in data["skills"]]
     assert order == sorted(order, key=lambda pair: (pair[0] != "personal", pair[1]))
