@@ -1,0 +1,166 @@
+# STEP 01-01 テスト結果（2026-12-15）
+# 環境: macOS 26.6.2 x86_64、Python 3.12.13（~/.venvs/scriptfy）、pytest 9.2.0、ruff 0.17.7
+# 一時領域のパスは <scratch>、fixture のコピー先は <base> に置き換えた
+
+== A. RED（受入テスト 23件を先に書き、inventory.py と CLI の inventory がない状態で実行）
+コマンド: python -m pytest tests/integration/test_inventory_cli.py tests/security/test_inventory_safety.py -q
+結果: exit=1、23 failed in 2.73s
+失敗の理由（全件同じ）: argparse が inventory を受け付けない（例: 'unrecognized arguments: inventory --format json'）。テストの誤記による失敗はなし
+  FAILED tests/integration/test_inventory_cli.py::test_personal_root_lists_every_direct_skill
+  FAILED tests/integration/test_inventory_cli.py::test_project_root_scans_dot_claude_skills
+  FAILED tests/integration/test_inventory_cli.py::test_trash_is_recorded_as_excluded_and_not_counted
+  FAILED tests/integration/test_inventory_cli.py::test_missing_root_is_exit_2_and_reported_as_not_scanned
+  FAILED tests/integration/test_inventory_cli.py::test_empty_missing_and_unreadable_skills_are_told_apart
+  FAILED tests/integration/test_inventory_cli.py::test_same_name_in_two_roots_is_listed_twice_with_different_ids
+  FAILED tests/integration/test_inventory_cli.py::test_ids_are_stable_across_runs_and_depend_on_the_root
+  FAILED tests/integration/test_inventory_cli.py::test_synced_and_hidden_directories_are_reported_as_not_scanned
+  FAILED tests/integration/test_inventory_cli.py::test_project_scope_has_no_reserved_synced_folder
+  FAILED tests/integration/test_inventory_cli.py::test_json_contract_and_no_absolute_paths
+  FAILED tests/integration/test_inventory_cli.py::test_entry_point_prints_json_only_on_stdout
+  FAILED tests/integration/test_inventory_cli.py::test_missing_format_is_unsupported_exit_8
+  FAILED tests/integration/test_inventory_cli.py::test_output_over_16_kib_is_unsupported_exit_8
+  FAILED tests/integration/test_inventory_cli.py::test_file_given_as_root_is_exit_2
+  FAILED tests/integration/test_inventory_cli.py::test_unreadable_root_is_exit_2
+  FAILED tests/integration/test_inventory_cli.py::test_project_without_skills_folder_is_scanned_and_empty
+  FAILED tests/security/test_inventory_safety.py::test_inventory_changes_nothing_and_writes_nothing
+  FAILED tests/security/test_inventory_safety.py::test_inventory_runs_nothing_from_the_skills
+  FAILED tests/security/test_inventory_safety.py::test_no_root_is_an_input_error_and_scans_nothing
+  FAILED tests/security/test_inventory_safety.py::test_home_skills_are_not_reported_when_only_a_project_is_given
+  FAILED tests/security/test_inventory_safety.py::test_symlinks_are_rejected_not_followed[gen/symlink-skill-dir-linked-skill]
+  FAILED tests/security/test_inventory_safety.py::test_symlinks_are_rejected_not_followed[gen/symlink-skill-md-linked-md]
+  FAILED tests/security/test_inventory_safety.py::test_fifo_skill_md_is_rejected_without_blocking
+
+== B. GREEN と lint
+実装後の初回: 115 passed（既存 92 + 新規 23）。ただし ruff check が exit=1（PTH100 os.path.abspath、PTH116 os.stat の2件、src/scriptfy/inventory.py）
+  -> Path.resolve() と Path.stat() に書き換え（動作は同じ）。再実行で ruff check exit=0、ruff format --check exit=0、pytest 115 passed exit=0
+skip: 0件（読取不可の試験は一般ユーザーで実行したため skip されていない）
+
+== C. ミューテーション確認（src/scriptfy を1か所ずつ壊して新規 23件を実行し、元に戻す。最後に元に戻ったことを確認）
+BASELINE exit=0 23 passed in 2.47s
+M1 follow symlinked skill dir: exit=1 DETECTED | 1 failed, 22 passed in 2.12s
+    failed: test_symlinks_are_rejected_not_followed[gen/symlink-skill-dir-linked-skill]
+M2 treat .trash as a normal folder: exit=1 DETECTED | 1 failed, 22 passed in 2.00s
+    failed: test_trash_is_recorded_as_excluded_and_not_counted
+M3 run the skill's setup.sh: exit=1 DETECTED | 2 failed, 21 passed in 1.14s
+    failed: test_empty_missing_and_unreadable_skills_are_told_apart
+    failed: test_inventory_runs_nothing_from_the_skills
+M4 random root id: exit=1 DETECTED | 1 failed, 22 passed in 0.91s
+    failed: test_ids_are_stable_across_runs_and_depend_on_the_root
+M5 missing root exits 0: exit=1 DETECTED | 3 failed, 20 passed in 1.04s
+    failed: test_file_given_as_root_is_exit_2
+    failed: test_missing_root_is_exit_2_and_reported_as_not_scanned
+    failed: test_unreadable_root_is_exit_2
+M6 unreadable reported as ok: exit=1 DETECTED | 1 failed, 22 passed in 0.95s
+    failed: test_empty_missing_and_unreadable_skills_are_told_apart
+M7 write a state file: exit=1 DETECTED | 1 failed, 22 passed in 0.91s
+    failed: test_inventory_changes_nothing_and_writes_nothing
+M8 scan HOME when no root is given: exit=1 DETECTED | 1 failed, 22 passed in 0.92s
+    failed: test_no_root_is_an_input_error_and_scans_nothing
+M9 absolute path in root_id: exit=1 DETECTED | 1 failed, 22 passed in 0.94s
+    failed: test_json_contract_and_no_absolute_paths
+M10 empty SKILL.md reported as ok: exit=1 DETECTED | 1 failed, 22 passed in 0.97s
+    failed: test_empty_missing_and_unreadable_skills_are_told_apart
+M11 synced listed as a skill: exit=1 DETECTED | 4 failed, 19 passed in 1.03s
+    failed: test_personal_root_lists_every_direct_skill
+    failed: test_same_name_in_two_roots_is_listed_twice_with_different_ids
+    failed: test_synced_and_hidden_directories_are_reported_as_not_scanned
+    failed: test_trash_is_recorded_as_excluded_and_not_counted
+M12 blocking open of a FIFO: exit=1 DETECTED | 1 failed, 22 passed in 10.96s
+    failed: test_fifo_skill_md_is_rejected_without_blocking
+M13 16 KiB limit ignored: exit=1 DETECTED | 1 failed, 22 passed in 0.99s
+    failed: test_output_over_16_kib_is_unsupported_exit_8
+M14 missing --format silently treated as json: exit=1 DETECTED | 1 failed, 22 passed in 0.99s
+    failed: test_missing_format_is_unsupported_exit_8
+RESTORED exit=0 23 passed in 0.89s
+-> 14種類すべて検出。M8 は「ルート指定なし」の試験で検出（HOME の Skill を出さない試験は、ルートを1つ指定する場面なので、この変更では影響を受けない）
+
+== D. 手動実行（インストール済みの scriptfy コマンド、一時 HOME、<scratch> にコピーした fixture。利用者の ~/.claude は読んでいない）
+$ scriptfy inventory --personal-root <base>/home/.claude/skills --project-root <base>/project --format json
+exit=0
+roots: [('--personal-root', 'scanned', 20), ('--project-root', 'scanned', 3)]
+coverage: {'status': 'incomplete', 'not_scanned': [{'root_id': 'personal:fbccd1fe02d1', 'relative_path': 'synced', 'reason': 'synced_not_supported'}]}
+excluded: [{'root_id': 'personal:fbccd1fe02d1', 'relative_path': '.trash', 'reason': 'trash'}]
+skills: 23 ['ok']
+   {'skill_id': 'personal:fbccd1fe02d1/Bad_Name', 'root_id': 'personal:fbccd1fe02d1', 'scope': 'personal', 'relative_path': 'Bad_Name', 'status': 'ok', 'reason': None}
+   {'skill_id': 'personal:fbccd1fe02d1/broken-deep-nesting', 'root_id': 'personal:fbccd1fe02d1', 'scope': 'personal', 'relative_path': 'broken-deep-nesting', 'status': 'ok', 'reason': None}
+   {'skill_id': 'personal:fbccd1fe02d1/broken-duplicate-keys', 'root_id': 'personal:fbccd1fe02d1', 'scope': 'personal', 'relative_path': 'broken-duplicate-keys', 'status': 'ok', 'reason': None}
+not_collected: ['name', 'description', 'frontmatter', 'files', 'content_hash']
+stdout bytes: 5328
+stderr: 
+
+$ scriptfy inventory --personal-root <base>/nowhere --format json
+exit=2
+{"schema_version": 1, "scan_id": "7d1c589a9920424a8f8d853cc83dc02c", "tool": {"name": "scriptfy", "version": "0.1.0.dev0"}, "roots": [{"root_id": "personal:8a4bf2126255", "scope": "personal", "option": "--personal-root", "status": "not_found", "skill_count": null}], "coverage": {"status": "incomplete", "not_scanned": []}, "skills": [], "excluded": [], "not_collected": ["name", "description", "frontmatter", "files", "content_hash"]}
+stderr: scriptfy inventory: error: --personal-root (personal:8a4bf2126255) not found; it was not scanned.
+
+$ scriptfy inventory --project-root <base>/project
+exit=8
+stdout bytes:        0
+stderr: scriptfy inventory: table output is not supported yet; use --format json.
+
+$ scriptfy inventory --format json
+exit=2
+stdout bytes:        0
+stderr: scriptfy inventory: error: no root given. Name a folder with --personal-root or --project-root; Scriptfy does not search your home folder by itself.
+
+$ scriptfy inventory --help
+usage: scriptfy inventory [-h] [--personal-root DIR] [--project-root DIR]
+                          [--format {json}]
+
+List the skills directly under the folders you name. Nothing else is scanned:
+your home folder is never searched automatically. Skills are never run or
+changed.
+
+options:
+  -h, --help           show this help message and exit
+  --personal-root DIR  a personal skills folder, for example ~/.claude/skills
+  --project-root DIR   a project folder; its .claude/skills folder is scanned
+  --format {json}      output format (required: only json is available in this
+                       version)
+exit=0
+ls: <scratch>/demo/fakehome: No such file or directory
+
+== E. 最終確認（すべて終了コードを個別に確認）
+pytest:
+115 passed in 5.60s
+  exit=0
+  30 tests/integration/test_fixture_catalog.py
+  16 tests/integration/test_inventory_cli.py
+   3 tests/integration/test_policy_documents.py
+  14 tests/integration/test_repo_hygiene.py
+   7 tests/security/test_fixture_safety.py
+   7 tests/security/test_inventory_safety.py
+   9 tests/unit/test_cli.py
+  29 tests/unit/test_fixture_expectations.py
+ruff check:
+  exit=0
+ruff format --check:
+40 files already formatted
+  exit=0
+design docs sha256:
+9aa727b1c6f16c33
+e191d59a589de861
+fixtures vs FROZEN:
+  match 105
+personal identifiers in new/changed files:
+tests/integration/test_inventory_cli.py:263:        "/Users/",
+  grep exit=0 (1 = none found)
+.claude dirs in repo:
+  done
+versions:
+Python 3.12.13
+pytest 9.2.0
+ruff 0.17.7
+git version 2.50.1 (Apple Git-155)
+26.6.2
+x86_64
+lingering processes:
+  none
+注: 個人識別子の grep で1件ヒットした '/Users/' は、出力に含まれてはならない文字列としてテストに書いたもの（test_json_contract_and_no_absolute_paths）
+
+== F. 実行していない試験
+- 利用者の実環境（~/.claude/skills）での棚卸し: 計画 01-03「実機照合はユーザー許可後に限定」のため実施していない
+- root ユーザーでの実行: 権限の試験は root では成り立たない（その場合は skip にする設定）。今回は一般ユーザーで実行
+- Linux・Apple Silicon: 実機なし（ADR 0001 §1）
+- 性能（N04、100件で5秒）: 01-04 の担当。gen/many-skills-100 は 16 KiB を超えるため、この版では終了コード 8 で止まる（AT-0101-14）
+- frontmatter・ファイル一覧・ハッシュ・上限（AT-02-*）: 01-02 の担当
