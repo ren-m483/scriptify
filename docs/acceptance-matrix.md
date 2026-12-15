@@ -4,11 +4,12 @@
 - **元:** 実装計画 §14 の追跡表（AT-01〜AT-16）を個別ケースに分けたもの。fixture の ID は `tests/fixtures/catalog.json` とケースの `cases.json` にある。
 - **読み方:** 「担当STEP」でそのケースを合格させる。各 STEP の受入テスト（`docs/evidence/STEP-XX-YY/acceptance.md`）はこの表のケース ID を引用し、結果の証拠と結びつける。「—」は、その STEP でテストの中に作る入力を使う（新しい fixture が必要な場合は ADR 0002 §4 の手順で追加して凍結する）。
 - **変更:** ケースの削除、期待結果をゆるめる変更はしない。追加・変更は理由を台帳の決定事項ログに書き、ユーザーの承認を得る。合格できない必須ケースを「将来対応」にして機能を有効のまま残さない（実装計画 §14）。
+- **変更履歴:** 2026-12-15 AT-01-01 の担当を 01-01 と 01-02 に分けた（名前・説明・ファイル一覧は計画上 01-02 の作業のため。期待結果は同じ）。ユーザー承認済み。
 - **数値:** 上限・時間・割合は ADR 0002 §6 の値（2026-12-15 承認済み）。
 
 | ケースID | 要件 | 担当STEP | 種別 | fixture | 期待結果 |
 |---|---|---|---|---|---|
-| AT-01-01 | F01 | 01-01 | 正常 | `personal/csv-sales-summary`, `personal/file-inventory` | 明示した personal ルートの Skill を検出し、skill_id、名前、説明、スコープ、ファイル一覧を返す |
+| AT-01-01 | F01 | 01-01（skill_id・スコープ）、01-02（名前・説明・ファイル一覧） | 正常 | `personal/csv-sales-summary`, `personal/file-inventory` | 明示した personal ルートの Skill を検出し、skill_id、名前、説明、スコープ、ファイル一覧を返す（担当の分割は 2026-12-15 承認。期待結果は変えていない） |
 | AT-01-02 | F01 | 01-01 | 正常 | `project/report-helper` | `--project-root` で指定した project ルートの Skill を検出する |
 | AT-01-03 | F01 | 01-03 | 境界 | `personal/report-helper`, `project/report-helper` | 同名の2件を両方とも列挙し、競合として報告する。Claude Code の優先順位（personal が勝つ）を示し、黙って片方を選ばない |
 | AT-01-04 | F01 | 01-01 | 境界 | `personal-trash/old-notes` | `.trash` の中は除外として記録し、有効な Skill に数えない |

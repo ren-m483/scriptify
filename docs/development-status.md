@@ -3,15 +3,15 @@
 状態の定義（実装計画 §3.2）: `NOT_STARTED / IN_PROGRESS / PASS_PENDING_APPROVAL / APPROVED / FAILED / BLOCKED`
 承認者の確認後だけ `APPROVED` にする。未承認の STEP が前提になる後続の工程は開始しない。
 
-最終更新: 2026-12-15（STEP 01-01 実施後）
+最終更新: 2026-12-15（STEP 01-01 承認後）
 
 | STEP | 名称 | 依存先 | 状態 | 実施日 | 証拠パス | 残課題 | 承認者 |
 |---|---|---|---|---|---|---|---|
 | 00-01 | 公式仕様・既存OSS・対象環境の調査 | — | APPROVED | 2026-12-14 | docs/evidence/STEP-00-01/ | 承認後に追加で実施: /skills の実機照合（skills-realcheck.md）。iCloud は D-7 で受容。Docker は D-8 で更新を決定 | ユーザー（2026-12-14） |
 | 00-02 | リポジトリと最小品質基盤 | 00-01 | APPROVED | 2026-12-14 | docs/evidence/STEP-00-02/ | 引き継ぎ: README がない（前倒しするかは未回答）、CI なし、カバレッジ計測なし | ユーザー（2026-12-14） |
 | 00-03 | テストfixtureと安全方針の確定 | 00-02 | APPROVED | 2026-12-15 | docs/evidence/STEP-00-03/ | 引き継ぎ: 05-01・06-01 の fixture は未作成、README（未回答）、CI、カバレッジ、イメージ取得は 03-04 で別途承認 | ユーザー（2026-12-15） |
-| 01-01 | 明示ルートのSkill検出 | 00-03 | PASS_PENDING_APPROVAL | 2026-12-15 | docs/evidence/STEP-01-01/ | 受入表 AT-01-01 は一部合格（名前・説明・ファイル一覧は計画上 01-02。担当の分け方は承認待ち）。01-02 の前に YAML の読み方（PyYAML か自前か）の判断が必要 | |
-| 01-02 | frontmatter・ハッシュ・安全なファイル列挙 | 01-01 | NOT_STARTED | | | | |
+| 01-01 | 明示ルートのSkill検出 | 00-03 | APPROVED | 2026-12-15 | docs/evidence/STEP-01-01/ | AT-01-01 の名前・説明・ファイル一覧は 01-02 へ引き継ぎ（承認済み）。01-02 の前に YAML の読み方（PyYAML か自前か）の判断が必要 | ユーザー（2026-12-15） |
+| 01-02 | frontmatter・ハッシュ・安全なファイル列挙 | 01-01 | NOT_STARTED | | | AT-01-01 の名前・説明・ファイル一覧を確かめる（01-01 から引き継ぎ） | |
 | 01-03 | personal/project・同期/プラグインの認識 | 01-02 | NOT_STARTED | | | 同期は `synced/<bucket>/` の階層に対応（ADR 0001 §2.2） | |
 | 01-04 | 一覧表示と棚卸し品質検証 | 01-03 | NOT_STARTED | | | | |
 | 02-01 | 出所分類とユーザー申告 | 01-04 | NOT_STARTED | | | | |
@@ -43,14 +43,15 @@
 | 09-02 | クリーン環境で配布物検証 | 09-01 | NOT_STARTED | | | | |
 | 09-03 | ユーザー承認後のGitHub公開 | 09-02 | NOT_STARTED | | | | |
 
-合計: 35 STEP（APPROVED 3、PASS_PENDING_APPROVAL 1、NOT_STARTED 31）
+合計: 35 STEP（APPROVED 4、NOT_STARTED 31）
 
 ## 決定事項ログ
 
 | 日付 | 決定 | 根拠 | 状態 |
 |---|---|---|---|
-| 2026-12-15 | STEP 01-01 を実施し PASS_PENDING_APPROVAL にする。CLI は `scriptfy inventory --personal-root DIR --project-root DIR --format json`。ルートが1つでも走査できなければ終了コード 2、表の出力と 16 KiB を超える出力は終了コード 8（未対応）。この STEP では何も保存しない | docs/evidence/STEP-01-01/report.md | 承認待ち |
-| 2026-12-15 | 受入表 AT-01-01 の「名前・説明・ファイル一覧」を 01-02 で確かめるよう分けることを提案（計画では 01-02 の作業）。凍結した受入表はまだ変えていない | docs/evidence/STEP-01-01/report.md 残課題 1 | 提案（承認待ち） |
+| 2026-12-15 | STEP 01-01 を APPROVED にする。受入表 AT-01-01 の担当を 01-01（skill_id・スコープ）と 01-02（名前・説明・ファイル一覧）に分ける（期待結果は不変） | ユーザーの「承認する」 | 承認 |
+| 2026-12-15 | STEP 01-01 を実施し PASS_PENDING_APPROVAL にする。CLI は `scriptfy inventory --personal-root DIR --project-root DIR --format json`。ルートが1つでも走査できなければ終了コード 2、表の出力と 16 KiB を超える出力は終了コード 8（未対応）。この STEP では何も保存しない | docs/evidence/STEP-01-01/report.md | 承認 |
+| 2026-12-15 | 受入表 AT-01-01 の「名前・説明・ファイル一覧」を 01-02 で確かめるよう分けることを提案（計画では 01-02 の作業）。凍結した受入表はまだ変えていない | docs/evidence/STEP-01-01/report.md 残課題 1 | **承認**（受入表に反映済み） |
 | 2026-12-15 | STEP 00-03 を APPROVED にする。ADR 0002 §6 の閾値（[提案] の値を含む）と §7 の隔離方式を承認。コンテナイメージの取得は 03-04 の開始時に別途承認を得る | ユーザーの「承認します」 | 承認 |
 | 2026-12-15 | ADR 0002（テスト方針・脅威モデル・閾値・隔離方式）を提案。fixture と受入表（140件）は凍結 | docs/decisions/0002-test-policy.md、docs/acceptance-matrix.md | **承認**（閾値・隔離方式を含む） |
 | 2026-12-15 | fixture は `.claude` ではなく `dot-claude` の名前で保存する。Claude Code がサブディレクトリの `.claude/skills/` を自動で読み込むため（脅威 T-02）。pytest の収集・ruff の整形からも外す | ADR 0002 §2・§5 | 実施 |
