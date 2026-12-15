@@ -1,0 +1,26 @@
+{
+  "step": "02-04",
+  "date": "2026-12-15",
+  "os": {"name": "macOS", "version": "26.6.2", "arch": "x86_64"},
+  "python": {"version": "3.12.13", "venv": "~/.venvs/scriptfy"},
+  "tools": {"pytest": "9.2.0", "ruff": "0.17.7", "git": "2.50.1 (/usr/bin/git)"},
+  "runtime_dependencies": [
+    {"name": "PyYAML", "version": "6.0.5", "license": "MIT", "changed_in_this_step": false}
+  ],
+  "claude_code": {"version": "2.1.333", "used_in_this_step": true, "model": "claude-sonnet-5-5", "launches": 6, "total_cost_usd": 1.146, "approved_by_user": true},
+  "ai_called_by_scriptfy": false,
+  "docker": {"used_in_this_step": false},
+  "repository": "~/Projects/Scriptfy (outside iCloud, D-11)",
+  "design_documents_sha256_prefix": {
+    "docs/01_Scriptfy_設計書.md": "9aa727b1c6f16c33",
+    "docs/02_Scriptfy_実装計画書.md": "e191d59a589de861"
+  },
+  "fixtures": {"files_frozen": 105, "unchanged": true},
+  "tests": {"total": 1201, "passed": 1201, "failed": 0, "skipped": 0, "new_in_this_step": 111, "before_this_step": 1090, "existing_expectations_changed": 0},
+  "mutation_checks": {"run": 31, "killed": 30, "survived": 1, "survivor": "D1 (redundant defence; D1b, both layers removed, killed)"},
+  "skill_package": {"files": 3, "skill_md_lines": 61, "skill_md_bytes": 3625, "allowed_tools": false, "hooks": false, "disable_model_invocation": true},
+  "e2e": {"sandbox": "temporary project and fixture copies outside the repository", "user_skills_read": "no", "user_state_ledgers_read": "no", "claude_settings_changed": false, "permissions_passed": ["Bash(scriptfy *)", "Read", "Edit(<temp state>/analysis/**) in the last run only"]},
+  "user_skills_read": "no (tests run in the temporary HOME of tests/conftest.py; fixtures copied to temp first)",
+  "user_claude_config_written": false,
+  "network_used": "Claude Code's own model calls in the E2E only"
+}

@@ -1,0 +1,172 @@
+{
+ "schema_version": 1,
+ "skill_id": "personal:22a4cfcdcfc7/csv-sales-summary",
+ "source_hash": "sha256:bdebfbf0ca5821b7690d0eb0366adda574a28300a2ba654a184a66b3fcfd3992",
+ "analyst": {
+  "kind": "llm",
+  "label": "claude-code"
+ },
+ "claimed_type": "A",
+ "units": [
+  {
+   "unit_id": "u1",
+   "title": "Read and check the header",
+   "purpose": "Read the header record, trim column names and report an error naming any missing required column in the listed order.",
+   "inputs": [
+    "a UTF-8 CSV file"
+   ],
+   "outputs": [
+    "column positions",
+    "missing_column error"
+   ],
+   "conditions": [
+    "all required columns must be present"
+   ],
+   "exceptions": [
+    "missing_column error"
+   ],
+   "external_dependencies": [],
+   "side_effects": [],
+   "determinism": "deterministic",
+   "judgment_note": null,
+   "source_refs": [
+    {
+     "file": "SKILL.md",
+     "locator": "Step 1"
+    }
+   ],
+   "verification": "Run on files with and without each required column and compare the error."
+  },
+  {
+   "unit_id": "u2",
+   "title": "Skip empty records and number rows",
+   "purpose": "Ignore records whose fields are all empty and number the remaining data records from 1.",
+   "inputs": [
+    "CSV records"
+   ],
+   "outputs": [
+    "numbered data records"
+   ],
+   "conditions": [],
+   "exceptions": [],
+   "external_dependencies": [],
+   "side_effects": [],
+   "determinism": "deterministic",
+   "judgment_note": null,
+   "source_refs": [
+    {
+     "file": "SKILL.md",
+     "locator": "Step 2"
+    }
+   ],
+   "verification": "Check row numbers on a file with blank lines."
+  },
+  {
+   "unit_id": "u3",
+   "title": "Validate record values",
+   "purpose": "Trim fields and check region, quantity and unit_price in order, stopping at the first failure with an invalid_value error.",
+   "inputs": [
+    "numbered data records"
+   ],
+   "outputs": [
+    "validated records",
+    "invalid_value error"
+   ],
+   "conditions": [
+    "region not empty",
+    "quantity is a whole number of 0 or more",
+    "unit_price has at most two decimals"
+   ],
+   "exceptions": [
+    "invalid_value error with row, column and value"
+   ],
+   "external_dependencies": [],
+   "side_effects": [],
+   "determinism": "deterministic",
+   "judgment_note": null,
+   "source_refs": [
+    {
+     "file": "SKILL.md",
+     "locator": "Step 3"
+    }
+   ],
+   "verification": "Feed one bad value per rule and compare the error."
+  },
+  {
+   "unit_id": "u4",
+   "title": "Compute revenue and group by region",
+   "purpose": "Compute quantity times unit price exactly in decimal and group records by trimmed case-sensitive region.",
+   "inputs": [
+    "validated records"
+   ],
+   "outputs": [
+    "per-region sums"
+   ],
+   "conditions": [],
+   "exceptions": [],
+   "external_dependencies": [],
+   "side_effects": [],
+   "determinism": "deterministic",
+   "judgment_note": null,
+   "source_refs": [
+    {
+     "file": "SKILL.md",
+     "locator": "Steps 4-5"
+    }
+   ],
+   "verification": "Compare totals with a hand-computed example."
+  },
+  {
+   "unit_id": "u5",
+   "title": "Build the JSON output",
+   "purpose": "Emit counts, totals and regions sorted by revenue descending with ties by region name, money as two-decimal strings.",
+   "inputs": [
+    "per-region sums"
+   ],
+   "outputs": [
+    "JSON summary"
+   ],
+   "conditions": [],
+   "exceptions": [],
+   "external_dependencies": [],
+   "side_effects": [],
+   "determinism": "deterministic",
+   "judgment_note": null,
+   "source_refs": [
+    {
+     "file": "SKILL.md",
+     "locator": "Output"
+    }
+   ],
+   "verification": "Compare the JSON with an expected file including ties."
+  }
+ ],
+ "techniques": [
+  {
+   "unit_ids": [
+    "u1",
+    "u2",
+    "u3",
+    "u4",
+    "u5"
+   ],
+   "technique": "python",
+   "rationale": "Fixed parsing, validation and decimal arithmetic fit the standard csv and decimal modules."
+  }
+ ],
+ "scores": {
+  "effect": {
+   "value": 3,
+   "rationale": "Removes repeated reading and arithmetic by the model on every run."
+  },
+  "verifiability": {
+   "value": 5,
+   "rationale": "Output is fully specified and easy to compare with fixtures."
+  },
+  "maintainability": {
+   "value": 4,
+   "rationale": "Small rule set with no external dependencies."
+  }
+ },
+ "blockers": []
+}

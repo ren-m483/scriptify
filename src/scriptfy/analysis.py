@@ -20,6 +20,7 @@ import json
 import os
 import re
 import stat
+import sys
 import unicodedata
 from pathlib import Path
 
@@ -270,4 +271,22 @@ def read_file(path: Path) -> dict:
             raw = handle.read(MAX_BYTES + 1)
     finally:
         os.close(fd)
+    return parse(raw)
+
+
+def read_stdin() -> dict:
+    """Read and parse an analysis document from standard input (``--analysis -``).
+
+    A terminal is refused at once: nothing waits for a person to type a document. No more than
+    64 KiB (plus one byte, to see that there is more) is read, so a huge or endless input is
+    cut off. The document is checked exactly like one read from a file.
+    """
+    stream = sys.stdin
+    if stream is None or getattr(stream, "buffer", None) is None:
+        raise AnalysisError("there is no standard input to read")
+    if stream.isatty():
+        raise AnalysisError("standard input is a terminal; pipe the document in")
+    raw = stream.buffer.read(MAX_BYTES + 1)
+    if len(raw) > MAX_BYTES:
+        raise AnalysisError("is larger than 64 KiB")
     return parse(raw)

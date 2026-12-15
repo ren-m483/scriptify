@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://scriptfy.invalid/schemas/analyze.schema.json",
+  "title": "Scriptfy analysis request (STEP 02-04)",
+  "description": "The answer of `scriptfy analyze`: a refusal (nothing about the skill), or the request for Claude after the gate said yes. See docs/specs/skill-interface.md.",
+  "oneOf": [{"$ref": "#/$defs/allowed"}, {"$ref": "#/$defs/refused"}],
+  "$defs": {
+    "tool": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version"],
+      "properties": {"name": {"const": "scriptfy"}, "version": {"type": "string"}}
+    },
+    "approval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["required", "consumed"],
+      "properties": {"required": {"type": "boolean"}, "consumed": {"type": "boolean"}}
+    },
+    "strings": {"type": "array", "items": {"type": "string"}},
+    "allowed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_version", "tool", "decision", "skill", "approval", "analysis", "instructions"],
+      "properties": {
+        "schema_version": {"const": 1},
+        "tool": {"$ref": "#/$defs/tool"},
+        "decision": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["allowed", "reason", "operation"],
+          "properties": {
+            "allowed": {"const": true},
+            "reason": {"type": "null"},
+            "operation": {"const": "analyze"}
+          }
+        },
+        "skill": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["skill_id", "scope", "origin", "source_hash", "files"],
+          "properties": {
+            "skill_id": {"type": "string"},
+            "scope": {"type": "string"},
+            "origin": {"type": "string"},
+            "source_hash": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+            "files": {"$ref": "#/$defs/strings"}
+          }
+        },
+        "approval": {"$ref": "#/$defs/approval"},
+        "analysis": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["document_spec", "write_to", "pass_with", "max_bytes"],
+          "properties": {
+            "document_spec": {"type": "string"},
+            "write_to": {"type": "string"},
+            "pass_with": {"type": "string"},
+            "max_bytes": {"type": "integer", "minimum": 1}
+          }
+        },
+        "instructions": {"$ref": "#/$defs/strings"}
+      }
+    },
+    "refused": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_version", "tool", "decision", "skill", "approval", "next_steps", "instructions"],
+      "properties": {
+        "schema_version": {"const": 1},
+        "tool": {"$ref": "#/$defs/tool"},
+        "decision": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["allowed", "reason", "operation", "message"],
+          "properties": {
+            "allowed": {"const": false},
+            "reason": {"type": "string"},
+            "operation": {"const": "analyze"},
+            "message": {"type": "string"}
+          }
+        },
+        "skill": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["skill_id"],
+          "properties": {"skill_id": {"type": "string"}}
+        },
+        "approval": {"$ref": "#/$defs/approval"},
+        "next_steps": {"$ref": "#/$defs/strings"},
+        "instructions": {"$ref": "#/$defs/strings"}
+      }
+    }
+  }
+}

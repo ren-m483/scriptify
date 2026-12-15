@@ -1,0 +1,88 @@
+# STEP 02-04 テスト結果（2026-12-15）
+# 環境: macOS 26.6.2 x86_64、Python 3.12.13（~/.venvs/scriptfy）、pytest 9.2.0、ruff 0.17.7、PyYAML 6.0.5、git 2.50.1（/usr/bin/git）、Claude Code 2.1.333（E2E のみ）
+# 実際に実行したものだけを書く。実行していないものは report.md の「実行していないこと」に書いた
+
+== A. 事前の確認
+既存のテスト: 1090 passed（STEP 02-03 の完了時点。この STEP の前）
+
+== B. 先に書いたテストと失敗の確認（RED）
+テストは acceptance.md とともに実装より先に書いた。実装前のコードでの失敗は、実装後に直前のコミット（98380af）の src を一時領域に取り出して確かめた:
+  tests/unit/test_analysis_stdin.py            14 件すべて失敗（read_stdin がない）
+  tests/integration/test_analyze_cli.py        収集で ImportError（scriptfy.analyze がない）
+  tests/security/test_analyze_safety.py        収集で ImportError（同上）
+  tests/integration/test_skill_package.py      skill/ がなければ収集で FileNotFoundError。skill/ を置いて旧 src で実行すると 3 件失敗、42 件合格
+    （合格する 42 件は、配布物そのものの内容を調べるテストで、旧 src では変わらない。配布物を消すと失敗する。この STEP では、それが「失敗するテストを先に書く」の限界）
+  ※ 実装を書く前に新しいテストだけを実行して失敗を 1 件ずつ記録することは、今回もしていない。実装後に旧コードで確かめた（02-03 と同じ限界）
+
+== C. GREEN と途中の修正
+1. 最初の実行で、acceptance.md の項目のうち、配布物の frontmatter の真偽値（frontmatter パーサーは値を文字列で返す。YAML の値は bool）と、--state-dir を受けない inventory・status へ渡したテストの誤りを直した（テストの誤記。期待は変えていない）
+2. analyze の拒否の出力から files・source_hash などを出さないテストは、最初から合格（設計どおり）
+3. ミューテーションの 1 件（拒否の表の「自分の端末で（Claude には任せない）」の見出し）が、本文の別の文で隠れて生き残った。テストを強くした（"(Claude cannot)" を検査）
+4. 実機 E2E（e2e.md）で、Claude Code の Bash の安全検査が「JSON を含む標準入力のヒアドキュメント」を拒否した。分析文書を analysis.write_to に Write して --analysis パスで渡す形に変更（analyze の依頼に write_to を足し、Skill・参照・仕様・テスト・スキーマを直した）。標準入力の経路は CLI に残した
+5. 実機 E2E で、classify の表の凡例（external_conversion_closed）が全員自作でも毎回出ていて、Claude が誤解した。阻害要因があるときだけ出すよう直し、テストを足した
+6. ruff: 長い行、シャドウされた名前 -> 直した
+全体: 1201 passed、skip 0
+
+== D. 最終の実行（コマンドと結果）
+~/.venvs/scriptfy/bin/python -m pytest tests -q -p no:cacheprovider   -> 1201 passed in 97.63s（終了コード 0）
+~/.venvs/scriptfy/bin/ruff check .                                     -> All checks passed!（終了コード 0）
+~/.venvs/scriptfy/bin/ruff format --check .                            -> 128 files already formatted
+  新しいテスト 111 件（1090 + 111 = 1201）:
+    tests/unit/test_analysis_stdin.py             14（AT-0204-12。標準入力の分析文書の読み取り）
+    tests/integration/test_analyze_cli.py         41（AT-0204-07〜14、20。analyze と classify --analysis -、分析文書の保存先、凡例）
+    tests/integration/test_skill_package.py       45（AT-0204-01〜06、17。配布物の構成・frontmatter・大きさ・自己検査・命令の実在・導入）
+    tests/security/test_analyze_safety.py         11（AT-0204-15。オプション、読み取り・実行なし、本文の語句、環境変数）
+  回帰: 既存の 1090 件は、1 件も期待値を変えずにすべて合格（既存のテストファイルに変更なし）
+
+== E. fixture と文書が変わっていないこと
+tests/fixtures: shasum -a 256 -c FROZEN.sha256 -> 105 件すべて OK（git status でも tests/fixtures に変更なし）
+docs/01_Scriptfy_設計書.md 9aa727b1c6f16c33…、docs/02_Scriptfy_実装計画書.md e191d59a589de861…（開始時と同じ）
+リポジトリの中に .claude という名前のディレクトリは作っていない（find で 0 件）
+
+== F. ミューテーション確認（実装・配布物を1か所ずつ壊し、対応するテストだけを実行。実行後に元へ戻した）
+  D1 the gate is skipped: SURVIVED  (66 passed in 10.97s)
+  D2 a refusal lists files: KILLED  (1 failed, 6 passed in 18.74s)
+  D3 the approval is never used up: KILLED  (1 failed, 14 passed in 4.71s)
+  D4 size not checked before printing: KILLED  (1 failed, 17 passed in 6.25s)
+  D5 an own skill also uses an approval: KILLED  (1 failed in 0.89s)
+  D6 wrong source hash handed out: KILLED  (1 failed in 1.12s)
+  D7 a terminal on stdin is read: KILLED  (1 failed, 33 passed in 7.00s)
+  D8 stdin read without a limit: KILLED  (1 failed, 60 passed in 11.51s)
+  D9 stdin named twice: KILLED  (1 failed, 34 passed in 6.82s)
+  D10 excluded gets approval steps: KILLED  (1 failed, 12 passed in 3.75s)
+  D11 file list cut: KILLED  (1 failed, 17 passed in 6.42s)
+  D12 instructions dropped from the request: KILLED  (1 failed, 1 passed in 1.38s)
+  D13 table prints the path unescaped: KILLED  (1 failed, 19 passed in 5.15s)
+  D14 the refusal names no terminal: KILLED  (1 failed, 11 passed in 2.15s)
+  D15 the file name carries the skill id: KILLED  (1 failed, 4 passed in 1.02s)
+  D16 the path is relative: KILLED  (1 failed, 5 passed in 1.35s)
+  D17 the path is inside the skills: KILLED  (1 failed, 4 passed in 1.08s)
+  D18 write_to missing from the request: KILLED  (1 failed in 0.75s)
+  D19 legend always printed: KILLED  (1 failed, 40 passed in 7.29s)
+  P12 the skill sends the analysis elsewhere: KILLED  (1 failed, 35 passed in 0.86s)
+  P1 allowed-tools added: KILLED  (1 failed, 4 passed in 0.31s)
+  P2 a dynamic command added: KILLED  (1 failed, 8 passed in 0.86s)
+  P3 an @ import added: KILLED  (1 failed, 8 passed in 0.54s)
+  P4 model invocation allowed: KILLED  (1 failed, 4 passed in 0.24s)
+  P5 a command with a wrong option: KILLED  (1 failed, 18 passed in 0.35s)
+  P6 consume taught: KILLED  (1 failed, 10 passed in 0.27s)
+  P7 the data rule removed: KILLED  (1 failed, 28 passed in 0.78s)
+  P8 the frequency rule removed: KILLED  (1 failed, 32 passed in 0.78s)
+  P9 the skill grows too long: KILLED  (1 failed, 5 passed in 0.26s)
+  P10 a command not found rule removed: KILLED  (1 failed, 41 passed in 0.88s)
+  P11 a later subcommand offered: KILLED  (1 failed, 14 passed in 0.34s)
+  D1b（ゲートと、その後ろの消費結果の確認の両方を外す）: KILLED（1 failed, 4 passed）
+  D1 だけ生き残る理由: analyze の入口のゲートを外しても、承認が必要な Skill では policy.consume が同じゲートで拒否する（二重の防御）。承認が不要な拒否の理由は現状ない。両方を外す D1b は検出された。
+  31 件のうち 30 件を検出、1 件（D1）は二重の防御による同値の変異。戻したあとの全体は 1201 passed
+
+== G. 実機 E2E（Claude Code 2.1.333、利用者の承認のもと 6 回。詳細は e2e.md）
+  1 inventory: 合格。2 analyze（ヒアドキュメント）: 失敗（Bash の安全検査）。3 未申告の analyze: 合格（3 で停止、本文を Read せず）。
+  4 convert と特殊文字: 合格（何も実行せず）。5a: 失敗（試験の許可の書き方）。5b analyze の最後まで: 合格。
+  合計 6 回、1.146 USD
+
+== H. 実行していないテスト
+- 実際の ~/.claude/skills・利用者の実際の Skill・実際の申告/承認の台帳での実行（範囲外。E2E は合成 fixture のコピーと一時の状態フォルダだけ）
+- 承認が必要な外部 Skill の analyze の実機確認（承認に端末が必要なため、CLI のテストだけ）
+- sonnet 以外のモデル、Claude Code 2.1.333 以外の版、macOS 以外
+- 凡例を直したあとの E2E の再実行（オフラインのテストだけ）
+- Docker（この STEP は生成コードを実行しない）

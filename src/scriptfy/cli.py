@@ -11,6 +11,9 @@ at a terminal, the user's approval of one operation, and ``authorize`` asks the 
 (STEP 02-02, docs/specs/rights.md). There is no option that answers for the user.
 ``classify`` takes the analyses Claude made of skills (STEP 02-03, docs/specs/classification.md)
 and derives type A/B/C, D (held), scores and the conversion ranking. It is read-only.
+``analyze`` asks the gate whether one skill may be analyzed and, if so, hands Claude the request
+(STEP 02-04, docs/specs/skill-interface.md); it reads no skill text and calls no AI. The Skill
+``skill/scriptfy`` makes these commands usable from Claude Code.
 Any other command is rejected with exit code 2, and output larger than 16 KiB stops
 with exit code 8, so that nothing unimplemented or cut short is reported as a success.
 """
@@ -29,6 +32,7 @@ from pathlib import Path
 
 from scriptfy import (
     analysis,
+    analyze,
     approvals,
     approve,
     classification,
@@ -193,7 +197,8 @@ def build_parser() -> argparse.ArgumentParser:
         metavar="FILE",
         action="append",
         default=[],
-        help="an analysis document (repeatable; several for one skill are compared)",
+        help="an analysis document, or - for standard input (once); repeatable, and several "
+        "for one skill are compared",
     )
     cls.add_argument(
         "--frequency",
@@ -203,6 +208,18 @@ def build_parser() -> argparse.ArgumentParser:
         help="how often you use a skill: daily, weekly, monthly, quarterly, yearly, rarely or "
         "unknown (the default; it is never guessed)",
     )
+    ana = commands.add_parser(
+        "analyze",
+        parents=[roots, state],
+        help="ask the gate if one skill may be analyzed; hand Claude the request",
+        description=(
+            "Ask the gate whether one skill may be analyzed (rights first, then your approval "
+            "where one is needed). If it may, print the request for Claude: the files it may "
+            "read and the content hash its analysis must name. Nothing is read or run, and no "
+            "AI is called. A one-time approval is used up when the request is handed out."
+        ),
+    )
+    ana.add_argument("skill_id", metavar="SKILL_ID", help="<ROOT>/<FOLDER> from `scriptfy rights`")
     operation = argparse.ArgumentParser(add_help=False)
     operation.add_argument(
         "skill_id", metavar="SKILL_ID", help="<ROOT>/<FOLDER> from `scriptfy rights`"
@@ -455,11 +472,19 @@ def run_classify(args: argparse.Namespace) -> int:
             return EXIT_INPUT_ERROR
         frequencies[skill_id] = value
     documents = []
+    if args.analysis.count("-") > 1:
+        print(
+            "scriptfy classify: error: --analysis - (standard input) can be given only once.",
+            file=sys.stderr,
+        )
+        return EXIT_INPUT_ERROR
     for name in args.analysis:
         try:
-            documents.append(analysis.read_file(Path(name)))
+            documents.append(
+                analysis.read_stdin() if name == "-" else analysis.read_file(Path(name))
+            )
         except analysis.AnalysisError as exc:
-            shown = reporting.escape(Path(name).name)
+            shown = "<stdin>" if name == "-" else reporting.escape(Path(name).name)
             print(f"scriptfy classify: error: {shown}: {exc}", file=sys.stderr)
             return EXIT_INPUT_ERROR
     report, state_dir = _scan_for(args, "classify")
@@ -505,6 +530,60 @@ def run_classify(args: argparse.Namespace) -> int:
             f"the report has {len(result['skills'])} entries and is larger than 16 KiB; nothing "
             "was printed. Name fewer folders or select skills with --skill-id.",
         )
+    sys.stdout.write(text)
+    return EXIT_OK
+
+
+def _analyze_text(args: argparse.Namespace, body: dict) -> str:
+    """The text printed for ``analyze``: JSON, or the table."""
+    document = {"schema_version": body["schema_version"], "tool": _tool(), **body}
+    return _json(document) if args.format == "json" else reporting.analyze_table(document)
+
+
+def _tool() -> dict:
+    return {"name": "scriptfy", "version": version("scriptfy")}
+
+
+def run_analyze(args: argparse.Namespace) -> int:
+    """Run ``analyze``: the gate's answer, and the request for Claude if it is a yes."""
+    report, state_dir = _scan_for(args, "analyze")
+    if report is None:
+        return state_dir
+    problem = _known_skills(report, [args.skill_id], "analyze")
+    if problem is not None:
+        return problem
+    now = datetime.now(UTC)
+    declared, given = declarations.read(state_dir), approvals.read(state_dir)
+    (rec,) = policy.build(report, declared, given, now, {args.skill_id})["skills"]
+    skill = next(s for s in report["skills"] if s["skill_id"] == args.skill_id)
+    decision = policy.authorize(rec, "analyze", given, now)
+    if not decision["allowed"]:
+        sys.stdout.write(_analyze_text(args, analyze.refusal(args.skill_id, decision)))
+        return EXIT_REFUSED
+    used = decision["needs_approval"]
+    write_to = analyze.document_path(state_dir, args.skill_id)
+    text = _analyze_text(
+        args, analyze.request(rec, skill, decision, consumed=used, write_to=write_to)
+    )
+    if not _fits(text):
+        return _too_large(
+            "analyze",
+            "the request is larger than 16 KiB (the skill has too many files); nothing was "
+            "printed and no approval was used up.",
+        )
+    if used:  # the approval is used up only now that the request is known to be printable
+        try:
+            outcome = policy.consume(state_dir, rec, "analyze", now)
+        except approvals.StoreError as exc:
+            print(
+                f"scriptfy analyze: error: the approval could not be used up ({exc.reason}).",
+                file=sys.stderr,
+            )
+            return EXIT_STORE
+        if not outcome["allowed"] or not outcome["consumed"]:
+            refused = outcome if not outcome["allowed"] else decision | {"reason": "approval_used"}
+            sys.stdout.write(_analyze_text(args, analyze.refusal(args.skill_id, refused)))
+            return EXIT_REFUSED
     sys.stdout.write(text)
     return EXIT_OK
 
@@ -661,6 +740,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return run_rights(args)
     if args.command == "classify":
         return run_classify(args)
+    if args.command == "analyze":
+        return run_analyze(args)
     if args.command == "authorize":
         return run_authorize(args)
     if args.command == "approve":
