@@ -3,7 +3,7 @@
 状態の定義（実装計画 §3.2）: `NOT_STARTED / IN_PROGRESS / PASS_PENDING_APPROVAL / APPROVED / FAILED / BLOCKED`
 承認者の確認後だけ `APPROVED` にする。未承認の STEP が前提になる後続の工程は開始しない。
 
-最終更新: 2026-12-15（STEP 01-03 実施後）
+最終更新: 2026-12-15（STEP 01-03 承認後）
 
 | STEP | 名称 | 依存先 | 状態 | 実施日 | 証拠パス | 残課題 | 承認者 |
 |---|---|---|---|---|---|---|---|
@@ -12,7 +12,7 @@
 | 00-03 | テストfixtureと安全方針の確定 | 00-02 | APPROVED | 2026-12-15 | docs/evidence/STEP-00-03/ | 引き継ぎ: 05-01・06-01 の fixture は未作成、README（未回答）、CI、カバレッジ、イメージ取得は 03-04 で別途承認 | ユーザー（2026-12-15） |
 | 01-01 | 明示ルートのSkill検出 | 00-03 | APPROVED | 2026-12-15 | docs/evidence/STEP-01-01/ | AT-01-01 の名前・説明・ファイル一覧は 01-02 へ引き継ぎ（承認済み）。YAML の読み方は PyYAML に決定（01-02） | ユーザー（2026-12-15） |
 | 01-02 | frontmatter・ハッシュ・安全なファイル列挙 | 01-01 | APPROVED | 2026-12-15 | docs/evidence/STEP-01-02/ | AT-01-01 の残りも合格。出力が 16 KiB に届きやすい（23件で 13,560 バイト。01-04 で要約・保存を提案）。Claude Code の frontmatter の読み方は未確認（01-03 で照合） | ユーザー（2026-12-15） |
-| 01-03 | personal/project・同期/プラグインの認識 | 01-02 | PASS_PENDING_APPROVAL | 2026-12-15 | docs/evidence/STEP-01-03/ | 実機照合 16/16 一致。Claude Code は起動のたびに同期 Skill を書き換える（G5・F14 の扱いを後の STEP で決める）。実機の出力は 37 KB で --output が必須 | |
+| 01-03 | personal/project・同期/プラグインの認識 | 01-02 | APPROVED | 2026-12-15 | docs/evidence/STEP-01-03/ | 実機照合 16/16 一致。Claude Code は起動のたびに同期 Skill を書き換える（G5・F14 の扱いを後の STEP で決める）。実機の出力は 37 KB で --output が必須 | ユーザー（2026-12-15） |
 | 01-04 | 一覧表示と棚卸し品質検証 | 01-03 | NOT_STARTED | | | AT-01-12 のファイル保存は 01-03 で実施済み（ユーザー決定）。要約の設計と表の出力が残る | |
 | 02-01 | 出所分類とユーザー申告 | 01-04 | NOT_STARTED | | | | |
 | 02-02 | 権利判定と操作別承認ゲート | 02-01 | NOT_STARTED | | | | |
@@ -43,13 +43,14 @@
 | 09-02 | クリーン環境で配布物検証 | 09-01 | NOT_STARTED | | | | |
 | 09-03 | ユーザー承認後のGitHub公開 | 09-02 | NOT_STARTED | | | | |
 
-合計: 35 STEP（APPROVED 5、PASS_PENDING_APPROVAL 1、NOT_STARTED 29）
+合計: 35 STEP（APPROVED 6、NOT_STARTED 29）
 
 ## 決定事項ログ
 
 | 日付 | 決定 | 根拠 | 状態 |
 |---|---|---|---|
-| 2026-12-15 | STEP 01-03 を実施し PASS_PENDING_APPROVAL にする。同期バケット・`--add-dir`・`--plugin-root`、競合と優先順位、調べていないスコープの一覧、照合の道具と手順、互換性表（docs/specs/compatibility.md） | docs/evidence/STEP-01-03/report.md | 承認待ち |
+| 2026-12-15 | STEP 01-03 を APPROVED にする（4e7c768）。report.md 残課題 4 の決めごと（manifest の上限 1 MiB、壊れた frontmatter の呼び出しの名前は null など）もこのまま採用 | ユーザーの「承認します」 | 承認 |
+| 2026-12-15 | STEP 01-03 を実施し PASS_PENDING_APPROVAL にする。同期バケット・`--add-dir`・`--plugin-root`、競合と優先順位、調べていないスコープの一覧、照合の道具と手順、互換性表（docs/specs/compatibility.md） | docs/evidence/STEP-01-03/report.md | 承認 |
 | 2026-12-15 | AT-01-12 のうち「16 KiB を超える分はファイルに保存する」を 01-04 から 01-03 へ前倒しし、`--output FILE` を実装する。要約の設計と表の出力は 01-04 のまま | 同期 Skill を認識すると fixture の出力が 16 KiB を超え、既存の CLI のテストが終了コード 8 になるため。ユーザーが「ファイル保存を前倒し」を選択 | 承認 |
 | 2026-12-15 | 同期とプラグインの Skill も personal と同じ方法で読む（frontmatter、ファイル一覧、構成ハッシュ。実行せず、モデルに渡さず、書き込まない）。ADR 0001 §3 の「manifest と最小限のメタデータ」の解釈 | カタログの期待値（frontmatter・警告）と、競合・変更の検出に必要。ユーザーが選択 | 承認 |
 | 2026-12-15 | 実機照合（`~/.claude/skills` の読み取り専用の棚卸しと、Claude Code の1回の起動）を行う | ユーザーの許可。docs/evidence/STEP-01-03/realcheck.md | 承認 |
