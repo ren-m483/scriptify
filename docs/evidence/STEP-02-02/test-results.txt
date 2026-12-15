@@ -1,0 +1,78 @@
+# STEP 02-02 テスト結果（2026-12-15）
+# 環境: macOS 26.6.2 x86_64、Python 3.12.13（~/.venvs/scriptfy）、pytest 9.2.0、ruff 0.17.7、PyYAML 6.0.5、git 2.50.1（/usr/bin/git）
+# 実際に実行したものだけを書く。実行していないものは report.md の「実行していないこと」に書いた
+
+== A. 事前の確認
+既存のテスト: 550 passed（STEP 02-01 の完了時点。この STEP の前）
+
+== B. RED（テストを acceptance.md とともに先に書いた。実装前の失敗の確認について）
+実装を書く前に、新しいテストだけを実行して失敗を記録することをしなかった（単体テストを書いた直後に実装へ進み、最初の実行は実装後だった）。
+実装後に、直前のコミット（0635a17）の src を一時領域に取り出し、新しいテスト 7 ファイルを同じ場所に置いて実行して確かめた:
+  7 errors during collection（ImportError: cannot import name 'policy' / 'rights' / 'approvals' from 'scriptfy'）
+  → 実装前のコードでは、新しいテストは 1 件も走らない（収集に失敗する）。実装前のテストの個別の失敗内容は、この方法では確かめていない
+実装前に合格するテストがあったかは確かめていない。代わりに、ミューテーション確認（F 節）で、各テストが実装の1か所の変更を検出できることを確かめた
+
+== C. GREEN と途中の修正
+1. 単体テスト（ライセンス文・権利・ゲート・台帳）の最初の実行: すべて合格（実装後の最初の実行）
+2. 全体の実行: 既存の 3 件が失敗: not_collected の期待値（test_inventory_cli.py と test_inventory_scopes.py の各 1 件）と、Skill の項目の並び（test_inventory_cli.py、license_terms が増えた）
+   -> 期待値を新しい仕様に合わせた（確かめる内容は減らしていない。report.md「回帰」）
+3. rights の JSON が 29,044 バイトで 16 KiB を超え、終了コード 8 になった（受入テストが検出）
+   -> 出力を小さい形（policy.report: ハッシュ・根拠・ライセンスの詳細を省く）にし、26 件で 15,031 バイトにした。期待値（16 KiB 以下）は変えていない
+4. 台帳の「最後の記録を消す」書き換えを検出できる、というテストの期待が誤りだった（連鎖は先頭から後ろへの検証で、最後の記録を消しても連鎖は整う。02-01 から既知の限界）
+   -> そのケースを「最初の記録を消す」に変えた。最後の記録を消す書き換えが見つからないことは spec と report に書いた（承認が減るだけ）
+5. policy.py の docstring の「environment variable」が、環境変数を読まないことを確かめるソース検査（"environ" の文字列）に引っかかった -> docstring の言い方を変えた
+6. ruff: 長い行（拒否の理由の文）、import の整列 -> 折り返し・修正
+7. 追加したテスト 2 件（出力が 16 KiB を超えたとき終了コード 8、走査できないルートで 2）
+全体: 788 passed、skip 0
+
+== D. 最終の実行（コマンドと結果）
+~/.venvs/scriptfy/bin/python -m pytest tests -q -p no:cacheprovider   -> 788 passed in 64.07s（終了コード 0）
+~/.venvs/scriptfy/bin/ruff check .                                     -> All checks passed!（終了コード 0）
+~/.venvs/scriptfy/bin/ruff format --check .                            -> 101 files already formatted
+  新しいテスト 238 件の内訳:
+    tests/unit/test_rights_terms.py             64（AT-0202-01〜03。ライセンス文・禁止の句・文面の権利）
+    tests/unit/test_rights_model.py             23（AT-0202-04〜09 の一部。出所ごとの権利、basis_hash）
+    tests/unit/test_policy_gate.py              38（AT-0202-10〜15。ゲートの全分岐、期限、別操作、外部変換のフラグ）
+    tests/unit/test_approvals_store.py          28（AT-0202-12、19。承認の台帳、24 時間の上限、同時の消費）
+    tests/integration/test_rights_fixtures.py   19（AT-0202-04〜09、21、22。fixture 全体、注入の対照、スキーマ、16 KiB、決定性）
+    tests/integration/test_approve_cli.py       49（AT-0202-16〜19。擬似端末での対話、非対話の拒否、台帳の書き換え）
+    tests/security/test_policy_safety.py        17（AT-0202-20、21。強制フラグの不在、環境変数、承認を作る場所、書き込み先、エスケープ）
+  回帰: 既存の 550 件は、期待値を変えた 3 件（report.md 参照）を含めすべて合格。02-01 の台帳の共通部分を取り出したが（report.md）、02-01 のテストは変えずに合格
+
+== E. fixture と文書が変わっていないこと
+tests/fixtures: shasum -a 256 -c FROZEN.sha256 -> 105 件すべて OK（git status でも tests/fixtures に変更なし）
+docs/01_Scriptfy_設計書.md 9aa727b1c6f16c33…、docs/02_Scriptfy_実装計画書.md e191d59a589de861…（開始時と同じ）
+リポジトリの中に .claude という名前のディレクトリは作っていない
+
+== F. ミューテーション確認（実装を1か所ずつ壊し、対応するテストだけを実行。実行後に元へ戻した）
+  R1 restriction phrases ignored: KILLED  (1 failed, 12 passed in 8.99s)
+  R2 unknown license treated as granted: KILLED  (1 failed, 53 passed in 12.54s)
+  R3 expiry ignored: KILLED  (1 failed, 27 passed in 1.53s)
+  R4 expiry boundary moved: KILLED  (1 failed, 27 passed in 0.36s)
+  R5 source hash not compared: KILLED  (1 failed, 23 passed in 0.59s)
+  R6 any operation's approval accepted: KILLED  (1 failed, 21 passed in 0.50s)
+  R7 consumption not recorded as use: KILLED  (1 failed, 28 passed in 0.50s)
+  R8 external conversion flag ignored: KILLED  (1 failed, 21 passed in 0.32s)
+  R9 approve reads stdin: KILLED  (1 failed in 30.53s)
+  R10 ledger chain not verified: KILLED  (1 failed, 18 passed in 3.12s)
+  R11 known prohibition not refused: KILLED  (1 failed, 14 passed in 0.59s)
+  R12a 24 h cap dropped in the ledger check: KILLED  (1 failed, 12 passed in 0.37s)
+  R12b 24 h cap dropped when granting: KILLED  (1 failed, 9 passed in 0.40s)
+  R13 bundled license ignored: KILLED  (1 failed, 2 passed in 0.37s)
+  R14 warning not shown: KILLED  (1 failed in 1.05s)
+  R15 judgement hash not compared: KILLED  (1 failed, 24 passed in 0.62s)
+  R16 untrusted approvals ledger used: KILLED  (1 failed, 19 passed in 0.73s)
+  R17 user's exclusion ignored: KILLED  (1 failed, 31 passed in 0.62s)
+  R18 plan hash not compared: KILLED  (1 failed, 25 passed in 0.54s)
+  R19 enterprise policy skipped: KILLED  (1 failed, 10 passed in 0.38s)
+  R20 plan needs no approval for own skills: KILLED  (1 failed, 2 passed in 0.47s)
+  R21 user's word lifts unknown rights (checked after approval): KILLED  (1 failed, 15 passed in 0.74s)
+  R22 expires-in cap dropped in the command: KILLED  (1 failed, 24 passed in 14.24s)
+  23 件すべて「失敗した」（検出できた）。戻したあと全体を再実行して 788 passed
+
+== G. 実行していないテスト
+- 実際の利用者の Skill・実ホームの走査、実際の ~/.local/state/scriptfy への書き込み（この STEP の範囲外。テストはすべて一時 HOME の fixture コピーと一時の状態ディレクトリ）
+- Docker での実行（この STEP は生成コードを実行しない）
+- Claude Code の実機での確認（Claude Code を使っていない。承認の対話を Claude のセッションから呼ぶ確認は 02-04）
+- macOS 以外での対話（/dev/tty と pty を使う。Linux でも動くはずだが未確認）
+- 実際のライセンス文（SPDX の正式な全文）に対する判定: 判定に使う句は、MIT・Apache-2.0・BSD・ISC の公式の文面の句だが、テストは短くした合成の文面（fixture の文面を含む）で確かめた。公式の全文との照合は行っていない

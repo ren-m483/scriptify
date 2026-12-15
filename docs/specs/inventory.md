@@ -47,6 +47,7 @@ Skill のフォルダの中身を1つの値にまとめる。同じ中身なら�
 | `invocation_name` | Claude Code で呼び出すときの名前（§6）。分からなければ `null` |
 | `same_name_candidates` | 同じ名前を持つほかの Skill の `skill_id`（§6）。出力の順 |
 | `evidence` | 出所の根拠（STEP 02-01）。`synced_manifest`（`source`）、`plugin_manifest`（`author`）、`license_file`（`file`、`copyright_holders`）の順。読み方は `docs/specs/provenance.md` §1。利用者の申告は根拠ではなく、ここには入らない |
+| `license_terms` | 直下のライセンスファイルごとの判定（STEP 02-02）: `file`、`license_id`（既知の許容的ライセンスか `null`）、`restrictions`（禁止の句）、`complete`。読み方は `docs/specs/rights.md` §1。全文は出さない |
 | `generated` | Scriptfy が生成した派生 Skill なら `{"by": "scriptfy", "manifest_status": ...}`、そうでなければ `null`（§10。STEP 01-04） |
 | `conversion_exclusion` | 変換の対象から外す理由。この版では `"generated"` か `null`（STEP 01-04） |
 

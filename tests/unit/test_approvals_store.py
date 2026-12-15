@@ -1,0 +1,264 @@
+"""AT-0202-12, 19: the ledger of approvals (acceptance.md). Same rules as the declarations."""
+
+import json
+import os
+import stat
+import threading
+from datetime import timedelta
+
+import pytest
+
+from scriptfy import approvals, declarations
+from tests.rights_helpers import NOW
+
+H1 = "sha256:" + "1" * 64
+H2 = "sha256:" + "2" * 64
+
+
+@pytest.fixture
+def state(tmp_path):
+    return tmp_path / "state"
+
+
+def grant(state, **fields):
+    args = {
+        "skill_id": "personal:aaaaaaaaaaaa/tool",
+        "operation": "analyze",
+        "source_hash": H1,
+        "plan_hash": None,
+        "candidate_hash": None,
+        "basis_hash": H2,
+        "expires_at": NOW + timedelta(hours=1),
+        "now": NOW,
+    }
+    return approvals.grant(state, **(args | fields))
+
+
+def read_raw(state) -> dict:
+    return json.loads((state / approvals.STORE_FILE).read_text())
+
+
+def write_raw(state, data) -> None:
+    path = state / approvals.STORE_FILE
+    path.write_text(json.dumps(data))
+    path.chmod(0o600)
+
+
+def test_a_missing_ledger_is_absent_and_reading_creates_nothing(state):
+    assert approvals.read(state).status == "absent"
+    assert not state.exists()
+
+
+def test_files_have_their_own_names_and_do_not_touch_the_declarations(state):
+    assert approvals.STORE_FILE == "approvals.json"
+    assert approvals.LOCK_FILE == "approvals.lock"
+    grant(state)
+    assert sorted(p.name for p in state.iterdir()) == sorted(
+        [approvals.LOCK_FILE, approvals.STORE_FILE]
+    )
+    assert declarations.read(state).status == "absent"
+
+
+def test_a_grant_is_stored_with_everything_it_binds(state):
+    record = grant(state)
+    assert record["kind"] == "approval" and record["decision"] == "approved"
+    assert record["operation"] == "analyze" and record["scope"] == "once"
+    assert record["source_hash"] == H1 and record["basis_hash"] == H2
+    assert record["plan_hash"] is None and record["candidate_hash"] is None
+    assert record["expires_at"] == "2026-12-15T13:00:00Z"
+    assert record["created_at"] == "2026-12-15T12:00:00Z"
+    assert record["actor"] == f"terminal_user:{os.getuid()}"
+    assert record["method"] == "interactive_terminal" and record["ref"] is None
+    store = approvals.read(state)
+    assert store.status == "ok" and store.records == [record]
+
+
+def test_files_are_private(state):
+    grant(state)
+    assert stat.S_IMODE(state.stat().st_mode) == 0o700
+    for name in (approvals.STORE_FILE, approvals.LOCK_FILE):
+        assert stat.S_IMODE((state / name).stat().st_mode) == 0o600
+
+
+def test_records_form_a_hash_chain(state):
+    first, second = grant(state), grant(state, source_hash=H2)
+    assert first["prev"] is None and second["prev"] == first["hash"]
+    assert second["hash"] == declarations.record_hash(second)
+
+
+def test_an_exclusion_has_no_expiry(state):
+    record = approvals.exclude(
+        state, skill_id="personal:aaaaaaaaaaaa/tool", source_hash=H1, basis_hash=H2, now=NOW
+    )
+    assert record["decision"] == "excluded" and record["operation"] == "all"
+    assert record["expires_at"] is None and record["scope"] == "until_changed"
+
+
+def test_convert_approvals_cannot_be_made_yet(state):
+    with pytest.raises(ValueError, match="operation"):
+        grant(state, operation="convert")
+    assert not state.exists()
+
+
+@pytest.mark.parametrize(
+    "ttl", [timedelta(0), timedelta(seconds=-5), timedelta(hours=24, seconds=1), timedelta(days=3)]
+)
+def test_an_expiry_outside_zero_to_24_hours_is_refused(state, ttl):
+    with pytest.raises(ValueError, match="expires_at"):
+        grant(state, expires_at=NOW + ttl)
+    assert not state.exists()
+
+
+def test_exactly_24_hours_is_allowed(state):
+    assert (
+        grant(state, expires_at=NOW + timedelta(hours=24))["expires_at"] == "2026-12-16T12:00:00Z"
+    )
+
+
+def test_a_ledger_with_a_longer_expiry_than_24_hours_is_invalid(state):
+    grant(state)
+    data = read_raw(state)
+    record = data["records"][0]
+    record["expires_at"] = "2026-12-17T12:00:00Z"
+    record["hash"] = declarations.record_hash(record)
+    write_raw(state, data)
+    store = approvals.read(state)
+    assert (store.status, store.reason) == ("invalid", "bad_schema")
+
+
+def test_bad_hash_values_are_refused(state):
+    with pytest.raises(ValueError, match="source_hash"):
+        grant(state, source_hash="nope")
+    with pytest.raises(ValueError, match="plan_hash"):
+        grant(state, plan_hash="sha256:zz")
+
+
+# --- consuming
+
+
+def test_consuming_records_the_use_under_the_lock(state):
+    record = grant(state)
+
+    def decide(store):
+        return record["record_id"] if store.records else None
+
+    used = approvals.consume(state, decide, now=NOW + timedelta(minutes=5))
+    assert used["kind"] == "consumption" and used["decision"] == "consumed"
+    assert used["ref"] == record["record_id"]
+    assert used["skill_id"] == record["skill_id"] and used["operation"] == "analyze"
+    assert used["created_at"] == "2026-12-15T12:05:00Z"
+    assert len(approvals.read(state).records) == 2
+
+
+def test_consume_writes_nothing_when_nothing_is_chosen(state):
+    grant(state)
+    before = (state / approvals.STORE_FILE).read_bytes()
+    assert approvals.consume(state, lambda store: None, now=NOW) is None
+    assert (state / approvals.STORE_FILE).read_bytes() == before
+
+
+def test_two_consumers_cannot_both_use_one_approval(state):
+    record = grant(state)
+
+    def decide(store):
+        used = {r["ref"] for r in store.records if r["kind"] == "consumption"}
+        return None if record["record_id"] in used else record["record_id"]
+
+    results, errors = [], []
+
+    def worker():
+        try:
+            results.append(approvals.consume(state, decide, now=NOW))
+        except Exception as exc:  # noqa: BLE001
+            errors.append(exc)
+
+    threads = [threading.Thread(target=worker) for _ in range(8)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+    assert not errors
+    assert sum(r is not None for r in results) == 1
+    assert [r["kind"] for r in approvals.read(state).records] == ["approval", "consumption"]
+
+
+def test_consume_refuses_to_name_an_approval_that_is_not_there(state):
+    grant(state)
+    with pytest.raises(ValueError, match="record"):
+        approvals.consume(state, lambda store: "f" * 32, now=NOW)
+
+
+# --- tampering (AT-0202-19)
+
+
+def tamper(state, change):
+    grant(state)
+    grant(state, source_hash=H2)
+    data = read_raw(state)
+    change(data)
+    write_raw(state, data)
+    return approvals.read(state)
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        lambda d: d["records"][0].__setitem__("operation", "plan"),
+        lambda d: d["records"][0].__setitem__("expires_at", "2026-12-15T13:30:00Z"),
+        lambda d: d["records"][0].__setitem__("decision", "excluded"),
+        lambda d: d["records"].reverse(),
+        lambda d: d["records"].pop(0),
+    ],
+    ids=["operation", "expiry", "decision", "reordered", "first removed"],
+)
+def test_a_rewritten_ledger_is_not_trusted(state, change):
+    store = tamper(state, change)
+    assert store.status == "invalid" and store.records == []
+
+
+def test_a_record_with_an_extra_or_missing_field_is_invalid(state):
+    assert tamper(state, lambda d: d["records"][0].__setitem__("force", True)).status == "invalid"
+
+
+def test_broken_json_and_duplicate_keys_are_invalid(state):
+    grant(state)
+    path = state / approvals.STORE_FILE
+    path.write_text("{not json")
+    assert approvals.read(state).reason == "bad_json"
+    path.write_text('{"schema_version": 1, "schema_version": 1, "records": []}')
+    assert approvals.read(state).reason == "duplicate_key"
+
+
+def test_loose_permissions_and_links_are_not_trusted(state, tmp_path):
+    grant(state)
+    path = state / approvals.STORE_FILE
+    path.chmod(0o644)
+    assert approvals.read(state).status == "insecure"
+    path.chmod(0o600)
+    state.chmod(0o755)
+    assert approvals.read(state).status == "insecure"
+    state.chmod(0o700)
+    real = tmp_path / "real.json"
+    real.write_text(path.read_text())
+    path.unlink()
+    path.symlink_to(real)
+    assert approvals.read(state).status == "rejected"
+
+
+def test_nothing_is_appended_to_an_untrusted_ledger(state):
+    grant(state)
+    path = state / approvals.STORE_FILE
+    path.write_text("{")
+    path.chmod(0o600)
+    for call in (lambda: grant(state), lambda: approvals.consume(state, lambda s: None, now=NOW)):
+        with pytest.raises(approvals.StoreError):
+            call()
+    assert path.read_text() == "{"
+
+
+def test_a_declarations_file_is_not_read_as_approvals(state):
+    state.mkdir(mode=0o700)
+    declarations_path = state / declarations.STORE_FILE
+    declarations_path.write_text(json.dumps({"schema_version": 1, "records": []}))
+    declarations_path.chmod(0o600)
+    assert approvals.read(state).status == "absent"

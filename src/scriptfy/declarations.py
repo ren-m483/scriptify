@@ -113,7 +113,8 @@ def _record_ok(record: object) -> bool:
     )
 
 
-def _parse(data: bytes) -> Store:
+def _parse(data: bytes, record_ok=_record_ok) -> Store:
+    """Parse and verify a ledger. ``record_ok`` checks one record's fields (see approvals)."""
     try:
         value = json.loads(
             data.decode("utf-8"),
@@ -130,7 +131,7 @@ def _parse(data: bytes) -> Store:
         or value["schema_version"] != SCHEMA_VERSION
         or isinstance(value["schema_version"], bool)
         or not isinstance(value["records"], list)
-        or not all(_record_ok(r) for r in value["records"])
+        or not all(record_ok(r) for r in value["records"])
     ):
         return Store("invalid", "bad_schema")
     previous = None
@@ -166,13 +167,21 @@ def _check_directory(state_dir: Path) -> tuple[str, str | None]:
 
 def read(state_dir: Path | str) -> Store:
     """Read the store. Creates nothing. A missing store is ``absent``, which is normal."""
+    return read_file(state_dir, STORE_FILE, _parse)
+
+
+def read_file(state_dir: Path | str, store_file: str, parse) -> Store:
+    """Read ``store_file`` of the state directory with the same safety checks, via ``parse``.
+
+    The approvals ledger (``scriptfy.approvals``) is read the same way.
+    """
     state_dir = Path(state_dir)
     status, reason = _check_directory(state_dir)
     if status == "absent":
         return Store("absent", None)
     if status != "ok":
         return Store(status, reason)
-    path = state_dir / STORE_FILE
+    path = state_dir / store_file
     try:
         st = os.lstat(path)
     except FileNotFoundError:
@@ -207,7 +216,7 @@ def read(state_dir: Path | str) -> Store:
         os.close(fd)
     if len(data) > MAX_BYTES:
         return Store("invalid", "too_large")
-    return _parse(data)
+    return parse(data)
 
 
 def current(records: list[dict]) -> dict[str, dict]:
@@ -247,13 +256,13 @@ def _ensure_directory(state_dir: Path) -> None:
         raise StoreError(reason or status)
 
 
-def _write(state_dir: Path, records: list[dict]) -> None:
+def _write(state_dir: Path, records: list[dict], store_file: str = STORE_FILE) -> None:
     data = (
         json.dumps({"schema_version": SCHEMA_VERSION, "records": records}, indent=1) + "\n"
     ).encode()
     if len(data) > MAX_BYTES:
         raise StoreError("too_large")
-    temporary = state_dir / f".{STORE_FILE}.{uuid.uuid4().hex}.tmp"
+    temporary = state_dir / f".{store_file}.{uuid.uuid4().hex}.tmp"
     flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC
     try:
         fd = os.open(temporary, flags, 0o600)
@@ -265,7 +274,7 @@ def _write(state_dir: Path, records: list[dict]) -> None:
             os.fsync(fd)
         finally:
             os.close(fd)
-        temporary.replace(state_dir / STORE_FILE)
+        temporary.replace(state_dir / store_file)
     except OSError as exc:
         raise StoreError("write_failed") from exc
     finally:
@@ -285,6 +294,34 @@ def _write(state_dir: Path, records: list[dict]) -> None:
         pass
 
 
+def mutate(state_dir: Path | str, store_file: str, lock_file: str, parse, build) -> dict | None:
+    """Add the record ``build(store)`` returns to a ledger, under its lock.
+
+    ``build`` gets the store as read inside the lock and returns the full record to add (with
+    ``prev`` and ``hash``), or ``None`` to add nothing. Raises ``StoreError`` if the state
+    directory or the ledger cannot be trusted or written; nothing is changed in that case.
+    """
+    state_dir = Path(state_dir)
+    _ensure_directory(state_dir)
+    lock_flags = os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW | os.O_CLOEXEC
+    try:
+        lock = os.open(state_dir / lock_file, lock_flags, 0o600)
+    except OSError as exc:
+        raise StoreError("lock_failed") from exc
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        store = read_file(state_dir, store_file, parse)
+        if store.status not in TRUSTED:
+            raise StoreError(store.reason or store.status)
+        record = build(store)
+        if record is None:
+            return None
+        _write(state_dir, [*store.records, record], store_file)
+        return record
+    finally:
+        os.close(lock)  # closing releases the lock
+
+
 def append(state_dir: Path | str, fields: dict) -> dict:
     """Add one declaration to the store and return the full record.
 
@@ -293,18 +330,8 @@ def append(state_dir: Path | str, fields: dict) -> dict:
     store cannot be trusted or written. Nothing is changed in that case.
     """
     _check_fields(fields)
-    state_dir = Path(state_dir)
-    _ensure_directory(state_dir)
-    lock_flags = os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW | os.O_CLOEXEC
-    try:
-        lock = os.open(state_dir / LOCK_FILE, lock_flags, 0o600)
-    except OSError as exc:
-        raise StoreError("lock_failed") from exc
-    try:
-        fcntl.flock(lock, fcntl.LOCK_EX)
-        store = read(state_dir)
-        if store.status not in TRUSTED:
-            raise StoreError(store.reason or store.status)
+
+    def build(store: Store) -> dict:
         previous = store.records[-1]["hash"] if store.records else None
         record = dict(fields) | {
             "declaration_id": uuid.uuid4().hex,
@@ -313,7 +340,6 @@ def append(state_dir: Path | str, fields: dict) -> dict:
         }
         record["evidence_overridden"] = list(record["evidence_overridden"])
         record["hash"] = record_hash(record)
-        _write(state_dir, [*store.records, record])
         return record
-    finally:
-        os.close(lock)  # closing releases the lock
+
+    return mutate(state_dir, STORE_FILE, LOCK_FILE, _parse, build)

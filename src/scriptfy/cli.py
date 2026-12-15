@@ -6,6 +6,9 @@ readable table (the default) or JSON (docs/specs/inventory.md). A report over 16
 is saved with ``inventory --output FILE`` and only a summary is printed.
 ``provenance`` shows where each skill came from, and ``declare`` records, at a terminal,
 what the user states about one skill (STEP 02-01, docs/specs/provenance.md).
+``rights`` shows what each skill's license allows and what the gate says, ``approve`` records,
+at a terminal, the user's approval of one operation, and ``authorize`` asks the gate
+(STEP 02-02, docs/specs/rights.md). There is no option that answers for the user.
 Any other command is rejected with exit code 2, and output larger than 16 KiB stops
 with exit code 8, so that nothing unimplemented or cut short is reported as a success.
 """
@@ -14,16 +17,29 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import sys
 import uuid
 from collections.abc import Sequence
+from datetime import UTC, datetime
 from importlib.metadata import version
 from pathlib import Path
 
-from scriptfy import declarations, declare, inventory, provenance, reporting
+from scriptfy import (
+    approvals,
+    approve,
+    declarations,
+    declare,
+    inventory,
+    policy,
+    provenance,
+    reporting,
+)
 
 EXIT_OK = 0
 EXIT_INPUT_ERROR = 2
+EXIT_REFUSED = 3
+EXIT_STORE = 5
 EXIT_UNSUPPORTED = 8
 STDOUT_LIMIT_BYTES = 16 * 1024  # design N05, ADR 0002 §6
 
@@ -134,6 +150,69 @@ def build_parser() -> argparse.ArgumentParser:
         required=True,
         choices=provenance.DECLARABLE,
         help="what you declare",
+    )
+    rts = commands.add_parser(
+        "rights",
+        parents=[roots, state],
+        help="show what each skill's license allows, and what the gate says (read-only)",
+        description=(
+            "Show, for every skill directly under the folders you name, what its license files "
+            "allow (analysis, modification, redistribution, commercial use), whether it needs "
+            "your approval, and what the gate would say now. Unknown is never allowed. "
+            "Nothing is written."
+        ),
+    )
+    rts.add_argument(
+        "--skill-id",
+        metavar="ID",
+        action="append",
+        default=[],
+        help="only this skill (repeatable); an ID is <ROOT>/<FOLDER> in the table",
+    )
+    operation = argparse.ArgumentParser(add_help=False)
+    operation.add_argument(
+        "skill_id", metavar="SKILL_ID", help="<ROOT>/<FOLDER> from `scriptfy rights`"
+    )
+    operation.add_argument(
+        "--operation",
+        required=True,
+        choices=approvals.OPERATIONS,
+        help="what is to be done with the skill",
+    )
+    app = commands.add_parser(
+        "approve",
+        parents=[roots, state, operation],
+        help="approve, at a terminal, one operation on one skill (once)",
+        description=(
+            "Approve one operation on the exact content of one skill, once and for a limited "
+            "time. It is asked on your terminal and cannot be piped or scripted. What the "
+            "license forbids, or does not say, cannot be approved."
+        ),
+    )
+    app.add_argument(
+        "--expires-in",
+        metavar="MINUTES",
+        type=int,
+        default=int(approvals.DEFAULT_TTL.total_seconds() // 60),
+        help="how long the approval lasts, 1 to 1440 (default: 60)",
+    )
+    auth = commands.add_parser(
+        "authorize",
+        parents=[roots, state, operation],
+        help="ask the gate whether an operation may go ahead (exit 0 yes, 3 no)",
+        description=(
+            "Ask the gate about one operation on one skill. It only answers: it never creates "
+            "an approval. With --consume it uses up the one-time approval that allowed it."
+        ),
+    )
+    auth.add_argument("--plan-hash", metavar="HASH", help="sha256:<hex> of the plan, if any")
+    auth.add_argument(
+        "--candidate-hash", metavar="HASH", help="sha256:<hex> of the candidate, if any"
+    )
+    auth.add_argument(
+        "--consume",
+        action="store_true",
+        help="use up the one-time approval that allowed this (only when it is allowed)",
     )
     commands.add_parser(
         "status",
@@ -265,6 +344,127 @@ def run_provenance(args: argparse.Namespace) -> int:
     return EXIT_INPUT_ERROR if unscanned else EXIT_OK
 
 
+def _scan_for(args: argparse.Namespace, command: str):
+    """(report, state dir) for the roots named, or (None, exit code) if they cannot be used."""
+    roots = _roots(args)
+    if not roots:
+        return None, EXIT_INPUT_ERROR
+    state_dir = _state_dir(args)
+    if inventory.inside_scanned(state_dir, roots):
+        print(
+            f"scriptfy {command}: error: --state-dir is inside a folder that is scanned.",
+            file=sys.stderr,
+        )
+        return None, EXIT_INPUT_ERROR
+    report = inventory.scan(roots)
+    unscanned = inventory.unscanned_roots(report)
+    for root in unscanned:
+        print(
+            f"scriptfy {command}: error: {root['option']} ({root['root_id']}) "
+            f"{ROOT_MESSAGES[root['status']]}; it was not scanned.",
+            file=sys.stderr,
+        )
+    return (report, state_dir) if not unscanned else (None, EXIT_INPUT_ERROR)
+
+
+def _known_skills(report: dict, skill_ids: list[str], command: str) -> int | None:
+    known = {skill["skill_id"] for skill in report["skills"]}
+    for skill_id in skill_ids:
+        if skill_id not in known:
+            print(
+                f"scriptfy {command}: error: no skill {reporting.escape(skill_id)} in the "
+                "folders you named (see `scriptfy rights`).",
+                file=sys.stderr,
+            )
+            return EXIT_INPUT_ERROR
+    return None
+
+
+def run_rights(args: argparse.Namespace) -> int:
+    """Run ``rights``: scan, read both ledgers, print rights and the gate. Writes nothing."""
+    report, state_dir = _scan_for(args, "rights")
+    if report is None:
+        return state_dir
+    problem = _known_skills(report, args.skill_id, "rights")
+    if problem is not None:
+        return problem
+    only = set(args.skill_id) if args.skill_id else None
+    result = policy.build(
+        report, declarations.read(state_dir), approvals.read(state_dir), datetime.now(UTC), only
+    )
+    result = policy.report(result)
+    text = reporting.rights_table(result) if args.format == "table" else _json(result)
+    if not _fits(text):
+        return _too_large(
+            "rights",
+            f"the report has {len(result['skills'])} entries and is larger than 16 KiB; nothing "
+            "was printed. Name fewer folders or select skills with --skill-id.",
+        )
+    sys.stdout.write(text)
+    return EXIT_OK
+
+
+HASH_ARGUMENT = re.compile(r"^sha256:[0-9a-f]{64}$")
+
+
+def run_authorize(args: argparse.Namespace) -> int:
+    """Run ``authorize``: the gate's answer for one operation; ``--consume`` uses an approval."""
+    for name in ("plan_hash", "candidate_hash"):
+        value = getattr(args, name)
+        if value is not None and not HASH_ARGUMENT.match(value):
+            print(
+                f"scriptfy authorize: error: --{name.replace('_', '-')} must be "
+                "sha256:<64 hex digits>.",
+                file=sys.stderr,
+            )
+            return EXIT_INPUT_ERROR
+    report, state_dir = _scan_for(args, "authorize")
+    if report is None:
+        return state_dir
+    problem = _known_skills(report, [args.skill_id], "authorize")
+    if problem is not None:
+        return problem
+    now = datetime.now(UTC)
+    declared, given = declarations.read(state_dir), approvals.read(state_dir)
+    (rec,) = policy.build(report, declared, given, now, {args.skill_id})["skills"]
+    hashes = {"plan_hash": args.plan_hash, "candidate_hash": args.candidate_hash}
+    if args.consume:
+        try:
+            decision = policy.consume(state_dir, rec, args.operation, now, **hashes)
+        except approvals.StoreError as exc:
+            print(
+                f"scriptfy authorize: error: the approval could not be used up ({exc.reason}).",
+                file=sys.stderr,
+            )
+            return EXIT_STORE
+    else:
+        decision = policy.authorize(rec, args.operation, given, now, **hashes) | {"consumed": False}
+    if args.format == "json":
+        sys.stdout.write(_json(decision))
+    elif decision["allowed"]:
+        print(f"Allowed: {args.operation} on {reporting.escape(args.skill_id)}")
+        if decision["consumed"]:
+            print("The one-time approval was used up.")
+    else:
+        print(f"Refused ({decision['reason']}): {policy.REFUSALS[decision['reason']]}")
+    return EXIT_OK if decision["allowed"] else EXIT_REFUSED
+
+
+def run_approve(args: argparse.Namespace) -> int:
+    """Run ``approve``: the dialog is in ``scriptfy.approve`` and happens on the terminal."""
+    roots = _roots(args)
+    if not roots:
+        return EXIT_INPUT_ERROR
+    return approve.run(
+        args.skill_id,
+        args.operation,
+        args.expires_in,
+        roots,
+        _state_dir(args),
+        args.format == "json",
+    )
+
+
 def run_declare(args: argparse.Namespace) -> int:
     """Run ``declare``: the dialog is in ``scriptfy.declare`` and happens on the terminal."""
     roots = _roots(args)
@@ -352,6 +552,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         return run_provenance(args)
     if args.command == "declare":
         return run_declare(args)
+    if args.command == "rights":
+        return run_rights(args)
+    if args.command == "authorize":
+        return run_authorize(args)
+    if args.command == "approve":
+        return run_approve(args)
     # An option was accepted without any command to run.
     parser.print_usage(sys.stderr)
     return EXIT_INPUT_ERROR

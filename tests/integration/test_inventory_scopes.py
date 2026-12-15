@@ -300,12 +300,7 @@ def test_synced_bucket_is_recognised_read_only_with_manifest_source(personal):
 def test_personal_skills_have_no_evidence_yet(personal):
     report = scan(P(personal))
     assert all(s["evidence"] == [] for s in report["skills"] if s["scope"] == "personal")
-    assert report["not_collected"] == [
-        "origin",
-        "license_terms",
-        "git_remote",
-        "installed_plugin_metadata",
-    ]
+    assert report["not_collected"] == ["origin", "git_remote", "installed_plugin_metadata"]
 
 
 # --- AT-0103-04: synced edge cases

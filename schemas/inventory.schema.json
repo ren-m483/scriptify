@@ -89,6 +89,20 @@
     "not_collected": {"type": "array", "items": {"type": "string"}}
   },
   "$defs": {
+    "license_terms_item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["file", "license_id", "restrictions", "complete"],
+      "properties": {
+        "file": {"type": "string"},
+        "license_id": {"enum": ["MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "ISC", null]},
+        "restrictions": {
+          "type": "array",
+          "items": {"enum": ["no_analysis", "no_commercial_use", "no_modification", "no_redistribution"]}
+        },
+        "complete": {"type": "boolean"}
+      }
+    },
     "evidence_item": {
       "oneOf": [
         {
@@ -171,7 +185,8 @@
       "required": [
         "skill_id", "root_id", "scope", "relative_path", "status", "reason", "name", "description",
         "frontmatter", "warnings", "files", "file_count", "total_bytes", "content_hash",
-        "invocation_name", "same_name_candidates", "evidence", "generated", "conversion_exclusion"
+        "invocation_name", "same_name_candidates", "evidence", "license_terms", "generated",
+        "conversion_exclusion"
       ],
       "properties": {
         "skill_id": {"type": "string"},
@@ -219,6 +234,11 @@
           "description": "Where the skill may have come from (STEP 02-01): the sync manifest source, the plugin author, the copyright holders in a top-level LICENSE/NOTICE file. Evidence only: the origin is decided by `scriptfy provenance`.",
           "type": "array",
           "items": {"$ref": "#/$defs/evidence_item"}
+        },
+        "license_terms": {
+          "description": "What each top-level license file says (STEP 02-02): which well-known license it is, and the restrictions it states. Judged by phrases; nothing is guessed. The meaning for the user is decided by `scriptfy rights`.",
+          "type": "array",
+          "items": {"$ref": "#/$defs/license_terms_item"}
         },
         "generated": {
           "description": "Set when the skill folder holds scriptfy.manifest.json (STEP 01-04).",

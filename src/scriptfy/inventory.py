@@ -24,8 +24,12 @@ for the hash: the synced manifest's ``source``, a plugin manifest's ``author`` a
 copyright holders in a top-level LICENSE or NOTICE file. The origin itself is decided by
 ``scriptfy.provenance``, not here.
 
-Not collected (``NOT_COLLECTED``): the origin (see ``scriptfy provenance``), license terms,
-Git remotes and the metadata of installed plugins. They are named instead of being guessed.
+The terms of those license files are read the same way (STEP 02-02): which well-known license
+each is, and which restrictions it states (``license_terms``). What they mean for the user is
+decided by ``scriptfy.rights``.
+
+Not collected (``NOT_COLLECTED``): the origin (see ``scriptfy provenance``), Git remotes and
+the metadata of installed plugins. They are named instead of being guessed.
 """
 
 import errno
@@ -40,7 +44,7 @@ from dataclasses import dataclass
 from importlib.metadata import version
 from pathlib import Path
 
-from scriptfy import frontmatter, provenance
+from scriptfy import frontmatter, provenance, rights
 
 SCHEMA_VERSION = 1
 HASH_HEADER = b"scriptfy-content-hash-v1\n"
@@ -57,7 +61,7 @@ MANIFEST_MAX_BYTES = 1024 * 1024  # not in ADR 0002 §6; proposed in STEP 01-03
 # Written by Scriptfy into every skill it generates (design §16 "manifest", STEP 01-04).
 GENERATED_MANIFEST = "scriptfy.manifest.json"
 GENERATED_SUFFIX = "-scriptfy"  # design §9.1 derived names: <name>-scriptfy
-NOT_COLLECTED = ["origin", "license_terms", "git_remote", "installed_plugin_metadata"]
+NOT_COLLECTED = ["origin", "git_remote", "installed_plugin_metadata"]
 
 SCOPE_ORDER = ["personal", "synced", "project", "added", "plugin"]
 
@@ -465,6 +469,7 @@ def _inspect(skill_dir: Path, dir_name: str) -> dict:
         "content_hash": content_hash(digests, executable),
         "generated": _generated(files, manifest),
         "evidence": provenance.license_evidence(licenses),
+        "license_terms": rights.license_terms(licenses),
     } | listing
 
 
@@ -504,6 +509,7 @@ def _skill(rid: str, scope: str, rel: str, status: str, reason: str | None, **fi
         "invocation_name": fields.get("invocation_name"),
         "same_name_candidates": [],
         "evidence": fields.get("evidence", []),
+        "license_terms": fields.get("license_terms", []),
         "generated": fields.get("generated"),
         "conversion_exclusion": "generated" if fields.get("generated") else None,
     }

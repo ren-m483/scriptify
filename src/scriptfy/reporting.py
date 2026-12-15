@@ -370,3 +370,82 @@ def provenance_table(result: dict) -> str:
         "Not collected: " + ", ".join(result["not_collected"]),
     ]
     return "\n".join(lines) + "\n"
+
+
+# ------------------------------------------------------------------ rights (STEP 02-02)
+
+_RIGHT_MARK = {"allowed": "yes", "denied": "NO", "unknown": "?", "not_applicable": "-"}
+
+
+def _gate_cell(entry: dict) -> str:
+    if entry["result"] == "refused":
+        return f"refused:{entry['reason']}"
+    return entry["result"]
+
+
+def _rights_notes(record: dict) -> str:
+    notes = list(record["rights"]["reasons"])
+    license_info = record["license"]
+    if license_info["ids"]:
+        notes.append("license: " + ", ".join(license_info["ids"]))
+    if license_info["restrictions"]:
+        notes.append("restrictions: " + ", ".join(license_info["restrictions"]))
+    if license_info["bundled_files"]:
+        notes.append(f"bundled license files: {len(license_info['bundled_files'])}")
+    return "; ".join(notes)
+
+
+def rights_table(result: dict) -> str:
+    """Every skill's rights and what the gate would say, grouped by the root it is stored in."""
+    counts = result["counts"]
+    approvals = result["approvals"]
+    if approvals["status"] in ("absent", "ok"):
+        approvals_line = f"Approvals: {_plural(approvals['records'], 'record')} stored"
+    else:
+        approvals_line = (
+            f"Approvals: the ledger is {approvals['status']} ({approvals['reason']}); "
+            "no approval is used"
+        )
+    lines = [
+        f"Scriptfy rights  scan {result['scan_id']}",
+        _store_line(result["store"]),
+        approvals_line,
+    ]
+    roots: dict[str, list[dict]] = {}
+    for record in result["skills"]:
+        roots.setdefault(record["skill_id"].split("/", 1)[0], []).append(record)
+    for root_id, records in roots.items():
+        lines += ["", f"ROOT {root_id}{GAP}stored in: {records[0]['scope']}"]
+        rows = [
+            ["FOLDER", "ORIGIN", "RIGHTS", "ANALYZE", "MODIFY", "REDIST", "COMMERCIAL"]
+            + ["GATE (analyze / plan)", "NOTES"]
+        ]
+        for record in records:
+            items = record["rights"]["items"]
+            rows.append(
+                [
+                    escape(record["skill_id"].split("/", 1)[1]),
+                    record["origin"],
+                    record["rights"]["status"],
+                    _RIGHT_MARK[items["local_analysis"]],
+                    _RIGHT_MARK[items["local_modify"]],
+                    _RIGHT_MARK[items["redistribute"]],
+                    _RIGHT_MARK[items["commercial_use"]],
+                    " / ".join(_gate_cell(record["gate"][op]) for op in ("analyze", "plan")),
+                    escape(_rights_notes(record)),
+                ]
+            )
+        lines += _columns(rows)
+    by_status = ", ".join(f"{k} {v}" for k, v in counts["by_rights_status"].items()) or "none"
+    lines += [
+        "",
+        "A skill's ID is <ROOT>/<FOLDER>. Rights come from the license files next to SKILL.md:",
+        "yes = allowed, NO = forbidden, ? = unknown (never assumed allowed), - = not applicable.",
+        "A skill that is not confirmed as yours needs your approval (`scriptfy approve`) for each",
+        "operation; a forbidden or unknown right is refused whatever you approve.",
+        "",
+        f"Skills: {counts['skills']}. Rights: {by_status}.",
+        f"Coverage: {result['coverage']['status']} ({COVERAGE_NOTE})",
+        "Not collected: " + ", ".join(result["not_collected"]),
+    ]
+    return "\n".join(lines) + "\n"
