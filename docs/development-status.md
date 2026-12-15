@@ -3,7 +3,7 @@
 状態の定義（実装計画 §3.2）: `NOT_STARTED / IN_PROGRESS / PASS_PENDING_APPROVAL / APPROVED / FAILED / BLOCKED`
 承認者の確認後だけ `APPROVED` にする。未承認の STEP が前提になる後続の工程は開始しない。
 
-最終更新: 2026-12-15（STEP 01-02 実施後）
+最終更新: 2026-12-15（STEP 01-02 承認後）
 
 | STEP | 名称 | 依存先 | 状態 | 実施日 | 証拠パス | 残課題 | 承認者 |
 |---|---|---|---|---|---|---|---|
@@ -11,7 +11,7 @@
 | 00-02 | リポジトリと最小品質基盤 | 00-01 | APPROVED | 2026-12-14 | docs/evidence/STEP-00-02/ | 引き継ぎ: README がない（前倒しするかは未回答）、CI なし、カバレッジ計測なし | ユーザー（2026-12-14） |
 | 00-03 | テストfixtureと安全方針の確定 | 00-02 | APPROVED | 2026-12-15 | docs/evidence/STEP-00-03/ | 引き継ぎ: 05-01・06-01 の fixture は未作成、README（未回答）、CI、カバレッジ、イメージ取得は 03-04 で別途承認 | ユーザー（2026-12-15） |
 | 01-01 | 明示ルートのSkill検出 | 00-03 | APPROVED | 2026-12-15 | docs/evidence/STEP-01-01/ | AT-01-01 の名前・説明・ファイル一覧は 01-02 へ引き継ぎ（承認済み）。YAML の読み方は PyYAML に決定（01-02） | ユーザー（2026-12-15） |
-| 01-02 | frontmatter・ハッシュ・安全なファイル列挙 | 01-01 | PASS_PENDING_APPROVAL | 2026-12-15 | docs/evidence/STEP-01-02/ | AT-01-01 の残りも合格。出力が 16 KiB に届きやすい（23件で 13,560 バイト。01-04 で要約・保存を提案）。Claude Code の frontmatter の読み方は未確認（01-03 で照合） | |
+| 01-02 | frontmatter・ハッシュ・安全なファイル列挙 | 01-01 | APPROVED | 2026-12-15 | docs/evidence/STEP-01-02/ | AT-01-01 の残りも合格。出力が 16 KiB に届きやすい（23件で 13,560 バイト。01-04 で要約・保存を提案）。Claude Code の frontmatter の読み方は未確認（01-03 で照合） | ユーザー（2026-12-15） |
 | 01-03 | personal/project・同期/プラグインの認識 | 01-02 | NOT_STARTED | | | 同期は `synced/<bucket>/` の階層に対応（ADR 0001 §2.2） | |
 | 01-04 | 一覧表示と棚卸し品質検証 | 01-03 | NOT_STARTED | | | | |
 | 02-01 | 出所分類とユーザー申告 | 01-04 | NOT_STARTED | | | | |
@@ -43,13 +43,14 @@
 | 09-02 | クリーン環境で配布物検証 | 09-01 | NOT_STARTED | | | | |
 | 09-03 | ユーザー承認後のGitHub公開 | 09-02 | NOT_STARTED | | | | |
 
-合計: 35 STEP（APPROVED 4、PASS_PENDING_APPROVAL 1、NOT_STARTED 30）
+合計: 35 STEP（APPROVED 5、NOT_STARTED 30）
 
 ## 決定事項ログ
 
 | 日付 | 決定 | 根拠 | 状態 |
 |---|---|---|---|
-| 2026-12-15 | STEP 01-02 を実施し PASS_PENDING_APPROVAL にする。frontmatter は PyYAML のイベントから自前で組み立て（型変換・別名・タグなし）、構成ハッシュ v1（docs/specs/inventory.md）、JSON Schema（schemas/inventory.schema.json） | docs/evidence/STEP-01-02/report.md | 承認待ち |
+| 2026-12-15 | STEP 01-02 を APPROVED にする（ab6232d）。report.md 残課題 3 の決めごと（空の frontmatter、ハードリンクは警告、broad_allowed_tools の範囲など）もこのまま採用 | ユーザーの「承認します」 | 承認 |
+| 2026-12-15 | STEP 01-02 を実施し PASS_PENDING_APPROVAL にする。frontmatter は PyYAML のイベントから自前で組み立て（型変換・別名・タグなし）、構成ハッシュ v1（docs/specs/inventory.md）、JSON Schema（schemas/inventory.schema.json） | docs/evidence/STEP-01-02/report.md | 承認 |
 | 2026-12-15 | 実行時の依存に PyYAML 6.0.5（MIT、依存なし）を加える。版とハッシュを固定し、wheel だけを venv に導入。自前のパーサーは採らない | ユーザーが「PyYAML を使う」を選択。docs/evidence/STEP-01-02/yaml-decision.md | 承認 |
 | 2026-12-15 | STEP 01-01 を APPROVED にする。受入表 AT-01-01 の担当を 01-01（skill_id・スコープ）と 01-02（名前・説明・ファイル一覧）に分ける（期待結果は不変） | ユーザーの「承認する」 | 承認 |
 | 2026-12-15 | STEP 01-01 を実施し PASS_PENDING_APPROVAL にする。CLI は `scriptfy inventory --personal-root DIR --project-root DIR --format json`。ルートが1つでも走査できなければ終了コード 2、表の出力と 16 KiB を超える出力は終了コード 8（未対応）。この STEP では何も保存しない | docs/evidence/STEP-01-01/report.md | 承認 |
