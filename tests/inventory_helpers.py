@@ -3,6 +3,7 @@
 import hashlib
 import json
 import os
+import pwd
 import stat
 from pathlib import Path
 
@@ -49,8 +50,18 @@ def by_path(data: dict, scope: str) -> dict[str, dict]:
     return {s["relative_path"]: s for s in data["skills"] if s["scope"] == scope}
 
 
+REAL_HOME = Path(pwd.getpwuid(os.getuid()).pw_dir).resolve()
+
+
 def snapshot(root: Path) -> dict[str, tuple]:
-    """Every path under root with its type, mode and (for files) content hash."""
+    """Every path under root with its type, mode and (for files) content hash.
+
+    Refuses the user's real home folder and anything above it, whatever HOME says:
+    tests may only read their temporary folders (CLAUDE.md; incident in STEP 01-04).
+    """
+    real = Path(root).resolve()
+    if real == REAL_HOME or real in REAL_HOME.parents:
+        raise AssertionError(f"refusing to snapshot the real home folder or above: {real}")
     result = {}
     for dirpath, dirnames, filenames in os.walk(root):
         for name in dirnames + filenames:
@@ -105,3 +116,16 @@ def conflict_named(report: dict, name: str) -> dict:
 
 def resolutions(conflict: dict) -> dict[str, str]:
     return {m["skill_id"]: m["resolution"] for m in conflict["members"]}
+
+
+# --- STEP 01-04 helpers
+
+
+def run_command(capsys: pytest.CaptureFixture[str], *args: str) -> tuple[int, str, str]:
+    """Run ``scriptfy ARGS`` in-process. Return (exit code, stdout, stderr)."""
+    try:
+        code = cli.main(list(args))
+    except SystemExit as exc:
+        code = exc.code if isinstance(exc.code, int) else 1
+    out, err = capsys.readouterr()
+    return code, out, err

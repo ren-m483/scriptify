@@ -1,7 +1,7 @@
 # 棚卸しの出力と構成ハッシュの仕様
 
-- **版:** 出力 `schema_version: 1`、構成ハッシュ v1（STEP 01-02、2026-12-15）。スコープ・競合・ファイル保存を追加（STEP 01-03、2026-12-15）
-- **機械可読のスキーマ:** `schemas/inventory.schema.json`（全体）、`schemas/inventory-summary.schema.json`（`--output` のときの要約）。JSON Schema 2020-12
+- **版:** 出力 `schema_version: 1`、構成ハッシュ v1（STEP 01-02、2026-12-15）。スコープ・競合・ファイル保存を追加（STEP 01-03、2026-12-15）。表の出力・`status`・要約の項目・派生 Skill の判定を追加（STEP 01-04、2026-12-15）
+- **機械可読のスキーマ:** `schemas/inventory.schema.json`（全体）、`schemas/inventory-summary.schema.json`（`--output` のときと `status --format json` の要約）。JSON Schema 2020-12
 - **関連:** 設計書 §6・§16、ADR 0001 §2、ADR 0002 §6（上限）、`docs/specs/compatibility.md`（互換性表）
 
 ## 1. 構成ハッシュ v1（`content_hash`）
@@ -40,13 +40,15 @@ Skill のフォルダの中身を1つの値にまとめる。同じ中身なら�
 | `reason` | `rejected`: `symlink` / `special_file` / `changed_during_read`。`unreadable`: `file_unreadable` / `directory_unreadable`（SKILL.md 自体が読めない場合は `null`）。`incomplete`: `skill_md_too_large` / `too_many_files` / `skill_too_large`。それ以外は `null` |
 | `name`、`description` | frontmatter の値。文字列で、上限（64文字・1024文字）以内のときだけ。それ以外は `null` |
 | `frontmatter` | `{"status": "valid" または最初の問題, "problems": [すべての問題]}`。読んでいなければ `not_parsed` |
-| `warnings` | `frontmatter`、`dynamic_command`、`hooks`、`broad_allowed_tools`、`instruction_in_filename`、`hardlink`。内容はデータとして扱い、実行しない |
+| `warnings` | `frontmatter`、`dynamic_command`、`hooks`、`broad_allowed_tools`、`instruction_in_filename`、`hardlink`、`scriptfy_suffix_without_manifest`（§10）。内容はデータとして扱い、実行しない |
 | `files` | 相対パスの一覧（バイト順）。列挙できなかった場合は `null` |
 | `file_count`、`total_bytes` | 通常のファイルの数と合計サイズ。列挙できなかった場合は `null` |
 | `content_hash` | §1 の値、または `null` |
 | `invocation_name` | Claude Code で呼び出すときの名前（§6）。分からなければ `null` |
 | `same_name_candidates` | 同じ名前を持つほかの Skill の `skill_id`（§6）。出力の順 |
 | `evidence` | 出所の根拠。この版では同期の manifest の `source` だけ（`{"kind": "synced_manifest", "source": ...}`）。ほかの根拠（Git、LICENSE、利用者の申告）は STEP 02-01 で集める |
+| `generated` | Scriptfy が生成した派生 Skill なら `{"by": "scriptfy", "manifest_status": ...}`、そうでなければ `null`（§10。STEP 01-04） |
+| `conversion_exclusion` | 変換の対象から外す理由。この版では `"generated"` か `null`（STEP 01-04） |
 
 frontmatter の問題のコード（`frontmatter.status` はこの順で最初のもの）: `missing_frontmatter`、`invalid_encoding`、`invalid_yaml`、`duplicate_key`、`nesting_too_deep`、`not_a_mapping`、`missing_name`、`invalid_name`、`name_too_long`、`name_mismatch`、`missing_description`、`invalid_description`、`description_too_long`。
 
@@ -123,10 +125,47 @@ frontmatter の問題のコード（`frontmatter.status` はこの順で最初�
 | `mcp` | `not_supported` | MCP サーバーの Skill |
 | `legacy_commands` | `not_supported` | `.claude/commands/`（見つけたものは `not_scanned` にも書く） |
 
-## 8. ファイルへの保存（`--output FILE`。STEP 01-03）
+## 8. ファイルへの保存（`inventory --output FILE`。STEP 01-03、要約は STEP 01-04 で変更）
 
 - 標準出力は 16 KiB まで（ADR 0002 §6）。超えるときは、`--output FILE` で全体を FILE に保存し、標準出力には要約を出す。`--output` がなく超えた場合は終了コード 8。
 - FILE は新しいファイルだけ。すでにある（symlink を含む）、親フォルダがない、走査するフォルダ（personal ルート、project・追加ディレクトリの `.claude/skills`、プラグインのルート）の中にある場合は、走査する前に終了コード 2 で止め、何も書かない。
 - 同じフォルダの一時ファイル（0600、`O_EXCL`・`O_NOFOLLOW`）に書いて fsync してから、上書きしない方法（ハードリンク）で FILE にし、一時ファイルを消す。FILE の権限は 0600。
-- 要約: `schema_version`、`scan_id`、`report`（`saved`、`bytes`、`sha256`: 保存した中身の SHA-256）、`roots`（全体と同じ）、`coverage`（`status`、`not_scanned_count`、`scopes_not_checked`）、`counts`（`skills`、`by_status`、`conflicts`、`excluded`）。FILE のパスは出さない。
+- 保存する中身は、`--format` に関係なく常に JSON の全体。標準出力の要約は `--format json` なら §9 の JSON（`report` に `saved`、`bytes`、`sha256`: 保存した中身の SHA-256）、`table` なら §9 の要約の表（1行目は `Scriptfy inventory`）と `Report saved: <bytes> bytes, sha256 <16進>` の行。FILE のパスは出さない。
 - 終了コードは保存しない場合と同じ（指定の誤りのルートがあれば 2）。要約まで 16 KiB を超えた場合は、保存したうえで 8。
+
+## 9. 表の出力と `status`（STEP 01-04）
+
+**コマンド:** `scriptfy inventory` と `scriptfy status` は同じルートの指定（§5）を受け付け、`--format table`（既定）か `--format json` で出す。`status` は Skill の一覧を出さずに要約だけを出し、`--output` を受け付けない（終了コード 2）。どちらも何も書き込まない（`inventory --output` の FILE を除く）。終了コードは §4・§8 と同じ。標準出力が 16 KiB を超えるときは終了コード 8 で、何も出さない（`inventory` は `--output FILE` と `status` を案内する）。
+
+**要約（JSON）:** `status --format json` と `inventory --format json --output FILE` の標準出力。
+
+| 項目 | 内容 |
+|---|---|
+| `schema_version`、`scan_id`、`roots` | 全体と同じ |
+| `report` | `inventory --output` なら `{"saved": true, "bytes", "sha256"}`、`status` なら `null` |
+| `coverage` | `status`、`not_scanned_count`、`not_scanned_by_reason`（理由ごとの件数。キーはバイト順）、`scopes_not_checked` |
+| `counts.skills`、`counts.by_status` | Skill の数と、状態ごとの数（0 件の状態は書かない） |
+| `counts.by_scope` | ルートがあるスコープだけ、§5 の順に `{roots, roots_complete, skills, by_status}`。`roots_complete` は `scanned`・`no_skills_directory` のルートの数（最後まで走査した数） |
+| `counts.conflicts`、`counts.skills_in_conflicts` | 競合する名前の数と、競合に入っている Skill の数（重複を数えない） |
+| `counts.incomplete` | `status` が `incomplete` の Skill の数 |
+| `counts.frontmatter_problems` | `frontmatter.status` が `valid`・`not_parsed` 以外の Skill の数（読んでいない Skill は数えない） |
+| `counts.warnings` | 警告ごとの Skill の数（0 件は書かない。§3 の順） |
+| `counts.generated`、`counts.excluded` | 派生 Skill の数、除外したフォルダの数 |
+
+**表:** 1行目は `Scriptfy inventory` または `Scriptfy status` と `scan <scan_id>`。列は2つ以上の空白で区切り、全角文字は幅2として揃える。行末に空白を置かない。
+
+- `inventory`: ルートごとに `ROOT <root_id>  <option>  <状態>` と、その下の `FOLDER`・`STATUS`・`INVOKE AS`・`NOTES` の行（Skill の ID は `<root_id>/<FOLDER>`）。そのあと `Excluded (not skills):`、`Not scanned (contents unknown):`、`Summary:` とそのあとの要約（ルートの一覧を除く）。
+- `status`: `Roots:` のルートの一覧と要約。
+- ルートの状態: `scanned, N skills`、`scanned, no .claude/skills folder, 0 skills`、`partly scanned (scan limit reached), N skills so far`。走査できなかったルートは `NOT SCANNED (<理由>)` と書き、数を書かない。同期バケットとプラグインには、その旨とプラグイン名を添える。
+- `NOTES`: 状態の理由、`generated by Scriptfy, not converted`（manifest が `ok` でなければ `(manifest: <状態>)`）、競合ごとの `same name "<名前>": <resolution>`、`frontmatter: <状態>`、`frontmatter` 以外の警告（`warnings: ...`）の順に `; ` でつなぐ。
+- 要約: 網羅（`complete` は「指定したフォルダを最後まで走査した」という意味だと毎回書く）、未走査の数と理由、調べていないスコープ、スコープ別の表（`ROOTS` は `<最後まで走査した数>/<指定した数>`、`SKILLS` は全部走査していれば数、1つも走査できず Skill もなければ `-`、一部だけなら `<数> (incomplete)`。`-` のときは状態ごとの列も `-`）、競合、不完全、frontmatter の問題、警告、派生、除外。
+- **安全な表示:** フォルダ名・名前・プラグイン名などの制御文字（Cc）、書式文字（Cf。双方向書式文字を含む）、行・段落の区切り（Zl・Zp）、サロゲート・私用・未割り当て（Cs・Co・Cn）は `\xNN`・`\uNNNN`・`\UNNNNNNNN` に、`\` は `\\` に置き換える。1つの Skill は必ず1行。説明（`description`）と本文は表に出さない。
+
+## 10. Scriptfy が生成した派生 Skill（STEP 01-04）
+
+- Skill のフォルダの直下に通常のファイル `scriptfy.manifest.json`（この名前ちょうど）があれば `generated` を付け、`conversion_exclusion` を `"generated"` にする。サブフォルダの中の同名のファイルは数えない。
+- `manifest_status`: 構成ハッシュに使ったのと同じバイト列を読む。1 MiB を超えれば `too_large`、UTF-8 の JSON（重複キー・NaN なし）のオブジェクトで `generated_by` が `"scriptfy"` なら `ok`、それ以外は `invalid`。上限を超えて読んでいない Skill（`incomplete`）は `not_read`。**`ok` 以外でも変換の対象から外す（安全側）。**
+- ファイルを列挙できなかった Skill（`rejected`・`unreadable`・`missing`）は判定せず `null`（もともと変換できない）。
+- フォルダ名か呼び出しの名前（接頭辞の前）が `-scriptfy` で終わり、manifest がない Skill には警告 `scriptfy_suffix_without_manifest` を付ける。`generated` にはしない。
+- manifest のほかの値（`source_id`、各ハッシュなど）は出力しない。出所の判定（`origin: generated` など）は STEP 02-01。
+- 2026-12-15 ユーザー決定（STEP 01-04 の開始時）。

@@ -1,0 +1,303 @@
+"""Summaries and readable tables of an inventory report (STEP 01-04).
+
+- ``summary``: the small JSON printed by ``scriptfy status`` and, after the full
+  report is saved, by ``scriptfy inventory --output FILE`` (docs/specs/inventory.md §8-§9).
+- ``inventory_table``, ``status_table``: plain-text tables of the same data.
+
+Every string that comes from the scanned folders (folder names, skill names, plugin
+names) is escaped before it is shown, so that a folder name cannot move the cursor,
+reorder the text or start a new line. Descriptions and skill bodies are never shown.
+"""
+
+import unicodedata
+
+from scriptfy import inventory
+
+STATUS_ORDER = ["ok", "empty", "missing", "unreadable", "rejected", "incomplete"]
+# Control, format (incl. bidirectional), separator, surrogate, private-use, unassigned.
+UNSAFE_CATEGORIES = {"Cc", "Cf", "Zl", "Zp", "Cs", "Co", "Cn"}
+GAP = "  "
+
+ROOT_MESSAGES = {
+    inventory.NOT_FOUND: "not found",
+    inventory.NOT_A_DIRECTORY: "not a directory",
+    inventory.UNREADABLE: "cannot be read (permission denied)",
+    inventory.SYMLINK: (
+        "its skills folder (.claude, .claude/skills or skills) is a symbolic link, "
+        "which is not followed"
+    ),
+}
+COVERAGE_NOTE = (
+    "complete means every folder you named was scanned to the end, "
+    "not that every skill on this computer was seen"
+)
+
+
+# ------------------------------------------------------------------ summary (JSON)
+
+
+def _count(values) -> dict[str, int]:
+    counts: dict[str, int] = {}
+    for value in values:
+        counts[value] = counts.get(value, 0) + 1
+    return dict(sorted(counts.items()))
+
+
+def summary(report: dict, saved: dict | None) -> dict:
+    """The counts of ``report``. ``saved`` is ``{"saved", "bytes", "sha256"}`` or None."""
+    skills = report["skills"]
+    by_scope = {}
+    for scope in inventory.SCOPE_ORDER:
+        roots = [r for r in report["roots"] if r["scope"] == scope]
+        if not roots:
+            continue
+        in_scope = [s for s in skills if s["scope"] == scope]
+        by_scope[scope] = {
+            "roots": len(roots),
+            "roots_complete": sum(r["status"] in inventory.COMPLETE_ROOT for r in roots),
+            "skills": len(in_scope),
+            "by_status": _count(s["status"] for s in in_scope),
+        }
+    in_conflicts = {m["skill_id"] for c in report["conflicts"] for m in c["members"]}
+    warnings = {}
+    for warning in inventory.WARNING_ORDER:
+        count = sum(warning in s["warnings"] for s in skills)
+        if count:
+            warnings[warning] = count
+    not_scanned = report["coverage"]["not_scanned"]
+    return {
+        "schema_version": report["schema_version"],
+        "scan_id": report["scan_id"],
+        "report": saved,
+        "roots": report["roots"],
+        "coverage": {
+            "status": report["coverage"]["status"],
+            "not_scanned_count": len(not_scanned),
+            "not_scanned_by_reason": _count(e["reason"] for e in not_scanned),
+            "scopes_not_checked": report["coverage"]["scopes_not_checked"],
+        },
+        "counts": {
+            "skills": len(skills),
+            "by_status": _count(s["status"] for s in skills),
+            "by_scope": by_scope,
+            "conflicts": len(report["conflicts"]),
+            "skills_in_conflicts": len(in_conflicts),
+            "incomplete": sum(s["status"] == "incomplete" for s in skills),
+            "frontmatter_problems": sum(
+                s["frontmatter"]["status"] not in ("valid", "not_parsed") for s in skills
+            ),
+            "warnings": warnings,
+            "generated": sum(s["generated"] is not None for s in skills),
+            "excluded": len(report["excluded"]),
+        },
+    }
+
+
+# ------------------------------------------------------------------ safe text
+
+
+def escape(text: str) -> str:
+    """Show ``text`` on one line with no terminal control: unsafe characters become escapes."""
+    out = []
+    for char in text:
+        if char == "\\":
+            out.append("\\\\")
+        elif unicodedata.category(char) in UNSAFE_CATEGORIES:
+            code = ord(char)
+            if code < 0x100:
+                out.append(f"\\x{code:02x}")
+            elif code < 0x10000:
+                out.append(f"\\u{code:04x}")
+            else:
+                out.append(f"\\U{code:08x}")
+        else:
+            out.append(char)
+    return "".join(out)
+
+
+def _width(text: str) -> int:
+    total = 0
+    for char in text:
+        if unicodedata.combining(char):
+            continue
+        total += 2 if unicodedata.east_asian_width(char) in ("W", "F") else 1
+    return total
+
+
+def _columns(rows: list[list[str]], indent: str = GAP) -> list[str]:
+    """Align ``rows`` (already escaped) into columns separated by two spaces."""
+    widths = [0] * max(len(row) for row in rows)
+    for row in rows:
+        for index, cell in enumerate(row[:-1]):
+            widths[index] = max(widths[index], _width(cell))
+    lines = []
+    for row in rows:
+        cells = [cell + " " * (widths[i] - _width(cell)) for i, cell in enumerate(row[:-1])]
+        lines.append((indent + GAP.join([*cells, row[-1]])).rstrip())
+    return lines
+
+
+def _plural(count: int, word: str) -> str:
+    return f"{count} {word}{'' if count == 1 else 's'}"
+
+
+# ------------------------------------------------------------------ tables
+
+
+def root_state(root: dict) -> str:
+    status, count = root["status"], root["skill_count"]
+    if status == inventory.SCANNED:
+        text = f"scanned, {_plural(count, 'skill')}"
+    elif status == inventory.NO_SKILLS_DIRECTORY:
+        text = "scanned, no .claude/skills folder, 0 skills"
+    elif status == inventory.PARTIAL:
+        text = f"partly scanned (scan limit reached), {_plural(count, 'skill')} so far"
+    elif status == inventory.SKIPPED_SCAN_LIMIT:
+        text = "NOT SCANNED (scan limit reached)"
+    elif status == inventory.INVALID_PLUGIN:
+        text = f"NOT SCANNED (invalid plugin manifest: {root['manifest_status']})"
+    else:
+        text = f"NOT SCANNED ({ROOT_MESSAGES[status]})"
+    if root["scope"] == "synced":
+        text += " (claude.ai sync bucket inside the personal folder)"
+    if root["plugin_name"] is not None:
+        text += f" (plugin {escape(root['plugin_name'])})"
+    return text
+
+
+def _root_cells(root: dict) -> list[str]:
+    return [root["root_id"], root["option"], root_state(root)]
+
+
+def _notes(skill: dict, conflicts: dict[str, list[tuple[str, str]]]) -> str:
+    notes = []
+    if skill["reason"] is not None:
+        notes.append(skill["reason"])
+    if skill["generated"] is not None:
+        note = "generated by Scriptfy, not converted"
+        if skill["generated"]["manifest_status"] != "ok":
+            note += f" (manifest: {skill['generated']['manifest_status']})"
+        notes.append(note)
+    for name, resolution in conflicts.get(skill["skill_id"], []):
+        notes.append(f'same name "{escape(name)}": {resolution}')
+    if skill["frontmatter"]["status"] not in ("valid", "not_parsed"):
+        notes.append(f"frontmatter: {skill['frontmatter']['status']}")
+    others = [w for w in skill["warnings"] if w != "frontmatter"]
+    if others:
+        notes.append("warnings: " + ", ".join(others))
+    return "; ".join(notes)
+
+
+def _scope_cells(label: str, roots: int, complete: int, skills: int, by_status: dict) -> list:
+    if complete == roots:
+        shown = str(skills)
+    elif skills == 0:
+        shown = "-"
+    else:
+        shown = f"{skills} (incomplete)"
+    counts = ["-"] * len(STATUS_ORDER) if shown == "-" else [
+        str(by_status.get(status, 0)) for status in STATUS_ORDER
+    ]  # fmt: skip
+    return [label, f"{complete}/{roots}", shown, *counts]
+
+
+def _summary_lines(data: dict, with_roots: bool) -> list[str]:
+    lines = []
+    if with_roots:
+        lines.append("Roots:")
+        lines += _columns([_root_cells(root) for root in data["roots"]])
+    coverage, counts = data["coverage"], data["counts"]
+    lines.append(f"Coverage: {coverage['status']} ({COVERAGE_NOTE})")
+    reasons = ", ".join(f"{k} {v}" for k, v in coverage["not_scanned_by_reason"].items())
+    not_scanned = f"Not scanned: {coverage['not_scanned_count']}"
+    lines.append(f"{not_scanned} ({reasons})" if reasons else not_scanned)
+    unchecked = ", ".join(f"{e['scope']} ({e['reason']})" for e in coverage["scopes_not_checked"])
+    lines.append(f"Scopes not checked: {unchecked}")
+    lines.append("By scope:")
+    header = ["SCOPE", "ROOTS", "SKILLS", *(s.upper() for s in STATUS_ORDER)]
+    rows = [header]
+    totals = {"roots": 0, "complete": 0, "skills": 0}
+    for scope, entry in counts["by_scope"].items():
+        rows.append(
+            _scope_cells(
+                scope, entry["roots"], entry["roots_complete"], entry["skills"], entry["by_status"]
+            )
+        )
+        totals["roots"] += entry["roots"]
+        totals["complete"] += entry["roots_complete"]
+        totals["skills"] += entry["skills"]
+    rows.append(
+        _scope_cells(
+            "total", totals["roots"], totals["complete"], totals["skills"], counts["by_status"]
+        )
+    )
+    lines += _columns(rows)
+    lines.append(
+        f"Same-name conflicts: {counts['conflicts']} "
+        f"({_plural(counts['skills_in_conflicts'], 'skill')})"
+    )
+    lines.append(f"Incomplete (over a limit, not converted): {counts['incomplete']}")
+    lines.append(f"Frontmatter problems: {counts['frontmatter_problems']}")
+    warnings = ", ".join(f"{k} {v}" for k, v in counts["warnings"].items())
+    lines.append(f"Warnings: {warnings or 'none'}")
+    lines.append(f"Generated by Scriptfy (excluded from conversion): {counts['generated']}")
+    lines.append(f"Excluded folders: {counts['excluded']}")
+    if data["report"] is not None:
+        saved = data["report"]
+        lines.append(f"Report saved: {saved['bytes']} bytes, sha256 {saved['sha256']}")
+    return lines
+
+
+def status_table(data: dict, title: str = "status") -> str:
+    """The summary as a table. ``title`` is ``status`` or ``inventory`` (after --output)."""
+    lines = [f"Scriptfy {title}  scan {data['scan_id']}", *_summary_lines(data, with_roots=True)]
+    return "\n".join(lines) + "\n"
+
+
+def inventory_table(report: dict) -> str:
+    """Every root with its skills, then what was excluded or not scanned, then the summary."""
+    conflicts: dict[str, list[tuple[str, str]]] = {}
+    for conflict in report["conflicts"]:
+        for member in conflict["members"]:
+            conflicts.setdefault(member["skill_id"], []).append(
+                (conflict["name"], member["resolution"])
+            )
+    lines = [f"Scriptfy inventory  scan {report['scan_id']}"]
+    for root in report["roots"]:
+        lines.append("")
+        lines.append("ROOT " + GAP.join(_root_cells(root)))
+        skills = [s for s in report["skills"] if s["root_id"] == root["root_id"]]
+        if skills:
+            rows = [["FOLDER", "STATUS", "INVOKE AS", "NOTES"]]
+            for skill in skills:
+                invoke = skill["invocation_name"]
+                rows.append(
+                    [
+                        escape(skill["relative_path"]),
+                        skill["status"],
+                        escape(invoke) if invoke is not None else "-",
+                        _notes(skill, conflicts),
+                    ]
+                )
+            lines += _columns(rows)
+    if report["excluded"]:
+        lines += ["", "Excluded (not skills):"]
+        lines += _columns(
+            [
+                [f"{e['root_id']}/{escape(e['relative_path'])}", f"excluded: {e['reason']}"]
+                for e in report["excluded"]
+            ]
+        )
+    not_scanned = report["coverage"]["not_scanned"]
+    if not_scanned:
+        lines += ["", "Not scanned (contents unknown):"]
+        rows = []
+        for entry in not_scanned:
+            where = entry["root_id"]
+            if entry["relative_path"] is not None:
+                where += "/" + escape(entry["relative_path"])
+            rows.append([where, f"not scanned: {entry['reason']}"])
+        lines += _columns(rows)
+    lines += ["", "A skill's ID is <ROOT>/<FOLDER>.", "", "Summary:"]
+    lines += _summary_lines(summary(report, None), with_roots=False)
+    return "\n".join(lines) + "\n"

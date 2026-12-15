@@ -1,0 +1,137 @@
+# STEP 01-04 テスト結果（2026-12-15）
+# 環境: macOS 26.6.2 x86_64、Python 3.12.13（~/.venvs/scriptfy）、pytest 9.2.0、ruff 0.17.7、PyYAML 6.0.5、git 2.50.1（/usr/bin/git）
+# 一時領域のパスは <base> に置き換えた。生ログ（junit.xml など）は公開リポジトリに載せない（一時パスを含むため）
+
+== A. 事前の確認
+既存のテスト: 269 passed（実装前）
+100件の fixture（gen/many-skills-100）を関数で走査: 1回 約0.07〜0.10秒、全体の JSON 57,295 バイト（16 KiB を超える）
+ユーザーの決定（開始時）: status は「棚卸しの要約」、派生 Skill は scriptfy.manifest.json で判定（acceptance.md）
+
+== B. RED（受入テストを先に書き、実装を git stash で外して実行。src/scriptfy/cli.py・inventory.py・schemas/ を退避、reporting.py を一時的に移動、実行後に戻して git status で一致を確認）
+35 failed, 30 passed in 6.15s
+  失敗の内訳: test_inventory_display 14、test_inventory_generated 7、test_inventory_quality 7、test_inventory_scope_safety 4、
+    test_inventory_cli 2（--format の既定・Skill の項目の並び。期待値を変えたもの）、test_inventory_output 1（要約の項目。期待値を広げたもの）
+  失敗の理由: invalid choice: 'status'（11）、invalid choice: 'table'（4）、KeyError: 'generated'（6）ほか
+  実装前に合格した新しいテスト 4件（ADR 0002 §1 によりミューテーションで確認。D 節）:
+    test_hundred_skills_meet_the_time_target（既存の走査がすでに速い）
+    test_same_fixture_elsewhere_differs_only_in_root_ids（既存の振る舞い）
+    test_scan_touches_only_the_named_roots[inventory_json_output]（01-03 の振る舞い）
+    test_snapshot_refuses_the_real_home_folder（テストの補助関数だけを確かめる。安全のためミューテーションしない。report.md 参照）
+  注: 最初の RED の実行（実装前）は、テストの不具合で実ホームを走査し止まったため中断した（C 節・report.md）。上はその修正後にやり直したもの
+
+== C. GREEN と途中の修正
+1. 品質・安全のテストが止まった（CPU 0%）: lsof で、テストのプロセスが実ホームの ~/Desktop の下のファイルを開いていることを確認し、自分が起動した pytest 2件とその親シェルを止めた。
+   原因: AT-0104-04 のテストが monkeypatch.undo()（conftest の一時 HOME も元に戻る）のあとに os.environ["HOME"] を snapshot していた。
+   影響: 実ホームのファイルを読んでハッシュを取った（メモリ上だけ。書き込み・出力・保存なし。ログに実ホームのパスがないことを grep で確認）。
+   修正: fixture の値 isolated_home を使う。snapshot に「実ホーム（pwd の値）とその上は読まない」ガードとテストを追加。
+2. スキーマのテスト 2件: スキーマを更新する前だったため失敗（想定どおり）-> スキーマを更新して合格
+3. 本文のテスト: fixture の本文の JSON の例（"status": "ok", など）が出力の JSON と一致 -> 本文を消した同じ fixture を対照として走査する形に直した（acceptance.md「実装中に変えたこと」2）
+4. ruff: 長い行 4件 -> ruff format と書き直し
+全体: 304 passed、skip 0
+
+== D. ミューテーション確認（1か所ずつ壊して関係するテストを実行し、元に戻す。最後にソースのバイト一致を確認）
+M01 time target (sleep 5.2 s per run): DETECTED (exit 1; 1 failed in 34.05s)
+M02 absolute path leaks into the report: DETECTED (exit 1; 1 failed in 0.25s)
+M03 scan lists the folder above the personal root: DETECTED (exit 1; 1 failed in 0.25s)
+M04 generated_by is not checked: DETECTED (exit 1; 1 failed in 0.19s)
+M05 broken manifest is not excluded: DETECTED (exit 1; 1 failed in 0.30s)
+M06 manifest in a subfolder counts: DETECTED (exit 1; 1 failed in 0.14s)
+M07 suffix warning checks the prefix: DETECTED (exit 1; 1 failed in 0.12s)
+M08 only Cc is escaped (bidi passes): DETECTED (exit 1; 1 failed in 0.17s)
+M09 backslash not escaped: DETECTED (exit 1; 1 failed in 0.16s)
+M10 wide characters counted as width 1: DETECTED (exit 1; 1 failed in 0.16s)
+M11 unscanned scope shown as 0: DETECTED (exit 1; 1 failed in 0.22s)
+M12 unscanned root shown with 0 skills: DETECTED (exit 1; 1 failed in 0.22s)
+M13 invalid plugin counted as complete: DETECTED (exit 1; 1 failed in 0.21s)
+M14 status prints the skill rows: DETECTED (exit 1; 1 failed in 0.17s)
+M15 16 KiB limit not enforced: DETECTED (exit 1; 1 failed in 0.60s)
+M16 body tail leaks into the description: DETECTED (exit 1; 1 failed in 0.39s)
+M17 skills in conflicts counted twice: DETECTED (exit 1; 1 failed in 0.20s)
+M18 frontmatter problems include not_parsed: DETECTED (exit 1; 1 failed in 0.44s)
+M19 description shown in the table: DETECTED (exit 1; 1 failed in 0.21s)
+restored byte-identical: True
+detected 19/19
+  1回目は 18/19。M18（読んでいない Skill を frontmatter の問題に数える）を検出できず -> AT-0104-05 に frontmatter_problems == 0 の確認を加えて、全件をやり直した（上が2回目）
+  ミューテーションしていないもの: snapshot の実ホームのガード（壊すと実ホームを読むため）
+
+== E. 性能（AT-0104-08、AT-15-01、N04）: python -m tests.perf_inventory
+{
+  "fixture": "gen/many-skills-100",
+  "command": "python -m scriptfy inventory --personal-root DIR --format json --output FILE",
+  "warmup_runs": 1,
+  "runs_seconds": [
+    0.2289,
+    0.2267,
+    0.2265,
+    0.2273,
+    0.2252
+  ],
+  "median_seconds": 0.2267,
+  "target_seconds": 5.0,
+  "passed": true,
+  "skills": 100,
+  "by_status": {
+    "ok": 100
+  },
+  "skill_md_bytes_each": 10240,
+  "environment": {
+    "os": "macOS-26.6.2-x86_64-i386-64bit",
+    "machine": "x86_64",
+    "python": "3.12.13",
+    "executable_is_venv": true
+  }
+}
+
+== F. 棚卸しレポート（fixture 全体＋存在しない --add-dir＋.claude/commands。標準出力と標準エラー）
+inventory の表: inventory-report.md を参照（exit=2、標準出力 5,876 バイト）
+status の表: 1,770 バイト、status の JSON: 2,526 バイト（exit=2。存在しない --add-dir のため）
+
+== G. 最終確認（すべて終了コードを個別に確認）
+pytest:
+  exit=0
+304 passed in 19.70s
+  skipped: 0
+  30 tests/integration/test_fixture_catalog.py
+  16 tests/integration/test_inventory_cli.py
+  21 tests/integration/test_inventory_contents.py
+  14 tests/integration/test_inventory_display.py
+   7 tests/integration/test_inventory_generated.py
+  13 tests/integration/test_inventory_output.py
+   9 tests/integration/test_inventory_quality.py
+  54 tests/integration/test_inventory_scopes.py
+   3 tests/integration/test_policy_documents.py
+  14 tests/integration/test_repo_hygiene.py
+   7 tests/security/test_fixture_safety.py
+  19 tests/security/test_inventory_reading.py
+   7 tests/security/test_inventory_safety.py
+   6 tests/security/test_inventory_scope_safety.py
+   9 tests/unit/test_cli.py
+   6 tests/unit/test_crosscheck.py
+  29 tests/unit/test_fixture_expectations.py
+  40 tests/unit/test_frontmatter.py
+ruff check:
+  exit=0
+ruff format --check:
+  exit=0
+pip check:
+No broken requirements found.
+  exit=0
+design docs sha256:
+9aa727b1c6f16c33
+e191d59a589de861
+fixtures vs FROZEN:
+  match 105
+personal identifiers in new/changed files:
+  grep done
+.claude dirs in repo:
+  done
+lingering processes:
+  なし（最初に止めた実行の親シェル 1件が残っていたため止めた。自分が起動したもの）
+  （識別子の grep は 0 件）
+
+== H. 実行していない試験
+- 実機（~/.claude/skills）での表・status の確認（実機の照合は 01-03 で許可を得て実施済み。この STEP では許可を求めていないため行っていない）
+- 1,000件を超える走査の性能（上限で止まることは確認。時間の目標は 100件のみ）
+- root ユーザーでの実行、Linux・Apple Silicon（実機なし）
+- 端末での表示の目視（エスケープと列の幅はテストで確認。端末ごとの全角文字の幅の違いは未確認）
+- 日本語の表示（F15。後の STEP）

@@ -1,11 +1,11 @@
 """Command-line entry point for Scriptfy.
 
-Implemented: ``--help``, ``--version`` (STEP 00-02) and ``inventory`` with JSON
-output for explicitly given roots (STEP 01-01 to 01-03; docs/specs/inventory.md).
-A report over 16 KiB is saved with ``--output FILE`` and only a summary is printed.
-Any other command is rejected with exit code 2, and output this version cannot
-produce stops with exit code 8, so that nothing unimplemented is ever reported
-as a success.
+Implemented: ``--help``, ``--version`` (STEP 00-02), ``inventory`` for explicitly
+given roots (STEP 01-01 to 01-03) and ``status``, its summary (STEP 01-04), each as a
+readable table (the default) or JSON (docs/specs/inventory.md). A report over 16 KiB
+is saved with ``inventory --output FILE`` and only a summary is printed.
+Any other command is rejected with exit code 2, and output larger than 16 KiB stops
+with exit code 8, so that nothing unimplemented or cut short is reported as a success.
 """
 
 import argparse
@@ -18,22 +18,14 @@ from collections.abc import Sequence
 from importlib.metadata import version
 from pathlib import Path
 
-from scriptfy import inventory
+from scriptfy import inventory, reporting
 
 EXIT_OK = 0
 EXIT_INPUT_ERROR = 2
 EXIT_UNSUPPORTED = 8
 STDOUT_LIMIT_BYTES = 16 * 1024  # design N05, ADR 0002 §6
 
-ROOT_MESSAGES = {
-    inventory.NOT_FOUND: "not found",
-    inventory.NOT_A_DIRECTORY: "not a directory",
-    inventory.UNREADABLE: "cannot be read (permission denied)",
-    inventory.SYMLINK: (
-        "its skills folder (.claude, .claude/skills or skills) is a symbolic link, "
-        "which is not followed"
-    ),
-}
+ROOT_MESSAGES = reporting.ROOT_MESSAGES
 
 
 class OutputError(Exception):
@@ -50,26 +42,18 @@ def build_parser() -> argparse.ArgumentParser:
         action="version",
         version=f"%(prog)s {version('scriptfy')}",
     )
-    commands = parser.add_subparsers(dest="command", metavar="COMMAND")
-    inv = commands.add_parser(
-        "inventory",
-        help="list the skills directly under the folders you name (read-only)",
-        description=(
-            "List the skills directly under the folders you name. Nothing else is scanned: "
-            "your home folder is never searched automatically. Skills are never run or changed."
-        ),
-    )
-    inv.add_argument(
+    roots = argparse.ArgumentParser(add_help=False)
+    roots.add_argument(
         "--personal-root",
         metavar="DIR",
         help="a personal skills folder, for example ~/.claude/skills",
     )
-    inv.add_argument(
+    roots.add_argument(
         "--project-root",
         metavar="DIR",
         help="a project folder; its .claude/skills folder is scanned",
     )
-    inv.add_argument(
+    roots.add_argument(
         "--add-dir",
         metavar="DIR",
         action="append",
@@ -77,22 +61,43 @@ def build_parser() -> argparse.ArgumentParser:
         help="a folder added to Claude Code with --add-dir; its .claude/skills is scanned "
         "(repeatable, in the order Claude Code was given them)",
     )
-    inv.add_argument(
+    roots.add_argument(
         "--plugin-root",
         metavar="DIR",
         action="append",
         default=[],
         help="a plugin folder; its skills folder is scanned (repeatable)",
     )
+    roots.add_argument(
+        "--format",
+        choices=["table", "json"],
+        default="table",
+        help="output format (default: table)",
+    )
+    commands = parser.add_subparsers(dest="command", metavar="COMMAND")
+    inv = commands.add_parser(
+        "inventory",
+        parents=[roots],
+        help="list the skills directly under the folders you name (read-only)",
+        description=(
+            "List the skills directly under the folders you name. Nothing else is scanned: "
+            "your home folder is never searched automatically. Skills are never run or changed."
+        ),
+    )
     inv.add_argument(
         "--output",
         metavar="FILE",
-        help="save the full report to FILE (a new file) and print only a summary",
+        help="save the full report to FILE (a new file, always JSON) and print only a summary",
     )
-    inv.add_argument(
-        "--format",
-        choices=["json"],
-        help="output format (required: only json is available in this version)",
+    commands.add_parser(
+        "status",
+        parents=[roots],
+        help="scan the folders you name and print only the counts (read-only, saves nothing)",
+        description=(
+            "Scan the folders you name like inventory does, and print only a summary: "
+            "counts by scope and status, same-name conflicts, incomplete skills, warnings "
+            "and coverage. Nothing is saved."
+        ),
     )
     return parser
 
@@ -137,30 +142,22 @@ def _save(target: Path, data: bytes) -> None:
         temporary.unlink()
 
 
-def _summary(report: dict, data: bytes) -> dict:
-    statuses: dict[str, int] = {}
-    for skill in report["skills"]:
-        statuses[skill["status"]] = statuses.get(skill["status"], 0) + 1
-    return {
-        "schema_version": report["schema_version"],
-        "scan_id": report["scan_id"],
-        "report": {"saved": True, "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()},
-        "roots": report["roots"],
-        "coverage": {
-            "status": report["coverage"]["status"],
-            "not_scanned_count": len(report["coverage"]["not_scanned"]),
-            "scopes_not_checked": report["coverage"]["scopes_not_checked"],
-        },
-        "counts": {
-            "skills": len(report["skills"]),
-            "by_status": dict(sorted(statuses.items())),
-            "conflicts": len(report["conflicts"]),
-            "excluded": len(report["excluded"]),
-        },
-    }
+def _too_large(command: str, what: str) -> int:
+    print(f"scriptfy {command}: {what}", file=sys.stderr)
+    return EXIT_UNSUPPORTED
 
 
-def run_inventory(args: argparse.Namespace) -> int:
+def _fits(text: str) -> bool:
+    return len(text.encode("utf-8")) <= STDOUT_LIMIT_BYTES
+
+
+def _json(data: dict) -> str:
+    return json.dumps(data, ensure_ascii=False) + "\n"
+
+
+def run_scan(args: argparse.Namespace) -> int:
+    """Run ``inventory`` or ``status``: both scan the same roots and differ in what they print."""
+    command = args.command
     roots = []
     if args.personal_root is not None:
         roots.append(inventory.personal_root(args.personal_root))
@@ -170,62 +167,65 @@ def run_inventory(args: argparse.Namespace) -> int:
     roots += [inventory.plugin_root(path) for path in args.plugin_root]
     if not roots:
         print(
-            "scriptfy inventory: error: no root given. Name a folder with --personal-root, "
+            f"scriptfy {command}: error: no root given. Name a folder with --personal-root, "
             "--project-root, --add-dir or --plugin-root; Scriptfy does not search your home "
             "folder by itself.",
             file=sys.stderr,
         )
         return EXIT_INPUT_ERROR
-    if args.format is None:
-        print(
-            "scriptfy inventory: table output is not supported yet; use --format json.",
-            file=sys.stderr,
-        )
-        return EXIT_UNSUPPORTED
-    target = Path(args.output) if args.output is not None else None
+    output = getattr(args, "output", None)
+    target = Path(output) if output is not None else None
     if target is not None:
         try:
             _check_output(target, roots)
         except OutputError as exc:
-            print(f"scriptfy inventory: error: --output {exc}.", file=sys.stderr)
+            print(f"scriptfy {command}: error: --output {exc}.", file=sys.stderr)
             return EXIT_INPUT_ERROR
 
     report = inventory.scan(roots)
-    text = json.dumps(report, ensure_ascii=False) + "\n"
-    if target is not None:
-        data = text.encode("utf-8")
+    as_table = args.format == "table"
+    if command == "status":
+        summary = reporting.summary(report, None)
+        text = reporting.status_table(summary) if as_table else _json(summary)
+        if not _fits(text):
+            return _too_large(command, "the summary is larger than 16 KiB; nothing was printed.")
+    elif target is not None:
+        data = _json(report).encode("utf-8")
         try:
             _save(target, data)
         except OutputError as exc:
-            print(f"scriptfy inventory: error: --output {exc}.", file=sys.stderr)
+            print(f"scriptfy {command}: error: --output {exc}.", file=sys.stderr)
             return EXIT_INPUT_ERROR
         except OSError as exc:
             print(
-                f"scriptfy inventory: error: --output could not be saved ({exc.strerror}).",
+                f"scriptfy {command}: error: --output could not be saved ({exc.strerror}).",
                 file=sys.stderr,
             )
             return EXIT_INPUT_ERROR
-        text = json.dumps(_summary(report, data), ensure_ascii=False) + "\n"
-        if len(text.encode("utf-8")) > STDOUT_LIMIT_BYTES:
-            print(
-                "scriptfy inventory: the report was saved, but even its summary is larger "
-                "than 16 KiB; read the saved file.",
-                file=sys.stderr,
+        saved = {"saved": True, "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()}
+        summary = reporting.summary(report, saved)
+        text = reporting.status_table(summary, "inventory") if as_table else _json(summary)
+        if not _fits(text):
+            return _too_large(
+                command,
+                "the report was saved, but even its summary is larger than 16 KiB; "
+                "read the saved file.",
             )
-            return EXIT_UNSUPPORTED
-    elif len(text.encode("utf-8")) > STDOUT_LIMIT_BYTES:
-        print(
-            f"scriptfy inventory: the report has {len(report['skills'])} entries and is larger "
-            "than 16 KiB. Use --output FILE to save it to a file and print a summary.",
-            file=sys.stderr,
-        )
-        return EXIT_UNSUPPORTED
+    else:
+        text = reporting.inventory_table(report) if as_table else _json(report)
+        if not _fits(text):
+            return _too_large(
+                command,
+                f"the report has {len(report['skills'])} entries and is larger than 16 KiB. "
+                "Use --output FILE to save it to a file and print a summary, or run "
+                "`scriptfy status` for the counts only.",
+            )
 
     sys.stdout.write(text)
     unscanned = inventory.unscanned_roots(report)
     for root in unscanned:
         print(
-            f"scriptfy inventory: error: {root['option']} ({root['root_id']}) "
+            f"scriptfy {command}: error: {root['option']} ({root['root_id']}) "
             f"{ROOT_MESSAGES[root['status']]}; it was not scanned.",
             file=sys.stderr,
         )
@@ -240,8 +240,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         print("scriptfy: error: no command given (try --help)", file=sys.stderr)
         return EXIT_INPUT_ERROR
     args = parser.parse_args(args_list)  # exits for --help, --version and bad arguments
-    if args.command == "inventory":
-        return run_inventory(args)
+    if args.command in ("inventory", "status"):
+        return run_scan(args)
     # An option was accepted without any command to run.
     parser.print_usage(sys.stderr)
     return EXIT_INPUT_ERROR

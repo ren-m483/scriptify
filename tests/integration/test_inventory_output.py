@@ -68,20 +68,30 @@ def test_output_saves_the_full_report_and_prints_a_summary(capsys, roots, out_di
         "sha256": hashlib.sha256(raw).hexdigest(),
     }
     assert summary["roots"] == report["roots"]
+    reasons: dict[str, int] = {}
+    for entry in report["coverage"]["not_scanned"]:
+        reasons[entry["reason"]] = reasons.get(entry["reason"], 0) + 1
     assert summary["coverage"] == {
         "status": report["coverage"]["status"],
         "not_scanned_count": len(report["coverage"]["not_scanned"]),
+        "not_scanned_by_reason": dict(sorted(reasons.items())),
         "scopes_not_checked": report["coverage"]["scopes_not_checked"],
     }
     statuses: dict[str, int] = {}
     for skill in report["skills"]:
         statuses[skill["status"]] = statuses.get(skill["status"], 0) + 1
-    assert summary["counts"] == {
+    # STEP 01-04 added more counts (AT-0104-11); the four checked here are unchanged.
+    counts = summary["counts"]
+    assert {key: counts[key] for key in ("skills", "by_status", "conflicts", "excluded")} == {
         "skills": len(report["skills"]),
         "by_status": dict(sorted(statuses.items())),
         "conflicts": len(report["conflicts"]),
         "excluded": len(report["excluded"]),
     }
+    assert list(counts) == [
+        "skills", "by_status", "by_scope", "conflicts", "skills_in_conflicts", "incomplete",
+        "frontmatter_problems", "warnings", "generated", "excluded",
+    ]  # fmt: skip
     assert len(report["skills"]) == 27  # 20 personal, 2 synced, 3 project, 1 added, 1 plugin
     stdout_text = json.dumps(summary, ensure_ascii=False)
     assert len(stdout_text.encode()) <= cli.STDOUT_LIMIT_BYTES

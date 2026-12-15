@@ -1,0 +1,31 @@
+{
+  "step": "01-04",
+  "date": "2026-12-15",
+  "os": {"name": "macOS", "version": "26.6.2", "arch": "x86_64"},
+  "python": {"version": "3.12.13", "venv": "~/.venvs/scriptfy"},
+  "tools": {"pytest": "9.2.0", "ruff": "0.17.7", "git": "2.50.1 (/usr/bin/git)"},
+  "runtime_dependencies": [
+    {"name": "PyYAML", "version": "6.0.5", "license": "MIT", "changed_in_this_step": false}
+  ],
+  "claude_code": {"version": "2.1.333", "used_in_this_step": false},
+  "docker": {"used_in_this_step": false},
+  "repository": "~/Projects/Scriptfy (outside iCloud, D-11)",
+  "design_documents_sha256_prefix": {
+    "docs/01_Scriptfy_設計書.md": "9aa727b1c6f16c33",
+    "docs/02_Scriptfy_実装計画書.md": "e191d59a589de861"
+  },
+  "fixtures": {"files_frozen": 105, "unchanged": true},
+  "performance_measurement": {
+    "fixture": "gen/many-skills-100",
+    "path": "new process: python -m scriptfy inventory --format json --output FILE",
+    "warmup_runs": 1,
+    "measured_runs": 5,
+    "median_seconds": 0.2267,
+    "target_seconds": 5.0
+  },
+  "tests_run_as_root": false,
+  "user_skills_read": "no (no real check in this step)",
+  "user_home_read_by_mistake": "yes: one test read files under the real home folder (read-only, hashed in memory, nothing written or logged) before it was stopped; see report.md",
+  "user_claude_config_written": false,
+  "network_used": "none"
+}

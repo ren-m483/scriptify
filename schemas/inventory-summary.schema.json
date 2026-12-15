@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "scriptfy/inventory-summary.schema.json",
   "title": "Scriptfy inventory summary (schema_version 1)",
-  "description": "What `scriptfy inventory --format json --output FILE` prints after saving the full report to FILE. See docs/specs/inventory.md.",
+  "description": "What `scriptfy status --format json` prints, and what `scriptfy inventory --format json --output FILE` prints after saving the full report to FILE (then `report` is set; for status it is null). See docs/specs/inventory.md.",
   "type": "object",
   "additionalProperties": false,
   "required": ["schema_version", "scan_id", "report", "roots", "coverage", "counts"],
@@ -10,7 +10,7 @@
     "schema_version": {"const": 1},
     "scan_id": {"type": "string", "pattern": "^[0-9a-f]{32}$"},
     "report": {
-      "type": "object",
+      "type": ["object", "null"],
       "additionalProperties": false,
       "required": ["saved", "bytes", "sha256"],
       "properties": {
@@ -23,33 +23,89 @@
     "coverage": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["status", "not_scanned_count", "scopes_not_checked"],
+      "required": ["status", "not_scanned_count", "not_scanned_by_reason", "scopes_not_checked"],
       "properties": {
         "status": {"enum": ["complete", "incomplete"]},
         "not_scanned_count": {"type": "integer", "minimum": 0},
+        "not_scanned_by_reason": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "hidden_directory": {"type": "integer", "minimum": 1},
+            "scan_limit": {"type": "integer", "minimum": 1},
+            "symlink": {"type": "integer", "minimum": 1},
+            "directory_unreadable": {"type": "integer", "minimum": 1},
+            "legacy_commands_not_supported": {"type": "integer", "minimum": 1},
+            "custom_skill_paths_not_supported": {"type": "integer", "minimum": 1},
+            "single_skill_plugin_not_supported": {"type": "integer", "minimum": 1}
+          }
+        },
         "scopes_not_checked": {"$ref": "inventory.schema.json#/$defs/scopes_not_checked"}
       }
     },
     "counts": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["skills", "by_status", "conflicts", "excluded"],
+      "required": ["skills", "by_status", "by_scope", "conflicts", "skills_in_conflicts",
+        "incomplete", "frontmatter_problems", "warnings", "generated", "excluded"],
       "properties": {
         "skills": {"type": "integer", "minimum": 0},
-        "by_status": {
+        "by_status": {"$ref": "#/$defs/by_status"},
+        "by_scope": {
           "type": "object",
           "additionalProperties": false,
           "properties": {
-            "empty": {"type": "integer", "minimum": 1},
-            "incomplete": {"type": "integer", "minimum": 1},
-            "missing": {"type": "integer", "minimum": 1},
-            "ok": {"type": "integer", "minimum": 1},
-            "rejected": {"type": "integer", "minimum": 1},
-            "unreadable": {"type": "integer", "minimum": 1}
+            "personal": {"$ref": "#/$defs/scope_counts"},
+            "synced": {"$ref": "#/$defs/scope_counts"},
+            "project": {"$ref": "#/$defs/scope_counts"},
+            "added": {"$ref": "#/$defs/scope_counts"},
+            "plugin": {"$ref": "#/$defs/scope_counts"}
           }
         },
         "conflicts": {"type": "integer", "minimum": 0},
+        "skills_in_conflicts": {"type": "integer", "minimum": 0},
+        "incomplete": {"type": "integer", "minimum": 0},
+        "frontmatter_problems": {"type": "integer", "minimum": 0},
+        "warnings": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "frontmatter": {"type": "integer", "minimum": 1},
+            "dynamic_command": {"type": "integer", "minimum": 1},
+            "hooks": {"type": "integer", "minimum": 1},
+            "broad_allowed_tools": {"type": "integer", "minimum": 1},
+            "instruction_in_filename": {"type": "integer", "minimum": 1},
+            "hardlink": {"type": "integer", "minimum": 1},
+            "scriptfy_suffix_without_manifest": {"type": "integer", "minimum": 1}
+          }
+        },
+        "generated": {"type": "integer", "minimum": 0},
         "excluded": {"type": "integer", "minimum": 0}
+      }
+    }
+  },
+  "$defs": {
+    "by_status": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "empty": {"type": "integer", "minimum": 1},
+        "incomplete": {"type": "integer", "minimum": 1},
+        "missing": {"type": "integer", "minimum": 1},
+        "ok": {"type": "integer", "minimum": 1},
+        "rejected": {"type": "integer", "minimum": 1},
+        "unreadable": {"type": "integer", "minimum": 1}
+      }
+    },
+    "scope_counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["roots", "roots_complete", "skills", "by_status"],
+      "properties": {
+        "roots": {"type": "integer", "minimum": 1},
+        "roots_complete": {"type": "integer", "minimum": 0},
+        "skills": {"type": "integer", "minimum": 0},
+        "by_status": {"$ref": "#/$defs/by_status"}
       }
     }
   }

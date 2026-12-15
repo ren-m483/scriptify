@@ -1,4 +1,4 @@
-"""Inventory the skills directly under explicitly given roots (STEP 01-01 to 01-03).
+"""Inventory the skills directly under explicitly given roots (STEP 01-01 to 01-04).
 
 Nothing is scanned unless the caller names a root: there is no automatic search
 of the home directory. Nothing is ever written, run or followed: symbolic links
@@ -13,6 +13,11 @@ Scopes (STEP 01-03): personal (with the claude.ai synced buckets inside it),
 project, added directories (``--add-dir``) and named plugin roots. Same-name skills
 are reported as conflicts with Claude Code's documented precedence; nothing is
 silently picked. Scopes that are not checked are listed, never reported as empty.
+
+Skills that Scriptfy generated (STEP 01-04) carry ``scriptfy.manifest.json`` in their
+folder. They are marked ``generated`` and excluded from conversion, even when the
+manifest is broken: excluding is the safe side. A name ending in ``-scriptfy`` without
+that file only warns.
 
 Not collected yet (``NOT_COLLECTED``): origin, license and evidence other than the
 synced manifest (STEP 02-01). They are named instead of being guessed.
@@ -44,6 +49,9 @@ SYNCED_PREFIX = "anthropic-skills"
 MANIFEST_FILE = "manifest.json"
 PLUGIN_MANIFEST = (".claude-plugin", "plugin.json")
 MANIFEST_MAX_BYTES = 1024 * 1024  # not in ADR 0002 §6; proposed in STEP 01-03
+# Written by Scriptfy into every skill it generates (design §16 "manifest", STEP 01-04).
+GENERATED_MANIFEST = "scriptfy.manifest.json"
+GENERATED_SUFFIX = "-scriptfy"  # design §9.1 derived names: <name>-scriptfy
 NOT_COLLECTED = ["origin", "license", "evidence_other_than_manifests"]
 
 SCOPE_ORDER = ["personal", "synced", "project", "added", "plugin"]
@@ -76,6 +84,7 @@ WARNING_ORDER = [
     "broad_allowed_tools",
     "instruction_in_filename",
     "hardlink",
+    "scriptfy_suffix_without_manifest",
 ]
 DYNAMIC_COMMAND = re.compile(rb"!`[^`\n]*`")  # Claude Code runs !`cmd` before sending
 BROAD_TOOL = re.compile(r"\*|Bash(?:\(\s*(?:\*|:\*)?\s*\))?")
@@ -345,7 +354,10 @@ def _name_warning(paths) -> bool:
     return False
 
 
-def _warnings(fm: frontmatter.Frontmatter | None, skill_md: bytes | None, files, stats) -> list:
+def _warnings(
+    fm: frontmatter.Frontmatter | None, skill_md: bytes | None, files, stats, names
+) -> list:
+    """Warnings for one skill. ``names`` are its folder name and the name it is called by."""
     found = set()
     if fm is not None and fm.status != "valid":
         found.add("frontmatter")
@@ -362,7 +374,29 @@ def _warnings(fm: frontmatter.Frontmatter | None, skill_md: bytes | None, files,
             found.add("instruction_in_filename")
         if any(stats[rel].st_nlink > 1 for rel in files):
             found.add("hardlink")
+        if GENERATED_MANIFEST not in files and any(
+            n is not None and n.endswith(GENERATED_SUFFIX) for n in names
+        ):
+            found.add("scriptfy_suffix_without_manifest")
     return [w for w in WARNING_ORDER if w in found]
+
+
+def _generated(files, manifest: bytes | None) -> dict | None:
+    """``{"by": "scriptfy", "manifest_status": ...}`` for a generated skill, else None.
+
+    ``manifest`` is the content read for the hash, or None when the skill was not read.
+    """
+    if GENERATED_MANIFEST not in files:
+        return None
+    if manifest is None:
+        status = "not_read"
+    elif len(manifest) > MANIFEST_MAX_BYTES:
+        status = "too_large"
+    else:
+        parsed, value = _parse_json(manifest)
+        ok = parsed == "ok" and isinstance(value, dict) and value.get("generated_by") == "scriptfy"
+        status = "ok" if ok else "invalid"
+    return {"by": "scriptfy", "manifest_status": status}
 
 
 def _inspect(skill_dir: Path, dir_name: str) -> dict:
@@ -384,16 +418,24 @@ def _inspect(skill_dir: Path, dir_name: str) -> dict:
     elif listing["total_bytes"] > LIMITS["skill_bytes"]:
         limit = "skill_too_large"
     if limit is not None:  # never read: the skill is incomplete
-        warnings = _warnings(None, None, listing["files"], files)
-        return {"status": "incomplete", "reason": limit, "warnings": warnings} | listing
+        warnings = _warnings(None, None, listing["files"], files, [dir_name])
+        generated = _generated(files, None)
+        return {
+            "status": "incomplete",
+            "reason": limit,
+            "warnings": warnings,
+            "generated": generated,
+        } | listing
 
-    digests, skill_md = {}, b""
+    digests, skill_md, manifest = {}, b"", None
     try:
         for rel in listing["files"]:
             data = _read_file(skill_dir / rel, files[rel])
             digests[rel] = hashlib.sha256(data).hexdigest()
             if rel == SKILL_FILE:
                 skill_md = data
+            elif rel == GENERATED_MANIFEST:
+                manifest = data
         again = _walk(skill_dir)
     except _Stop as stop:
         if stop.reason in ("symlink", "special_file", "too_many_files"):
@@ -406,13 +448,15 @@ def _inspect(skill_dir: Path, dir_name: str) -> dict:
 
     fm = frontmatter.parse(skill_md, dir_name)
     executable = {rel: bool(files[rel].st_mode & 0o111) for rel in files}
+    base = _declared_name(fm, dir_name)
     return {
-        "_base": _declared_name(fm, dir_name),
+        "_base": base,
         "name": fm.name,
         "description": fm.description,
         "frontmatter": {"status": fm.status, "problems": fm.problems},
-        "warnings": _warnings(fm, skill_md, listing["files"], files),
+        "warnings": _warnings(fm, skill_md, listing["files"], files, [dir_name, base]),
         "content_hash": content_hash(digests, executable),
+        "generated": _generated(files, manifest),
     } | listing
 
 
@@ -452,6 +496,8 @@ def _skill(rid: str, scope: str, rel: str, status: str, reason: str | None, **fi
         "invocation_name": fields.get("invocation_name"),
         "same_name_candidates": [],
         "evidence": [],
+        "generated": fields.get("generated"),
+        "conversion_exclusion": "generated" if fields.get("generated") else None,
     }
 
 
@@ -499,6 +545,11 @@ def _read_json(path: Path) -> tuple[str, object]:
         raw = _read_file(path, st)
     except _Stop as stop:
         return ("unreadable" if stop.status == "unreadable" else "rejected"), None
+    return _parse_json(raw)
+
+
+def _parse_json(raw: bytes) -> tuple[str, object]:
+    """Parse UTF-8 JSON with no duplicate keys and no NaN/Infinity. Return (status, value)."""
     try:
         value = json.loads(
             raw.decode("utf-8"),

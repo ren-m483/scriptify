@@ -64,24 +64,46 @@ def _inside(path: str, folder: str) -> bool:
     return path == folder or path.startswith(folder + os.sep)
 
 
-def test_scan_touches_only_the_named_roots(capsys, monkeypatch, layout):
+# STEP 01-04 (AT-0104-04): the same check for the table and for `status`.
+COMMANDS = {
+    "inventory_json_output": ["inventory", "--format", "json", "--output", "{out}/report.json"],
+    "inventory_table": ["inventory", "--format", "table"],
+    "inventory_table_output": ["inventory", "--output", "{out}/report.json"],
+    "status_table": ["status"],
+    "status_json": ["status", "--format", "json"],
+}
+
+
+@pytest.mark.parametrize("command", list(COMMANDS))
+def test_scan_touches_only_the_named_roots(capsys, monkeypatch, layout, command, isolated_home):
     before = {key: snapshot(layout[key]) for key in ("personal", "project", "added", "plugin")}
+    base_before = snapshot(layout["base"])
+    # Use the fixture value, never os.environ["HOME"]: monkeypatch.undo() below also undoes
+    # the temporary HOME, and the real home must never be read (found in STEP 01-04).
+    assert Path(os.environ["HOME"]) == isolated_home
+    home_before = snapshot(isolated_home)
+    words = [w.replace("{out}", str(layout["out"])) for w in COMMANDS[command]]
     calls: list[tuple[str, str]] = []
     _record(monkeypatch, calls)
     code = cli.main(
         [
-            "inventory",
+            words[0],
             "--personal-root", str(layout["personal"]),
             "--project-root", str(layout["project"]),
             "--add-dir", str(layout["added"]),
             "--plugin-root", str(layout["plugin"]),
-            "--format", "json",
-            "--output", str(layout["out"] / "report.json"),
+            *words[1:],
         ]
     )  # fmt: skip
     monkeypatch.undo()
     capsys.readouterr()
     assert code == 0
+    created = set(snapshot(layout["base"])) - set(base_before)
+    if "--output" in words:
+        assert created == {"out/report.json"}
+    else:
+        assert created == set()  # nothing is saved anywhere
+    assert snapshot(isolated_home) == home_before
 
     base = _variants(layout["base"])
     allowed_inside = [
@@ -125,3 +147,12 @@ def test_scan_touches_only_the_named_roots(capsys, monkeypatch, layout):
     commands = _variants(layout["project"] / ".claude" / "commands" / "cmd.md")
     assert not [p for _, p in touched if p in commands]
     assert {key: snapshot(layout[key]) for key in before} == before
+
+
+def test_snapshot_refuses_the_real_home_folder():
+    # The guard raises before anything is listed or read.
+    from tests.inventory_helpers import REAL_HOME
+
+    for folder in (REAL_HOME, REAL_HOME.parent):
+        with pytest.raises(AssertionError, match="real home"):
+            snapshot(folder)

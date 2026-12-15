@@ -142,7 +142,7 @@
       "required": [
         "skill_id", "root_id", "scope", "relative_path", "status", "reason", "name", "description",
         "frontmatter", "warnings", "files", "file_count", "total_bytes", "content_hash",
-        "invocation_name", "same_name_candidates", "evidence"
+        "invocation_name", "same_name_candidates", "evidence", "generated", "conversion_exclusion"
       ],
       "properties": {
         "skill_id": {"type": "string"},
@@ -178,7 +178,7 @@
         "warnings": {
           "type": "array",
           "items": {"enum": ["frontmatter", "dynamic_command", "hooks", "broad_allowed_tools",
-            "instruction_in_filename", "hardlink"]}
+            "instruction_in_filename", "hardlink", "scriptfy_suffix_without_manifest"]}
         },
         "files": {"type": ["array", "null"], "items": {"$ref": "#/$defs/relative_file"}},
         "file_count": {"type": ["integer", "null"], "minimum": 0},
@@ -197,7 +197,18 @@
               "source": {"type": "string"}
             }
           }
-        }
+        },
+        "generated": {
+          "description": "Set when the skill folder holds scriptfy.manifest.json (STEP 01-04).",
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "required": ["by", "manifest_status"],
+          "properties": {
+            "by": {"const": "scriptfy"},
+            "manifest_status": {"enum": ["ok", "invalid", "too_large", "not_read"]}
+          }
+        },
+        "conversion_exclusion": {"enum": ["generated", null]}
       }
     }
   }

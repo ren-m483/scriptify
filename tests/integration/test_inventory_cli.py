@@ -12,6 +12,7 @@ from pathlib import Path
 
 import pytest
 
+from scriptfy import cli
 from tests import fixturelib
 from tests.inventory_helpers import (
     by_path,
@@ -281,6 +282,8 @@ def test_json_contract_and_no_absolute_paths(saved, tmp_path, personal_root, pro
             "invocation_name",
             "same_name_candidates",
             "evidence",
+            "generated",  # STEP 01-04 (AT-0104-02)
+            "conversion_exclusion",
         ]
     assert [r["option"] for r in data["roots"]] == [
         "--personal-root",
@@ -336,11 +339,14 @@ def test_entry_point_prints_json_only_on_stdout(tmp_path):
 # --- AT-0101-14 (unsupported output)
 
 
-def test_missing_format_is_unsupported_exit_8(capsys, project):
-    code, data, out, err = run_inventory(capsys, "--project-root", str(project))
-    assert code == 8
-    assert out == ""
-    assert "table output is not supported yet" in err
+def test_missing_format_prints_the_table(capsys, project):
+    # Until STEP 01-04 this was exit code 8 ("table output is not supported yet").
+    # The table is now the default (docs/evidence/STEP-01-04/acceptance.md, AT-0104-11).
+    code = cli.main(["inventory", "--project-root", str(project)])
+    out, err = capsys.readouterr()
+    assert code == 0, err
+    assert out.startswith("Scriptfy inventory  scan ")
+    assert "table output is not supported yet" not in err
 
 
 def test_output_over_16_kib_is_unsupported_exit_8(capsys, tmp_path):
