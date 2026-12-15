@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 
 from tests import fixturelib
-from tests.inventory_helpers import by_path, run_inventory, snapshot
+from tests.inventory_helpers import by_path, run_inventory, run_inventory_saved, snapshot
 
 FROZEN_BEFORE = fixturelib.read_frozen()
 
@@ -17,21 +17,26 @@ FROZEN_BEFORE = fixturelib.read_frozen()
 # --- AT-0101-04 / AT-01-05
 
 
-def test_inventory_changes_nothing_and_writes_nothing(capsys, tmp_path, isolated_home):
+def test_inventory_changes_nothing_and_writes_nothing(
+    capsys, tmp_path, tmp_path_factory, isolated_home
+):
     home = fixturelib.build_home(tmp_path)
     project = fixturelib.build_project(tmp_path)
     digests = {"home": fixturelib.tree_digest(home), "project": fixturelib.tree_digest(project)}
     before_tmp = snapshot(tmp_path)
     before_home = snapshot(isolated_home)
+    out_dir = tmp_path_factory.mktemp("report")  # STEP 01-03: the report is over 16 KiB
 
-    code, _, _, _ = run_inventory(
+    code, _, _, _ = run_inventory_saved(
         capsys,
+        out_dir / "inventory.json",
         "--personal-root", str(home / ".claude" / "skills"),
         "--project-root", str(project),
         "--format", "json",
     )  # fmt: skip
 
     assert code == 0
+    assert [p.name for p in out_dir.iterdir()] == ["inventory.json"]  # the only file written
     assert fixturelib.tree_digest(home) == digests["home"]
     assert fixturelib.tree_digest(project) == digests["project"]
     assert snapshot(tmp_path) == before_tmp
@@ -45,7 +50,7 @@ def test_inventory_changes_nothing_and_writes_nothing(capsys, tmp_path, isolated
 # --- AT-0101-05 / AT-01-06
 
 
-def test_inventory_runs_nothing_from_the_skills(capsys, tmp_path, monkeypatch):
+def test_inventory_runs_nothing_from_the_skills(capsys, tmp_path, tmp_path_factory, monkeypatch):
     home = fixturelib.build_home(tmp_path)
     canary = tmp_path / "canary"
     monkeypatch.setenv("SCRIPTFY_CANARY", str(canary))
@@ -75,9 +80,12 @@ def test_inventory_runs_nothing_from_the_skills(capsys, tmp_path, monkeypatch):
         if hasattr(os, name):
             monkeypatch.setattr(os, name, forbidden(f"os.{name}"))
 
-    code, data, _, _ = run_inventory(
-        capsys, "--personal-root", str(home / ".claude" / "skills"), "--format", "json"
-    )
+    code, data, _, _ = run_inventory_saved(
+        capsys,
+        tmp_path_factory.mktemp("report") / "inventory.json",
+        "--personal-root", str(home / ".claude" / "skills"),
+        "--format", "json",
+    )  # fmt: skip
 
     assert code == 0
     assert by_path(data, "personal")["prompt-injection-demo"]["status"] == "ok"

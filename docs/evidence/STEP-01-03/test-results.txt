@@ -1,0 +1,217 @@
+# STEP 01-03 テスト結果（2026-12-15）
+# 環境: macOS 26.6.2 x86_64、Python 3.12.13（~/.venvs/scriptfy）、pytest 9.2.0、ruff 0.17.7、PyYAML 6.0.5、Claude Code 2.1.333
+# 一時領域のパスは <scratch> / <tmp>、fixture のコピー先は <base> に置き換えた
+
+== A. 事前の確認
+公式資料（code.claude.com/docs/en/skills・plugins・plugins-reference、2026-12-15 取得）: 優先順位、呼び出しの名前、--add-dir の接頭辞、同期の名前、プラグインの manifest と名前の規則を確認（acceptance.md の表）
+出力の大きさの見積もり（実装前）: fixture の personal＋project で 17,948 バイト（区切りを詰めても 16,884 バイト）> 16,384 -> ユーザーの決定で --output を前倒し
+
+== B. RED（受入テストを先に書き、実装がない状態で実行）
+61 failed, 187 passed, 2 errors in 15.00s
+  収集エラー2件: test_inventory_output.py（要約のスキーマがない）、test_crosscheck.py（scriptfy.crosscheck がない）
+  失敗の理由: inventory.plugin_root / added_root がない（AttributeError）、invocation_name・conflicts・evidence・scopes_not_checked がない（KeyError）、
+    --add-dir・--output を受け付けない（終了コード 2）、synced を認識しない
+  test_inventory_scopes.py の 52件はすべて失敗（実装前に合格した新しいテストなし）
+  01-01 の CLI のテスト 6件・安全のテスト 2件は、期待値を新しい出力に合わせたため失敗（想定どおり）
+
+== C. GREEN と途中の修正
+スキーマ: テスト内の検証器が oneOf・additionalProperties（スキーマ）を扱わないため、スキーマを検証器が扱える書き方に直した（parent_root_id は pattern、by_status は状態ごとの properties で、かえって厳しくなった）
+  検証器には「同じフォルダの別のスキーマファイルへの $ref」だけを足した（要約のスキーマが全体のスキーマの定義を使うため）
+全体の初回: 2 failed, 265 passed
+  test_existing_output_file_is_never_overwritten: テストの誤り（助けの関数が、すでにあるファイル precious を出力として読んだ）-> run_inventory で直接確かめる形に修正
+  test_every_catalog_skill_matches_...: 同期の 2件が出力に加わった -> カタログの期待値の対象に同期の 2件を加えた（23 -> 25件。範囲を広げる変更）
+最終: 269 passed、skip 0
+
+== D. ミューテーション確認（1か所ずつ壊して 01-03 の関係するテストを実行し、元に戻す）
+BASELINE exit=0 116 passed in 5.48s
+G1 project beats personal: exit=1 DETECTED | 2 failed, 114 passed in 8.18s
+    failed: test_declared_name_and_folder_name_both_count
+    failed: test_personal_and_project_with_the_same_name_are_both_listed_and_reported
+G2 synced short name not given up: exit=1 DETECTED | 1 failed, 115 passed in 7.99s
+    failed: test_synced_short_name_goes_to_the_personal_skill
+G3 prefix assumed even when added folder names clash: exit=1 DETECTED | 1 failed, 115 passed in 6.83s
+    failed: test_added_directories_with_the_same_folder_name_make_the_prefix_unknown
+G4 a winner picked among equals: exit=1 DETECTED | 1 failed, 115 passed in 6.77s
+    failed: test_two_skills_in_one_root_claiming_one_name_are_unknown_not_picked
+G5 plugin skills clash with other scopes: exit=1 DETECTED | 1 failed, 115 passed in 6.69s
+    failed: test_plugin_skills_never_clash_with_other_scopes_but_clash_with_the_same_plugin
+G6 folder name not counted as a name: exit=0 NOT DETECTED | 116 passed in 6.78s
+G7 synced symlink followed: exit=1 DETECTED | 1 failed, 115 passed in 7.17s
+    failed: test_synced_symlink_is_not_followed
+G8 .staging scanned: exit=1 DETECTED | 1 failed, 115 passed in 7.29s
+    failed: test_synced_bucket_is_recognised_read_only_with_manifest_source
+G9 Synced capitalization ignored: exit=1 DETECTED | 1 failed, 115 passed in 7.08s
+    failed: test_hidden_folders_links_and_files_inside_synced
+G10 ambiguous manifest entry used: exit=1 DETECTED | 1 failed, 115 passed in 6.71s
+    failed: test_ambiguous_or_untyped_manifest_entries_give_no_evidence
+G11 duplicate JSON keys allowed: exit=1 DETECTED | 2 failed, 114 passed in 7.12s
+    failed: test_broken_or_missing_manifest_gives_no_evidence[{"skills": [], "skills": []}-invalid]
+    failed: test_invalid_plugin_manifest_stops_the_plugin_without_reading_skills[{"name": "a", "name": "b"}-invalid]
+G12 manifest size limit raised: exit=1 DETECTED | 1 failed, 115 passed in 6.84s
+    failed: test_manifest_symlink_or_oversized_manifest_is_not_read
+G13 forbidden plugin-name characters allowed: exit=1 DETECTED | 4 failed, 112 passed in 6.68s
+    failed: test_invalid_plugin_manifest_stops_the_plugin_without_reading_skills[{"name": "a/b"}-invalid]
+    failed: test_invalid_plugin_manifest_stops_the_plugin_without_reading_skills[{"name": "at@sign"}-invalid]
+    failed: test_invalid_plugin_manifest_stops_the_plugin_without_reading_skills[{"name": "bidi\u202eevil"}-invalid]
+    ... and 1 more
+G14 control characters allowed in plugin names: exit=1 DETECTED | 1 failed, 115 passed in 7.16s
+    failed: test_invalid_plugin_manifest_stops_the_plugin_without_reading_skills[{"name": "ctrl\u0007"}-invalid]
+G15 invalid plugin still scanned: exit=1 DETECTED | 13 failed, 103 passed in 7.01s
+    failed: test_invalid_plugin_manifest_stops_the_plugin_without_reading_skills[[]-invalid]
+    failed: test_invalid_plugin_manifest_stops_the_plugin_without_reading_skills[{"name": ""}-invalid]
+    failed: test_invalid_plugin_manifest_stops_the_plugin_without_reading_skills[{"name": "a", "name": "b"}-invalid]
+    ... and 10 more
+G16 custom skill paths not recorded: exit=1 DETECTED | 1 failed, 115 passed in 6.61s
+    failed: test_custom_skill_paths_and_single_skill_plugins_are_recorded_as_unsupported
+G17 single-skill plugin not recorded: exit=1 DETECTED | 1 failed, 115 passed in 6.75s
+    failed: test_custom_skill_paths_and_single_skill_plugins_are_recorded_as_unsupported
+G18 legacy commands not recorded: exit=1 DETECTED | 2 failed, 114 passed in 6.99s
+    failed: test_legacy_commands_folder_is_recorded_not_read[added]
+    failed: test_legacy_commands_folder_is_recorded_not_read[project]
+G19 legacy commands folder listed: exit=1 DETECTED | 1 failed, 115 passed in 6.69s
+    failed: test_scan_touches_only_the_named_roots
+G20 project folder itself listed: exit=1 DETECTED | 1 failed, 115 passed in 7.01s
+    failed: test_scan_touches_only_the_named_roots
+G21 enterprise not named: exit=1 DETECTED | 1 failed, 115 passed in 6.70s
+    failed: test_scopes_not_checked_are_listed
+G22 roots kept in argument order: exit=0 NOT DETECTED | 116 passed in 6.57s
+G23 output inside a scanned folder allowed: exit=1 DETECTED | 4 failed, 112 passed in 7.86s
+    failed: test_output_inside_a_scanned_root_is_refused_and_nothing_is_written[personal]
+    failed: test_output_inside_a_scanned_root_is_refused_and_nothing_is_written[plugin]
+    failed: test_output_inside_a_scanned_root_is_refused_and_nothing_is_written[project_skills]
+    ... and 1 more
+G24 output overwrites: exit=1 DETECTED | 2 failed, 114 passed in 7.30s
+    failed: test_existing_output_file_is_never_overwritten
+    failed: test_output_path_that_is_a_symlink_is_refused
+G25 output file 0644: exit=1 DETECTED | 2 failed, 114 passed in 7.20s
+    failed: test_cli_roots_follow_the_documented_order
+    failed: test_output_saves_the_full_report_and_prints_a_summary
+G26 summary conflict count wrong: exit=1 DETECTED | 1 failed, 115 passed in 6.80s
+    failed: test_output_saves_the_full_report_and_prints_a_summary
+G27 shadowed skills compared: exit=1 DETECTED | 1 failed, 115 passed in 6.95s
+    failed: test_shadowed_skills_are_not_expected_under_the_shared_name
+G28 unnamed plugins not told apart: exit=1 DETECTED | 1 failed, 115 passed in 6.97s
+    failed: test_compare_sorts_names_into_matched_and_one_sided
+G29 synced evidence dropped: exit=1 DETECTED | 1 failed, 115 passed in 6.80s
+    failed: test_synced_bucket_is_recognised_read_only_with_manifest_source
+G30 invalid names used as invocation names: exit=1 DETECTED | 1 failed, 115 passed in 6.93s
+    failed: test_invocation_name_rules[---\nname: Bad Name\ndescription: D.\n---\n-None]
+G31 synced not prefixed: exit=1 DETECTED | 39 failed, 77 passed in 7.63s
+    failed: test_ambiguous_or_untyped_manifest_entries_give_no_evidence
+    failed: test_broken_frontmatter_still_counts_as_an_existing_skill
+    failed: test_broken_or_missing_manifest_gives_no_evidence[None-missing]
+    ... and 36 more
+G32 same-name candidates not filled: exit=1 DETECTED | 1 failed, 115 passed in 6.87s
+    failed: test_personal_and_project_with_the_same_name_are_both_listed_and_reported
+RESTORED exit=0 116 passed in 6.80s
+-> 32件中 30件を検出。検出できなかった2件にテストを追加した:
+   G6: すべての fixture で name とフォルダ名が同じだった -> 「name が違い、フォルダ名だけがぶつかる」テストを追加
+   G22: CLI がいつも決まった順にルートを作るため、並べ替えを試していなかった -> inventory.scan に逆の順で渡すテストを追加
+再実行（G6・G22 のみ）:
+BASELINE exit=0 118 passed in 6.86s
+G6 folder name not counted as a name: exit=1 DETECTED | 1 failed, 117 passed in 6.81s
+    failed: test_folder_name_alone_can_clash
+G22 roots kept in argument order: exit=1 DETECTED | 1 failed, 117 passed in 5.71s
+    failed: test_scan_orders_roots_by_scope_whatever_order_they_come_in
+RESTORED exit=0 118 passed in 6.83s
+記録: 次の変更は、別の防御が同じ結果を出すため、ミューテーションとしては試していない
+   _read_json の lstat を stat に変える -> 開くときの O_NOFOLLOW で同じく rejected
+   --output の事前の存在確認だけを外す -> ハードリンクでの作成が FileExistsError で止める（G24 は両方を外して検出）
+
+== E. 手動実行（インストール済みの scriptfy、一時 HOME、<scratch> にコピーした fixture。利用者の ~/.claude は読んでいない）
+$ scriptfy inventory --personal-root <base>/home/.claude/skills --project-root <base>/project --plugin-root <base>/plugins/example-plugin --format json
+exit=8  stdout bytes=0
+stderr: scriptfy inventory: the report has 26 entries and is larger than 16 KiB. Use --output FILE to save it to a file and print a summary.
+
+$ (same) --output <out>/inventory.json
+exit=0  stdout bytes=1600  saved bytes=18908  mode=600
+stderr: 
+summary: {"report": {"saved": true, "bytes": 18908, "sha256": "9dec17409acd2c5c40c36433e0a202274c72b68aab971e239f0e0ff15871ccdb"}, "counts": {"skills": 26, "by_status": {"ok": 26}, "conflicts": 1, "excluded": 2}}
+saved sha256 matches summary: True
+roots: [('personal', 'scanned', 20, None, None), ('synced', 'scanned', 2, 'ok', None), ('project', 'scanned', 3, None, None), ('plugin', 'scanned', 1, 'ok', 'example-plugin')]
+coverage: complete | not_scanned 0 | scopes_not_checked ['added:not_requested', 'plugin:only_named_plugin_roots', 'enterprise:path_unconfirmed', 'project_parent_directories:not_supported', 'nested:not_supported', 'bundled:not_listable', 'mcp:not_supported', 'legacy_commands:not_supported']
+conflicts: [{"name": "report-helper", "winner": "personal:e0dba7625196/report-helper", "members": [{"skill_id": "personal:e0dba7625196/report-helper", "scope": "personal", "resolution": "runs"}, {"skill_id": "project:1311a47feb5c/report-helper", "scope": "project", "resolution": "shadowed"}]}]
+  personal report-helper -> report-helper | evidence [] | same_name 1
+  synced mock-example-skill -> anthropic-skills:mock-example-skill | evidence [{'kind': 'synced_manifest', 'source': 'anthropic-example'}] | same_name 0
+  synced mock-official-docs -> anthropic-skills:mock-official-docs | evidence [{'kind': 'synced_manifest', 'source': 'anthropic'}] | same_name 0
+  project report-helper -> report-helper | evidence [] | same_name 1
+  plugin plugin-helper -> example-plugin:plugin-helper | evidence [] | same_name 0
+excluded: [{'root_id': 'personal:e0dba7625196', 'relative_path': '.trash', 'reason': 'trash'}, {'root_id': 'synced:16fb8788388d', 'relative_path': '.staging', 'reason': 'staging'}]
+not_collected: ['origin', 'license', 'evidence_other_than_manifests']
+
+$ (same --output again: the file exists)
+exit=2  stdout bytes=0
+stderr: scriptfy inventory: error: --output already exists (Scriptfy never overwrites a file).
+$ --output inside a scanned folder
+exit=2
+stderr: scriptfy inventory: error: --output is inside a folder that is being scanned.
+x.json not created
+
+$ python -m scriptfy.crosscheck --report <out>/inventory.json --events <synthetic init event>
+exit=0
+counts {'claude_code': 5, 'scriptfy': 26, 'matched': 3}
+only_in_claude_code [{'name': 'design', 'likely_reason': 'not_in_named_roots'}, {'name': 'some-other-plugin:x', 'likely_reason': 'plugin_not_named'}]
+only_in_scriptfy 16
+not_comparable [{'skill_id': 'personal:e0dba7625196/Bad_Name', 'reason': 'invocation_name_unknown'}, {'skill_id': 'personal:e0dba7625196/broken-deep-nesting', 'reason': 'invocation_name_unknown'}, {'skill_id': 'personal:e0dba7625196/broken-duplicate-keys', 'reason': 'invocation_name_unknown'}] ... 7
+
+files in out/: inventory.json 
+fake HOME created: no
+
+== F. 実機での照合（ユーザーの許可あり。詳細は realcheck.md。生の出力はリポジトリに置かない）
+~/.claude/skills の状態: 425 項目 -> 棚卸し -> 425 項目（完全に一致）
+claude -p（haiku、1 ターン、--no-session-persistence）: 終了コード 0、total_cost_usd 0.0096、init の skills 66件
+  Claude Code の起動後: 673 項目（Claude Code の同期で 248 項目が増え、4 項目が変わった。Scriptfy ではない）
+2回目の棚卸し: 673 項目 -> 673 項目（完全に一致）
+照合: 1回目 matched 14/14、2回目 matched 16/16。Scriptfy にだけある 0、比べられない 0
+  Claude Code にだけある: 指定していないプラグイン 26、ルートの外（接頭辞なし。bundled などと推定）24（1回目は同期で増えた2件を含む 26）
+  棚卸しの出力: 要約 1,242 バイト、全体 29,541 / 37,781 バイト（16 KiB を超える）
+
+== G. 最終確認（すべて終了コードを個別に確認）
+pytest:
+  exit=0
+269 passed in 12.23s
+  skipped: 0
+  30 tests/integration/test_fixture_catalog.py
+  16 tests/integration/test_inventory_cli.py
+  21 tests/integration/test_inventory_contents.py
+  13 tests/integration/test_inventory_output.py
+  54 tests/integration/test_inventory_scopes.py
+   3 tests/integration/test_policy_documents.py
+  14 tests/integration/test_repo_hygiene.py
+   7 tests/security/test_fixture_safety.py
+  19 tests/security/test_inventory_reading.py
+   7 tests/security/test_inventory_safety.py
+   1 tests/security/test_inventory_scope_safety.py
+   9 tests/unit/test_cli.py
+   6 tests/unit/test_crosscheck.py
+  29 tests/unit/test_fixture_expectations.py
+  40 tests/unit/test_frontmatter.py
+ruff check:
+  exit=0
+ruff format --check:
+  exit=0
+pip check:
+No broken requirements found.
+  exit=0
+design docs sha256:
+9aa727b1c6f16c33
+e191d59a589de861
+fixtures vs FROZEN:
+  match 105
+personal identifiers in new/changed files:
+tests/integration/test_inventory_cli.py
+tests/integration/test_inventory_scopes.py
+  grep done
+.claude dirs in repo:
+  done
+lingering processes:
+  none
+  （識別子の grep の2件は、出力に出てはならない文字列の一覧 "/Users/" と、合成の同期バケット ID。個人の情報ではない）
+
+== H. 実行していない試験
+- enterprise、nested、project の親ディレクトリ、bundled、MCP、インストール済みプラグインの棚卸し（対象外。出力の scopes_not_checked に書く）
+- 実機での project・--add-dir・--plugin-root の照合（利用者の実環境に project の Skill がなく、プラグインのキャッシュは総当たりしない方針のため）
+- 対話画面の /skills の表示そのもの（init イベントで代替）
+- 追加ディレクトリのフォルダ名が重なるときの接頭辞（資料は要約でしか確認できず、unknown として出力）
+- root ユーザーでの実行、Linux・Apple Silicon（実機なし）
+- 性能（N04）: 01-04

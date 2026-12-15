@@ -103,7 +103,10 @@ def test_every_catalog_skill_matches_its_expected_frontmatter_warnings_and_statu
     expected = {
         ("personal", rel): row for rel, row in _catalog_rows("home/dot-claude/skills/").items()
     } | {("project", rel): row for rel, row in _catalog_rows("project/dot-claude/skills/").items()}
-    assert len(expected) == 23
+    # STEP 01-03: the synced skills are now read too, and must match the catalog as well.
+    bucket = f"home/dot-claude/skills/synced/{fixturelib.SYNCED_BUCKET}/"
+    expected |= {("synced", rel): row for rel, row in _catalog_rows(bucket).items()}
+    assert len(expected) == 25
     actual = {(s["scope"], s["relative_path"]): s for s in report["skills"]}
     assert set(actual) == set(expected)
     mismatches = []

@@ -18,6 +18,7 @@ from tests.inventory_helpers import (
     personal_direct_skills,
     project_skills,
     run_inventory,
+    run_inventory_saved,
 )
 
 NOT_ROOT = pytest.mark.skipif(os.geteuid() == 0, reason="file permissions do not apply to root")
@@ -38,19 +39,33 @@ def project(tmp_path: Path) -> Path:
     return fixturelib.build_project(tmp_path)
 
 
+@pytest.fixture
+def saved(capsys, tmp_path_factory):
+    """Run the CLI with --output (STEP 01-03): the whole personal fixture is over 16 KiB.
+
+    Return (code, full report, stdout, stderr) like ``run_inventory``.
+    """
+
+    def run(*args: str):
+        target = tmp_path_factory.mktemp("report") / "inventory.json"
+        code, report, summary, err = run_inventory_saved(capsys, target, *args)
+        return code, report, json.dumps(report), err
+
+    return run
+
+
 # --- AT-0101-01 / AT-01-01
 
 
-def test_personal_root_lists_every_direct_skill(capsys, personal_root):
-    code, data, _, _ = run_inventory(
-        capsys, "--personal-root", str(personal_root), "--format", "json"
-    )
+def test_personal_root_lists_every_direct_skill(saved, personal_root):
+    code, data, _, _ = saved("--personal-root", str(personal_root), "--format", "json")
     assert code == 0
     expected = personal_direct_skills()
     assert len(expected) == 20
     found = by_path(data, "personal")
     assert sorted(found) == expected
-    assert [s["scope"] for s in data["skills"]] == ["personal"] * 20
+    # STEP 01-03: the two synced skills follow as their own scope (AT-0103-03).
+    assert [s["scope"] for s in data["skills"]] == ["personal"] * 20 + ["synced"] * 2
     for rel, skill in found.items():
         assert skill["status"] == "ok", rel
         assert skill["reason"] is None
@@ -75,10 +90,8 @@ def test_project_root_scans_dot_claude_skills(capsys, project):
 # --- AT-0101-03 / AT-01-04
 
 
-def test_trash_is_recorded_as_excluded_and_not_counted(capsys, personal_root):
-    code, data, _, _ = run_inventory(
-        capsys, "--personal-root", str(personal_root), "--format", "json"
-    )
+def test_trash_is_recorded_as_excluded_and_not_counted(saved, personal_root):
+    code, data, _, _ = saved("--personal-root", str(personal_root), "--format", "json")
     assert code == 0
     assert "old-notes" not in json.dumps(data["skills"])
     assert not any(s["relative_path"].startswith(".trash") for s in data["skills"])
@@ -153,9 +166,8 @@ def test_empty_missing_and_unreadable_skills_are_told_apart(capsys, odd_root):
 # --- AT-0101-08 (same name)
 
 
-def test_same_name_in_two_roots_is_listed_twice_with_different_ids(capsys, personal_root, project):
-    code, data, _, _ = run_inventory(
-        capsys,
+def test_same_name_in_two_roots_is_listed_twice_with_different_ids(saved, personal_root, project):
+    code, data, _, _ = saved(
         "--personal-root", str(personal_root),
         "--project-root", str(project),
         "--format", "json",
@@ -164,23 +176,23 @@ def test_same_name_in_two_roots_is_listed_twice_with_different_ids(capsys, perso
     helpers = [s for s in data["skills"] if s["relative_path"] == "report-helper"]
     assert sorted(s["scope"] for s in helpers) == ["personal", "project"]
     assert helpers[0]["skill_id"] != helpers[1]["skill_id"]
-    assert len(data["skills"]) == 23
+    assert len(data["skills"]) == 25  # STEP 01-03: 20 personal + 2 synced + 3 project
 
 
 # --- AT-0101-09 (stable ids)
 
 
-def test_ids_are_stable_across_runs_and_depend_on_the_root(capsys, tmp_path, personal_root):
+def test_ids_are_stable_across_runs_and_depend_on_the_root(saved, tmp_path, personal_root):
     args = ("--personal-root", str(personal_root), "--format", "json")
-    _, first, _, _ = run_inventory(capsys, *args)
-    _, second, _, _ = run_inventory(capsys, *args)
+    _, first, _, _ = saved(*args)
+    _, second, _, _ = saved(*args)
     assert [s["skill_id"] for s in first["skills"]] == [s["skill_id"] for s in second["skills"]]
     assert first["roots"][0]["root_id"] == second["roots"][0]["root_id"]
     assert first["scan_id"] != second["scan_id"]
 
     elsewhere = tmp_path / "elsewhere"
     shutil.copytree(personal_root, elsewhere, symlinks=True)
-    _, moved, _, _ = run_inventory(capsys, "--personal-root", str(elsewhere), "--format", "json")
+    _, moved, _, _ = saved("--personal-root", str(elsewhere), "--format", "json")
     assert moved["roots"][0]["root_id"] != first["roots"][0]["root_id"]
     assert [s["relative_path"] for s in moved["skills"]] == [
         s["relative_path"] for s in first["skills"]
@@ -192,29 +204,26 @@ def test_ids_are_stable_across_runs_and_depend_on_the_root(capsys, tmp_path, per
 # --- AT-0101-12 (not scanned != absent)
 
 
-def test_synced_and_hidden_directories_are_reported_as_not_scanned(capsys, personal_root):
+def test_synced_and_hidden_directories_are_not_listed_as_personal_skills(saved, personal_root):
     (personal_root / ".hidden-folder").mkdir()
     (personal_root / ".hidden-folder" / "SKILL.md").write_text("---\nname: x\n---\n")
-    code, data, _, _ = run_inventory(
-        capsys, "--personal-root", str(personal_root), "--format", "json"
-    )
+    code, data, _, _ = saved("--personal-root", str(personal_root), "--format", "json")
     assert code == 0
     root_id = data["roots"][0]["root_id"]
     assert data["coverage"]["status"] == "incomplete"
-    assert {
-        "root_id": root_id,
-        "relative_path": "synced",
-        "reason": "synced_not_supported",
-    } in data["coverage"]["not_scanned"]
+    # STEP 01-03 changes the synced part: the folder is now recognised as synced
+    # buckets (AT-0103-03) instead of being reported as not supported.
+    assert [r["scope"] for r in data["roots"]] == ["personal", "synced"]
+    assert not [n for n in data["coverage"]["not_scanned"] if n["relative_path"] == "synced"]
     assert {
         "root_id": root_id,
         "relative_path": ".hidden-folder",
         "reason": "hidden_directory",
     } in data["coverage"]["not_scanned"]
-    listed = {s["relative_path"] for s in data["skills"]}
-    assert "synced" not in listed
-    assert ".hidden-folder" not in listed
-    assert "mock-official-docs" not in json.dumps(data)
+    personal = set(by_path(data, "personal"))
+    assert "synced" not in personal
+    assert ".hidden-folder" not in {s["relative_path"] for s in data["skills"]}
+    assert "mock-official-docs" not in personal
 
 
 def test_project_scope_has_no_reserved_synced_folder(capsys, project):
@@ -229,9 +238,8 @@ def test_project_scope_has_no_reserved_synced_folder(capsys, project):
 # --- AT-0101-13 (JSON contract)
 
 
-def test_json_contract_and_no_absolute_paths(capsys, tmp_path, personal_root, project):
-    code, data, out, _ = run_inventory(
-        capsys,
+def test_json_contract_and_no_absolute_paths(saved, tmp_path, personal_root, project):
+    code, data, out, _ = saved(
         "--personal-root", str(personal_root),
         "--project-root", str(project),
         "--format", "json",
@@ -244,14 +252,16 @@ def test_json_contract_and_no_absolute_paths(capsys, tmp_path, personal_root, pr
         "roots",
         "coverage",
         "skills",
+        "conflicts",
         "excluded",
         "not_collected",
     ]
     assert data["schema_version"] == 1
     assert data["tool"]["name"] == "scriptfy"
-    # STEP 01-02 collects name, description, frontmatter, files and content_hash; what is
-    # still not collected must be named, never filled in by guessing.
-    assert data["not_collected"] == ["origin", "evidence", "license", "same_name_candidates"]
+    # STEP 01-02 collects name, description, frontmatter, files and content_hash; STEP 01-03
+    # same-name candidates and manifest evidence. What is still not collected must be named,
+    # never filled in by guessing.
+    assert data["not_collected"] == ["origin", "license", "evidence_other_than_manifests"]
     for skill in data["skills"]:
         assert list(skill) == [
             "skill_id",
@@ -268,10 +278,30 @@ def test_json_contract_and_no_absolute_paths(capsys, tmp_path, personal_root, pr
             "file_count",
             "total_bytes",
             "content_hash",
+            "invocation_name",
+            "same_name_candidates",
+            "evidence",
         ]
-    assert [r["option"] for r in data["roots"]] == ["--personal-root", "--project-root"]
-    order = [(s["scope"], s["relative_path"]) for s in data["skills"]]
-    assert order == sorted(order, key=lambda pair: (pair[0] != "personal", pair[1]))
+    assert [r["option"] for r in data["roots"]] == [
+        "--personal-root",
+        "--personal-root",  # the synced bucket found under it (STEP 01-03)
+        "--project-root",
+    ]
+    for root in data["roots"]:
+        assert list(root) == [
+            "root_id",
+            "scope",
+            "option",
+            "status",
+            "skill_count",
+            "parent_root_id",
+            "plugin_name",
+            "manifest_status",
+        ]
+    assert list(data["coverage"]) == ["status", "not_scanned", "scopes_not_checked"]
+    scopes = ["personal", "synced", "project"]
+    order = [(scopes.index(s["scope"]), s["relative_path"]) for s in data["skills"]]
+    assert order == sorted(order)
     for forbidden in (
         str(tmp_path),
         str(tmp_path.resolve()),

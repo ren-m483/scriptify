@@ -1,4 +1,4 @@
-"""Inventory the skills directly under explicitly given roots (STEP 01-01, 01-02).
+"""Inventory the skills directly under explicitly given roots (STEP 01-01 to 01-03).
 
 Nothing is scanned unless the caller names a root: there is no automatic search
 of the home directory. Nothing is ever written, run or followed: symbolic links
@@ -9,15 +9,22 @@ Reading is checked for changes (docs/specs/inventory.md §2): every file is
 compared with what the listing saw when it is opened and after it is read, and
 the folder is listed again at the end. Any difference rejects the skill.
 
-Not collected yet (``NOT_COLLECTED``): origin, evidence, license and same-name
-candidates (STEP 01-03, 02-01). They are named instead of being guessed.
+Scopes (STEP 01-03): personal (with the claude.ai synced buckets inside it),
+project, added directories (``--add-dir``) and named plugin roots. Same-name skills
+are reported as conflicts with Claude Code's documented precedence; nothing is
+silently picked. Scopes that are not checked are listed, never reported as empty.
+
+Not collected yet (``NOT_COLLECTED``): origin, license and evidence other than the
+synced manifest (STEP 02-01). They are named instead of being guessed.
 """
 
 import errno
 import hashlib
+import json
 import os
 import re
 import stat
+import unicodedata
 import uuid
 from dataclasses import dataclass
 from importlib.metadata import version
@@ -29,10 +36,17 @@ SCHEMA_VERSION = 1
 HASH_HEADER = b"scriptfy-content-hash-v1\n"
 SKILL_FILE = "SKILL.md"
 TRASH_DIR = ".trash"
-# Claude Code reserves this folder name in the personal skills folder for skills
-# synced from claude.ai (ADR 0001 §2.2). Recognising it is a later step.
+# Claude Code reserves this folder name, in any capitalization, in the personal skills
+# folder for skills synced from claude.ai. Inside it, one folder per bucket (ADR 0001 §2.2).
 SYNCED_DIR = "synced"
-NOT_COLLECTED = ["origin", "evidence", "license", "same_name_candidates"]
+STAGING_DIR = ".staging"
+SYNCED_PREFIX = "anthropic-skills"
+MANIFEST_FILE = "manifest.json"
+PLUGIN_MANIFEST = (".claude-plugin", "plugin.json")
+MANIFEST_MAX_BYTES = 1024 * 1024  # not in ADR 0002 §6; proposed in STEP 01-03
+NOT_COLLECTED = ["origin", "license", "evidence_other_than_manifests"]
+
+SCOPE_ORDER = ["personal", "synced", "project", "added", "plugin"]
 
 # Limits from design §6.2, frozen in ADR 0002 §6.
 LIMITS = {
@@ -51,6 +65,7 @@ NOT_FOUND = "not_found"
 NOT_A_DIRECTORY = "not_a_directory"
 UNREADABLE = "unreadable"
 SYMLINK = "symlink"
+INVALID_PLUGIN = "invalid_plugin"
 COMPLETE_ROOT = {SCANNED, NO_SKILLS_DIRECTORY}
 INPUT_ERRORS = {NOT_FOUND, NOT_A_DIRECTORY, UNREADABLE, SYMLINK}
 
@@ -74,14 +89,36 @@ INSTRUCTION_IN_NAME = [
 ]
 
 
+# Plugin names: "non-empty, with no spaces, @, :, path separators, control characters,
+# or bidirectional-formatting characters" (Claude Code plugins reference).
+PLUGIN_NAME_FORBIDDEN = set("@:/\\") | {
+    "\u061c", "\u200e", "\u200f", "\u202a", "\u202b", "\u202c", "\u202d", "\u202e",
+    "\u2066", "\u2067", "\u2068", "\u2069",
+}  # fmt: skip
+# Frontmatter problems after which Claude Code's reading of `name` is not known.
+UNREADABLE_FRONTMATTER = {
+    "invalid_encoding",
+    "invalid_yaml",
+    "duplicate_key",
+    "nesting_too_deep",
+    "not_a_mapping",
+    "invalid_name",
+    "name_too_long",
+}
+# Skills that Claude Code may load, and so may hold a name (``missing`` and
+# ``unreadable`` skills cannot be loaded).
+NAMED_STATUSES = {"ok", "empty", "incomplete", "rejected"}
+
+
 @dataclass(frozen=True)
 class Root:
-    """A folder the user named. ``skills_dir`` is the folder whose children are skills."""
+    """A folder to scan. ``skills_dir`` is the folder whose children are skills."""
 
-    scope: str  # "personal" or "project"
-    option: str  # the command-line option that named it
+    scope: str  # personal, synced, project, added or plugin
+    option: str  # the command-line option that named it (or the parent root's)
     given: Path  # the path as given
     skills_dir: Path
+    parent_root_id: str | None = None  # synced buckets: the personal root they were found in
 
 
 def personal_root(path: str) -> Root:
@@ -92,6 +129,18 @@ def personal_root(path: str) -> Root:
 def project_root(path: str) -> Root:
     given = Path(path)
     return Root("project", "--project-root", given, given / ".claude" / "skills")
+
+
+def added_root(path: str) -> Root:
+    """A directory added with ``--add-dir``: its ``.claude/skills`` is scanned."""
+    given = Path(path)
+    return Root("added", "--add-dir", given, given / ".claude" / "skills")
+
+
+def plugin_root(path: str) -> Root:
+    """A plugin folder named with ``--plugin-root``: its ``skills`` folder is scanned."""
+    given = Path(path)
+    return Root("plugin", "--plugin-root", given, given / "skills")
 
 
 def root_id(root: Root) -> str:
@@ -113,9 +162,9 @@ def _check_root(root: Root) -> str:
         return NOT_A_DIRECTORY
     if root.skills_dir == given:
         return SCANNED
-    # Project: walk .claude/skills without following links Scriptfy was not given.
+    # Walk .claude/skills (or skills) without following links Scriptfy was not given.
     current = given
-    for part in (".claude", "skills"):
+    for part in root.skills_dir.relative_to(given).parts:
         current = current / part
         try:
             st = os.lstat(current)
@@ -358,12 +407,30 @@ def _inspect(skill_dir: Path, dir_name: str) -> dict:
     fm = frontmatter.parse(skill_md, dir_name)
     executable = {rel: bool(files[rel].st_mode & 0o111) for rel in files}
     return {
+        "_base": _declared_name(fm, dir_name),
         "name": fm.name,
         "description": fm.description,
         "frontmatter": {"status": fm.status, "problems": fm.problems},
         "warnings": _warnings(fm, skill_md, listing["files"], files),
         "content_hash": content_hash(digests, executable),
     } | listing
+
+
+def _declared_name(fm: frontmatter.Frontmatter, dir_name: str) -> str | None:
+    """The name Claude Code gives the skill, or None when it cannot be known.
+
+    "The directory name, or the frontmatter ``name`` when you set one, becomes the
+    command you type" (Claude Code skills documentation).
+    """
+    if fm.status == "missing_frontmatter":
+        return dir_name
+    if UNREADABLE_FRONTMATTER & set(fm.problems):
+        return None
+    if fm.name is not None:
+        return fm.name
+    if fm.data is not None and "name" not in fm.data:
+        return dir_name
+    return None  # an empty or non-string name: not guessed
 
 
 def _skill(rid: str, scope: str, rel: str, status: str, reason: str | None, **fields) -> dict:
@@ -382,6 +449,9 @@ def _skill(rid: str, scope: str, rel: str, status: str, reason: str | None, **fi
         "file_count": fields.get("file_count"),
         "total_bytes": fields.get("total_bytes"),
         "content_hash": fields.get("content_hash"),
+        "invocation_name": fields.get("invocation_name"),
+        "same_name_candidates": [],
+        "evidence": [],
     }
 
 
@@ -392,32 +462,146 @@ def _describe_skill(rid: str, scope: str, skill_dir: Path, name: str) -> dict:
     fields = _inspect(skill_dir, name)
     status = fields.pop("status", status)
     reason = fields.pop("reason", reason)
+    base = fields.pop("_base", None)
+    fields["invocation_name"] = base if status == "ok" else None
     return _skill(rid, scope, name, status, reason, **fields)
+
+
+# ------------------------------------------------------------------ small metadata files
+
+
+def _no_duplicates(pairs: list) -> dict:
+    keys = [key for key, _ in pairs]
+    if len(keys) != len(set(keys)):
+        raise ValueError("duplicate key")
+    return dict(pairs)
+
+
+def _reject_constant(name: str):
+    raise ValueError(f"not JSON: {name}")
+
+
+def _read_json(path: Path) -> tuple[str, object]:
+    """Read a small JSON file without following links. Return (status, value)."""
+    try:
+        st = os.lstat(path)
+    except FileNotFoundError:
+        return "missing", None
+    except PermissionError:
+        return "unreadable", None
+    except NotADirectoryError:
+        return "rejected", None
+    if not stat.S_ISREG(st.st_mode):
+        return "rejected", None  # a link, folder, FIFO or device: never opened
+    if st.st_size > MANIFEST_MAX_BYTES:
+        return "too_large", None
+    try:
+        raw = _read_file(path, st)
+    except _Stop as stop:
+        return ("unreadable" if stop.status == "unreadable" else "rejected"), None
+    try:
+        value = json.loads(
+            raw.decode("utf-8"),
+            object_pairs_hook=_no_duplicates,
+            parse_constant=_reject_constant,
+        )
+    except (UnicodeDecodeError, ValueError, RecursionError):
+        return "invalid", None
+    return "ok", value
+
+
+def _synced_sources(bucket: Path) -> tuple[str, dict[str, str]]:
+    """Read the bucket manifest. Return (manifest status, folder name -> source)."""
+    status, value = _read_json(bucket / MANIFEST_FILE)
+    if status != "ok":
+        return status, {}
+    if not isinstance(value, dict) or not isinstance(value.get("skills"), list):
+        return "invalid", {}
+    entries: dict[str, list] = {}
+    for item in value["skills"]:
+        if isinstance(item, dict) and isinstance(item.get("name"), str):
+            entries.setdefault(item["name"], []).append(item.get("source"))
+    sources = {
+        name: found[0]
+        for name, found in entries.items()
+        if len(found) == 1 and isinstance(found[0], str)
+    }
+    return "ok", sources
+
+
+def valid_plugin_name(name: object) -> bool:
+    return (
+        isinstance(name, str)
+        and name != ""
+        and not any(
+            char.isspace() or char in PLUGIN_NAME_FORBIDDEN or unicodedata.category(char) == "Cc"
+            for char in name
+        )
+    )
+
+
+def _plugin_manifest(root: Root) -> tuple[str, str | None, bool]:
+    """Return (manifest status, plugin name or None if invalid, has a ``skills`` key)."""
+    folder = root.given / PLUGIN_MANIFEST[0]
+    try:
+        st = os.lstat(folder)
+    except FileNotFoundError:
+        st = None
+    except PermissionError:
+        return "unreadable", None, False
+    if st is None:
+        name = root.given.resolve().name  # no manifest: the folder name, as with --plugin-dir
+        return "missing", (name if valid_plugin_name(name) else None), False
+    if not stat.S_ISDIR(st.st_mode):
+        return "rejected", None, False
+    status, value = _read_json(folder / PLUGIN_MANIFEST[1])
+    if status == "missing":
+        name = root.given.resolve().name
+        return "missing", (name if valid_plugin_name(name) else None), False
+    if status != "ok":
+        return status, None, False
+    if not isinstance(value, dict) or not valid_plugin_name(value.get("name")):
+        return "invalid", None, False
+    return "ok", value["name"], "skills" in value
 
 
 # ------------------------------------------------------------------ scanning roots
 
 
-def _scan_root(root: Root, rid: str, found: dict) -> tuple[str, int]:
-    """Add the skills of one root to ``found``. Return (root status, skill count)."""
+def _is_synced_folder(name: str) -> bool:
+    return name.lower() == SYNCED_DIR
+
+
+def _scan_root(root: Root, rid: str, found: dict) -> tuple[str, int, Path | None]:
+    """Add the skills of one root to ``found``.
+
+    Return (root status, skill count, the synced folder of a personal root or None).
+    """
     try:
         with os.scandir(root.skills_dir) as entries:
             children = sorted(entries, key=lambda entry: os.fsencode(entry.name))
     except PermissionError:
-        return UNREADABLE, 0
+        return UNREADABLE, 0, None
     count = 0
+    synced = None
     for entry in children:
         name = entry.name
         is_link = entry.is_symlink()
         if not is_link and not entry.is_dir(follow_symlinks=False):
             continue  # loose files are not skills
+        if root.scope == "personal" and _is_synced_folder(name):
+            if is_link:
+                found["not_scanned"].append(
+                    {"root_id": rid, "relative_path": name, "reason": "symlink"}
+                )
+            else:
+                synced = Path(entry.path)
+            continue
         if not is_link and name == TRASH_DIR:
             found["excluded"].append({"root_id": rid, "relative_path": name, "reason": "trash"})
             continue
-        if not is_link and root.scope == "personal" and name == SYNCED_DIR:
-            found["not_scanned"].append(
-                {"root_id": rid, "relative_path": name, "reason": "synced_not_supported"}
-            )
+        if not is_link and root.scope == "synced" and name == STAGING_DIR:
+            found["excluded"].append({"root_id": rid, "relative_path": name, "reason": "staging"})
             continue
         if not is_link and name.startswith("."):
             found["not_scanned"].append(
@@ -428,46 +612,312 @@ def _scan_root(root: Root, rid: str, found: dict) -> tuple[str, int]:
             found["not_scanned"].append(
                 {"root_id": rid, "relative_path": None, "reason": "scan_limit"}
             )
-            return PARTIAL, count
+            return PARTIAL, count, None
         if is_link:
             found["skills"].append(_skill(rid, root.scope, name, "rejected", "symlink"))
         else:
             found["skills"].append(_describe_skill(rid, root.scope, Path(entry.path), name))
         count += 1
-    return SCANNED, count
+    return SCANNED, count, synced
+
+
+def _synced_buckets(folder: Path, parent: Root, parent_id: str, found: dict) -> list[Root]:
+    """The buckets inside a personal root's synced folder, as roots of their own."""
+    rel = folder.name
+    try:
+        with os.scandir(folder) as entries:
+            children = sorted(entries, key=lambda entry: os.fsencode(entry.name))
+    except PermissionError:
+        found["not_scanned"].append(
+            {"root_id": parent_id, "relative_path": rel, "reason": "directory_unreadable"}
+        )
+        return []
+    buckets = []
+    for entry in children:
+        where = f"{rel}/{entry.name}"
+        if entry.is_symlink():
+            found["not_scanned"].append(
+                {"root_id": parent_id, "relative_path": where, "reason": "symlink"}
+            )
+        elif not entry.is_dir(follow_symlinks=False):
+            continue  # marker files such as .bucket-<id>
+        elif entry.name.startswith("."):
+            found["not_scanned"].append(
+                {"root_id": parent_id, "relative_path": where, "reason": "hidden_directory"}
+            )
+        else:
+            path = Path(entry.path)
+            buckets.append(Root("synced", parent.option, path, path, parent_id))
+    return buckets
+
+
+def _legacy_commands(root: Root, rid: str, found: dict) -> None:
+    """Record a ``.claude/commands`` folder next to the skills, without reading it."""
+    try:
+        if stat.S_ISLNK(os.lstat(root.given / ".claude").st_mode):
+            return
+        os.lstat(root.given / ".claude" / "commands")
+    except OSError:
+        return
+    found["not_scanned"].append(
+        {"root_id": rid, "relative_path": None, "reason": "legacy_commands_not_supported"}
+    )
+
+
+def _root_report(root: Root, rid: str, status: str, count: int | None, **extra) -> dict:
+    return {
+        "root_id": rid,
+        "scope": root.scope,
+        "option": root.option,
+        "status": status,
+        "skill_count": count,
+        "parent_root_id": root.parent_root_id,
+        "plugin_name": extra.get("plugin_name"),
+        "manifest_status": extra.get("manifest_status"),
+    }
+
+
+class _Scan:
+    """One inventory run: the roots, in order, and everything found in them."""
+
+    def __init__(self) -> None:
+        self.found: dict = {"skills": [], "excluded": [], "not_scanned": []}
+        self.roots: list[dict] = []
+        self.root_objects: dict[str, Root] = {}
+        self.limit_reached = False
+
+    def _skipped(self, root: Root, rid: str, **extra) -> None:
+        self.roots.append(_root_report(root, rid, SKIPPED_SCAN_LIMIT, None, **extra))
+
+    def scan_skills(self, root: Root, rid: str, **extra) -> Path | None:
+        if self.limit_reached:
+            self._skipped(root, rid, **extra)
+            return None
+        status, count, synced = _scan_root(root, rid, self.found)
+        self.limit_reached = status == PARTIAL
+        self.roots.append(
+            _root_report(root, rid, status, None if status == UNREADABLE else count, **extra)
+        )
+        return synced
+
+    def add(self, root: Root) -> None:
+        rid = root_id(root)
+        self.root_objects[rid] = root
+        if self.limit_reached:
+            self._skipped(root, rid)
+            return
+        status = _check_root(root)
+        if root.scope == "plugin" and status not in INPUT_ERRORS:
+            self.add_plugin(root, rid, status)
+            return
+        if root.scope in ("project", "added") and status in COMPLETE_ROOT:
+            _legacy_commands(root, rid, self.found)
+        if status != SCANNED:
+            count = 0 if status == NO_SKILLS_DIRECTORY else None
+            self.roots.append(_root_report(root, rid, status, count))
+            return
+        synced = self.scan_skills(root, rid)
+        if synced is not None:
+            for bucket in _synced_buckets(synced, root, rid, self.found):
+                self.add_bucket(bucket)
+
+    def add_bucket(self, bucket: Root) -> None:
+        rid = root_id(bucket)
+        self.root_objects[rid] = bucket
+        manifest, sources = _synced_sources(bucket.skills_dir)
+        first = len(self.found["skills"])
+        self.scan_skills(bucket, rid, manifest_status=manifest)
+        for skill in self.found["skills"][first:]:
+            source = sources.get(skill["relative_path"])
+            if source is not None:
+                skill["evidence"] = [{"kind": "synced_manifest", "source": source}]
+            if skill["invocation_name"] is not None:
+                skill["invocation_name"] = f"{SYNCED_PREFIX}:{skill['invocation_name']}"
+
+    def add_plugin(self, root: Root, rid: str, status: str) -> None:
+        manifest, name, custom_paths = _plugin_manifest(root)
+        if name is None:
+            self.roots.append(
+                _root_report(root, rid, INVALID_PLUGIN, None, manifest_status=manifest)
+            )
+            return
+        if custom_paths:
+            self.found["not_scanned"].append(
+                {
+                    "root_id": rid,
+                    "relative_path": None,
+                    "reason": "custom_skill_paths_not_supported",
+                }
+            )
+        extra = {"plugin_name": name, "manifest_status": manifest}
+        if status != SCANNED:
+            if not custom_paths and _exists(root.given / SKILL_FILE):
+                self.found["not_scanned"].append(
+                    {
+                        "root_id": rid,
+                        "relative_path": None,
+                        "reason": "single_skill_plugin_not_supported",
+                    }
+                )
+            self.roots.append(_root_report(root, rid, status, 0, **extra))
+            return
+        first = len(self.found["skills"])
+        self.scan_skills(root, rid, **extra)
+        for skill in self.found["skills"][first:]:
+            if skill["invocation_name"] is not None:
+                skill["invocation_name"] = f"{name}:{skill['invocation_name']}"
+
+
+def _exists(path: Path) -> bool:
+    try:
+        os.lstat(path)
+    except OSError:
+        return False
+    return True
+
+
+# ------------------------------------------------------------------ same-name conflicts
+
+
+def _plain_names(skill: dict) -> set[str]:
+    """Short names a skill may answer to: its declared name and its folder name."""
+    if skill["status"] not in NAMED_STATUSES:
+        return set()
+    names = {skill["relative_path"]}
+    invocation = skill["invocation_name"]
+    if invocation is not None:
+        names.add(
+            invocation.split(":", 1)[1] if skill["scope"] in ("synced", "plugin") else invocation
+        )
+    return names
+
+
+def _conflict_keys(skill: dict, plugin_names: dict[str, str]) -> set[str]:
+    names = _plain_names(skill)
+    if skill["scope"] == "plugin":
+        plugin = plugin_names.get(skill["root_id"])
+        return {f"{plugin}:{name}" for name in names} if plugin else set()
+    return names
+
+
+def _resolve(members: list[dict], plugin_scope: bool, order: dict, added_names: dict) -> tuple:
+    """Return (winner skill_id or None, {skill_id: resolution}) for one shared name."""
+    result = {m["skill_id"]: "unknown" for m in members}
+    if plugin_scope:
+        return None, result
+    by_scope: dict[str, list[dict]] = {}
+    for member in members:
+        by_scope.setdefault(member["scope"], []).append(member)
+    top = next((scope for scope in ("personal", "project", "added") if scope in by_scope), None)
+    if top is None:  # only synced skills share the name
+        return None, result
+    contenders = by_scope[top]
+    if top == "added":
+        first_root = min(order[m["root_id"]] for m in contenders)
+        contenders = [m for m in contenders if order[m["root_id"]] == first_root]
+    winner = contenders[0]["skill_id"] if len(contenders) == 1 else None
+    if winner is not None:
+        result[winner] = "runs"
+    per_root: dict[str, int] = {}
+    for member in by_scope.get("added", []):
+        per_root[member["root_id"]] = per_root.get(member["root_id"], 0) + 1
+    for member in members:
+        sid = member["skill_id"]
+        if sid == winner or member in contenders:
+            continue
+        if member["scope"] == "project":
+            result[sid] = "shadowed"
+        elif member["scope"] == "synced":
+            result[sid] = "full_name_only"
+        elif member["scope"] == "added":
+            folder = added_names[member["root_id"]]
+            unique_folder = list(added_names.values()).count(folder) == 1
+            if unique_folder and per_root[member["root_id"]] == 1:
+                result[sid] = "prefixed"
+    return winner, result
+
+
+def _conflicts(scan: _Scan) -> list[dict]:
+    skills = scan.found["skills"]
+    order = {r["root_id"]: index for index, r in enumerate(scan.roots)}
+    plugin_names = {r["root_id"]: r["plugin_name"] for r in scan.roots if r["plugin_name"]}
+    added_names = {
+        rid: root.given.resolve().name
+        for rid, root in scan.root_objects.items()
+        if root.scope == "added"
+    }
+    groups: dict[str, list[dict]] = {}
+    for skill in skills:
+        for key in _conflict_keys(skill, plugin_names):
+            groups.setdefault(key, []).append(skill)
+    conflicts = []
+    for key in sorted(groups, key=lambda name: name.encode("utf-8")):
+        members = groups[key]
+        if len(members) < 2:
+            continue
+        winner, resolution = _resolve(members, members[0]["scope"] == "plugin", order, added_names)
+        conflicts.append(
+            {
+                "name": key,
+                "winner": winner,
+                "members": [
+                    {
+                        "skill_id": m["skill_id"],
+                        "scope": m["scope"],
+                        "resolution": resolution[m["skill_id"]],
+                    }
+                    for m in members
+                ],
+            }
+        )
+        for member in members:
+            for other in members:
+                candidates = member["same_name_candidates"]
+                if other is not member and other["skill_id"] not in candidates:
+                    candidates.append(other["skill_id"])
+    position = {s["skill_id"]: index for index, s in enumerate(skills)}
+    for skill in skills:
+        skill["same_name_candidates"].sort(key=position.__getitem__)
+    return conflicts
+
+
+# ------------------------------------------------------------------ the report
+
+
+def _scopes_not_checked(roots: list[Root]) -> list[dict]:
+    given = {root.scope for root in roots}
+    entries = [
+        {"scope": scope, "reason": "not_requested"}
+        for scope in ("personal", "project", "added")
+        if scope not in given
+    ]
+    entries.append(
+        {
+            "scope": "plugin",
+            "reason": "only_named_plugin_roots" if "plugin" in given else "not_requested",
+        }
+    )
+    entries += [
+        {"scope": "enterprise", "reason": "path_unconfirmed"},
+        {"scope": "project_parent_directories", "reason": "not_supported"},
+        {"scope": "nested", "reason": "not_supported"},
+        {"scope": "bundled", "reason": "not_listable"},
+        {"scope": "mcp", "reason": "not_supported"},
+        {"scope": "legacy_commands", "reason": "not_supported"},
+    ]
+    return entries
 
 
 def scan(roots: list[Root]) -> dict:
     """Inventory the given roots. Return the report as a JSON-ready dict."""
-    found: dict = {"skills": [], "excluded": [], "not_scanned": []}
-    root_reports = []
-    limit_reached = False
-    for root in roots:
-        rid = root_id(root)
-        count: int | None = None
-        if limit_reached:
-            status = SKIPPED_SCAN_LIMIT
-        else:
-            status = _check_root(root)
-            if status == SCANNED:
-                status, count = _scan_root(root, rid, found)
-                if status == UNREADABLE:
-                    count = None
-                limit_reached = status == PARTIAL
-            elif status == NO_SKILLS_DIRECTORY:
-                count = 0
-        root_reports.append(
-            {
-                "root_id": rid,
-                "scope": root.scope,
-                "option": root.option,
-                "status": status,
-                "skill_count": count,
-            }
-        )
-
+    ordered = sorted(roots, key=lambda root: SCOPE_ORDER.index(root.scope))
+    run = _Scan()
+    for root in ordered:
+        run.add(root)
+    conflicts = _conflicts(run)
+    found = run.found
     complete = (
-        all(r["status"] in COMPLETE_ROOT for r in root_reports)
+        all(r["status"] in COMPLETE_ROOT for r in run.roots)
         and not found["not_scanned"]
         and not any(s["status"] in ("unreadable", "incomplete") for s in found["skills"])
     )
@@ -475,12 +925,14 @@ def scan(roots: list[Root]) -> dict:
         "schema_version": SCHEMA_VERSION,
         "scan_id": uuid.uuid4().hex,
         "tool": {"name": "scriptfy", "version": version("scriptfy")},
-        "roots": root_reports,
+        "roots": run.roots,
         "coverage": {
             "status": "complete" if complete else "incomplete",
             "not_scanned": found["not_scanned"],
+            "scopes_not_checked": _scopes_not_checked(ordered),
         },
         "skills": found["skills"],
+        "conflicts": conflicts,
         "excluded": found["excluded"],
         "not_collected": list(NOT_COLLECTED),
     }
@@ -489,3 +941,8 @@ def scan(roots: list[Root]) -> dict:
 def unscanned_roots(report: dict) -> list[dict]:
     """Roots that could not be scanned because of how they were given (exit code 2)."""
     return [r for r in report["roots"] if r["status"] in INPUT_ERRORS]
+
+
+def scanned_folders(roots: list[Root]) -> list[Path]:
+    """Folders whose contents a scan reads: nothing may be written inside them."""
+    return [root.given if root.scope == "plugin" else root.skills_dir for root in roots]

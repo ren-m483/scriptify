@@ -62,3 +62,46 @@ def snapshot(root: Path) -> dict[str, tuple]:
             else:
                 result[rel] = (stat.S_IFMT(st.st_mode), st.st_mode, None)
     return result
+
+
+# --- STEP 01-03 helpers
+
+
+def run_inventory_saved(
+    capsys: pytest.CaptureFixture[str], output: Path, *args: str
+) -> tuple[int, dict | None, dict | None, str]:
+    """Run ``scriptfy inventory ARGS --output OUTPUT``.
+
+    Return (code, the saved report or None, the stdout summary or None, stderr).
+    """
+    code, summary, _, err = run_inventory(capsys, *args, "--output", str(output))
+    report = json.loads(output.read_text(encoding="utf-8")) if output.exists() else None
+    return code, report, summary, err
+
+
+def make_skill(skills_dir: Path, folder: str, text: str | None = None) -> Path:
+    """Create ``skills_dir/folder/SKILL.md``. By default its name is the folder name."""
+    skill = skills_dir / folder
+    skill.mkdir(parents=True)
+    if text is None:
+        text = f"---\nname: {folder}\ndescription: Test skill {folder}.\n---\nBody.\n"
+    (skill / "SKILL.md").write_text(text, encoding="utf-8")
+    return skill
+
+
+def root_of(report: dict, scope: str, index: int = 0) -> dict:
+    return [r for r in report["roots"] if r["scope"] == scope][index]
+
+
+def skill_at(report: dict, scope: str, rel: str) -> dict:
+    (skill,) = [s for s in report["skills"] if s["scope"] == scope and s["relative_path"] == rel]
+    return skill
+
+
+def conflict_named(report: dict, name: str) -> dict:
+    (conflict,) = [c for c in report["conflicts"] if c["name"] == name]
+    return conflict
+
+
+def resolutions(conflict: dict) -> dict[str, str]:
+    return {m["skill_id"]: m["resolution"] for m in conflict["members"]}

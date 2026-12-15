@@ -29,7 +29,7 @@ python3.12 -m venv "$VENV"
 "$VENV/bin/scriptfy" --help
 ```
 
-現時点で動くのは `--help`、`--version`、`inventory`（`--personal-root DIR`、`--project-root DIR`、`--format json`。指定したフォルダだけを読み取り専用で棚卸しする）。それ以外のサブコマンドは終了コード 2 で拒否し、この版で出せない出力（表、16 KiB を超える JSON）は終了コード 8 で止める。出力の項目は `docs/specs/inventory.md`。
+現時点で動くのは `--help`、`--version`、`inventory`（`--personal-root DIR`、`--project-root DIR`、`--add-dir DIR`、`--plugin-root DIR`、`--format json`、`--output FILE`。指定したフォルダだけを読み取り専用で棚卸しする。personal ルートの中の同期 Skill も読む）。それ以外のサブコマンドは終了コード 2 で拒否し、この版で出せない出力（表、`--output` なしで 16 KiB を超える JSON）は終了コード 8 で止める。Claude Code の一覧との照合は `docs/procedures/skills-crosscheck.md`。出力の項目は `docs/specs/inventory.md`。
 
 ## テストと静的検査
 

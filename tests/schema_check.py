@@ -1,6 +1,7 @@
 """A small JSON Schema checker for the keywords schemas/inventory.schema.json uses.
 
-Supported: $ref (#/$defs/...), type (string or list), const, enum, pattern, minimum,
+Supported: $ref (#/$defs/... and <file>.json#/$defs/... next to the schema), type
+(string or list), const, enum, pattern, minimum,
 maxLength, required, properties, additionalProperties (false), items. Any other
 keyword makes the checker fail loudly, so the schema cannot silently use something
 this checker ignores.
@@ -43,8 +44,11 @@ def errors(value, schema: dict, root: dict | None = None, where: str = "$") -> l
     if unknown:
         raise ValueError(f"{where}: checker does not support {sorted(unknown)}")
     if "$ref" in schema:
+        document, _, fragment = schema["$ref"].partition("#")
+        if document:  # another schema file in the same folder
+            root = load_schema(SCHEMA_PATH.parent / document)
         node = root
-        for part in schema["$ref"].removeprefix("#/").split("/"):
+        for part in fragment.removeprefix("/").split("/"):
             node = node[part]
         return errors(value, node, root, where)
     found = []

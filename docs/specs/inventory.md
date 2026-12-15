@@ -1,8 +1,8 @@
 # 棚卸しの出力と構成ハッシュの仕様
 
-- **版:** 出力 `schema_version: 1`、構成ハッシュ v1（STEP 01-02、2026-12-15）
-- **機械可読のスキーマ:** `schemas/inventory.schema.json`（JSON Schema 2020-12）
-- **関連:** 設計書 §6.2・§16、ADR 0002 §6（上限）
+- **版:** 出力 `schema_version: 1`、構成ハッシュ v1（STEP 01-02、2026-12-15）。スコープ・競合・ファイル保存を追加（STEP 01-03、2026-12-15）
+- **機械可読のスキーマ:** `schemas/inventory.schema.json`（全体）、`schemas/inventory-summary.schema.json`（`--output` のときの要約）。JSON Schema 2020-12
+- **関連:** 設計書 §6・§16、ADR 0001 §2、ADR 0002 §6（上限）、`docs/specs/compatibility.md`（互換性表）
 
 ## 1. 構成ハッシュ v1（`content_hash`）
 
@@ -34,7 +34,7 @@ Skill のフォルダの中身を1つの値にまとめる。同じ中身なら�
 |---|---|
 | `skill_id` | `<root_id>/<relative_path>`。同じルート・同じフォルダなら毎回同じ |
 | `root_id` | `<scope>:<ルートの実パスの SHA-256 の先頭12桁>`。絶対パスは出力しない |
-| `scope` | `personal` / `project` |
+| `scope` | `personal` / `synced` / `project` / `added` / `plugin`（§5） |
 | `relative_path` | ルートからの相対パス（ディレクトリ名） |
 | `status` | `ok` / `empty`（SKILL.md が0バイト） / `missing`（SKILL.md がない） / `unreadable` / `rejected` / `incomplete` |
 | `reason` | `rejected`: `symlink` / `special_file` / `changed_during_read`。`unreadable`: `file_unreadable` / `directory_unreadable`（SKILL.md 自体が読めない場合は `null`）。`incomplete`: `skill_md_too_large` / `too_many_files` / `skill_too_large`。それ以外は `null` |
@@ -44,6 +44,9 @@ Skill のフォルダの中身を1つの値にまとめる。同じ中身なら�
 | `files` | 相対パスの一覧（バイト順）。列挙できなかった場合は `null` |
 | `file_count`、`total_bytes` | 通常のファイルの数と合計サイズ。列挙できなかった場合は `null` |
 | `content_hash` | §1 の値、または `null` |
+| `invocation_name` | Claude Code で呼び出すときの名前（§6）。分からなければ `null` |
+| `same_name_candidates` | 同じ名前を持つほかの Skill の `skill_id`（§6）。出力の順 |
+| `evidence` | 出所の根拠。この版では同期の manifest の `source` だけ（`{"kind": "synced_manifest", "source": ...}`）。ほかの根拠（Git、LICENSE、利用者の申告）は STEP 02-01 で集める |
 
 frontmatter の問題のコード（`frontmatter.status` はこの順で最初のもの）: `missing_frontmatter`、`invalid_encoding`、`invalid_yaml`、`duplicate_key`、`nesting_too_deep`、`not_a_mapping`、`missing_name`、`invalid_name`、`name_too_long`、`name_mismatch`、`missing_description`、`invalid_description`、`description_too_long`。
 
@@ -55,6 +58,75 @@ frontmatter の問題のコード（`frontmatter.status` はこの順で最初�
 | `no_skills_directory` | プロジェクトに `.claude/skills` がない（走査した結果） | 0 |
 | `partial` | 1回の走査の上限（1,000件）に達し、途中で止めた | 0 |
 | `skipped_scan_limit` | 上限に達したため走査しなかった | 0 |
+| `invalid_plugin` | プラグインの manifest や名前が不正で、Skill を読まなかった（§5） | 0 |
 | `not_found` / `not_a_directory` / `unreadable` / `symlink` | 走査できなかった（指定の誤り） | 2 |
 
-`coverage.status` は、すべてのルートを最後まで走査し、未走査のフォルダ（`synced`、隠しフォルダ）も、読めない・上限を超えた Skill もなければ `complete`、それ以外は `incomplete`。
+ルートの項目: `root_id`、`scope`、`option`（ルートを指定したオプション。同期バケットは personal と同じ）、`status`、`skill_count`、`parent_root_id`（同期バケットが見つかった personal ルート。ほかは `null`）、`plugin_name`（プラグインの名前。ほかは `null`）、`manifest_status`（同期バケットとプラグインの manifest: `ok` / `missing` / `invalid` / `rejected` / `too_large` / `unreadable`。ほかは `null`）。
+
+`coverage.status` は、指定したルート（と、その中の同期バケット）をすべて最後まで走査し、未走査のフォルダ（隠しフォルダ、symlink、`.claude/commands` など。`coverage.not_scanned`）も、読めない・上限を超えた Skill もなければ `complete`、それ以外は `incomplete`。**`complete` は「指定したルートを走査しきった」という意味で、端末のすべての Skill を見たという意味ではない。** 調べていないスコープは `coverage.scopes_not_checked` に毎回書く（§7）。
+
+`coverage.not_scanned[].reason`: `hidden_directory`、`scan_limit`、`symlink`、`directory_unreadable`、`legacy_commands_not_supported`、`custom_skill_paths_not_supported`、`single_skill_plugin_not_supported`。`excluded[].reason`: `trash`（`.trash`）、`staging`（同期の `.staging`）。
+
+## 5. スコープ（STEP 01-03）
+
+| `scope` | 指定 | 走査するフォルダ | 呼び出しの名前 |
+|---|---|---|---|
+| `personal` | `--personal-root DIR` | `DIR` の直下 | 名前 |
+| `synced` | personal ルートの中に見つかったもの | `DIR/synced/<bucket>/` の直下（`synced` は大文字小文字を問わない） | `anthropic-skills:<名前>` |
+| `project` | `--project-root DIR` | `DIR/.claude/skills/` の直下 | 名前 |
+| `added` | `--add-dir DIR`（複数可。Claude Code に渡した順に） | `DIR/.claude/skills/` の直下 | 名前（ぶつかると接頭辞付き） |
+| `plugin` | `--plugin-root DIR`（複数可） | `DIR/skills/` の直下 | `<プラグイン名>:<名前>` |
+
+- **出力の順:** personal、その同期バケット（バイト順）、project、追加ディレクトリ（指定順）、プラグイン（指定順）。オプションを書いた順には関係しない。
+- **同期:** `synced` の中の隠しでないフォルダを1つのバケットとし、`root_id` が `synced:<12桁>` のルートとして走査する（バケットの ID は出力しない）。`synced` の中のファイル（`.bucket-*`）は無視、隠しフォルダと symlink は未走査。バケットの中の `.staging` は除外。`synced` 自体が symlink ならたどらない。manifest（`<bucket>/manifest.json`、1 MiB まで、重複キーは不正）の `skills[]` に、`name` がフォルダ名と同じ項目がちょうど1つあり、`source` が文字列なら、その値を `evidence` に入れる。manifest のほかの値（`skillId` など）は出力しない。**この階層と manifest は公式資料にない実機の構造で、版によって変わりうる。**
+- **プラグイン:** `.claude-plugin/plugin.json`（1 MiB まで、重複キーは不正）の `name` を使う。manifest がなければフォルダ名（Claude Code が `--plugin-dir` で読み込む場合と同じ）。名前は空でなく、空白・`@`・`:`・`/`・`\`・制御文字・双方向書式文字を含まないこと。manifest・名前が不正なら `invalid_plugin` で Skill を読まない。manifest の `skills` キー（既定の `skills/` に追加されるパス）は読まずに未走査（`custom_skill_paths_not_supported`）とし、既定の `skills/` は走査する。`skills/` がなくルートに `SKILL.md` があるプラグイン（1つの Skill として読み込まれる）は未走査（`single_skill_plugin_not_supported`）。manifest の作者・版・ライセンスは出力しない（出所の判定は STEP 02-01）。
+- **追加ディレクトリ・project:** `.claude/commands/` があれば、中身を読まずに未走査（`legacy_commands_not_supported`）。
+- 同期とプラグインの Skill も personal と同じ方法で読む（frontmatter、ファイル一覧、構成ハッシュ）。実行せず、モデルに渡さず、書き込まない（2026-12-15 ユーザー決定。ADR 0001 §3 の「最小限のメタデータ」の解釈）。
+
+## 6. 呼び出しの名前と同名の競合（STEP 01-03）
+
+**呼び出しの名前（`invocation_name`）:** `status` が `ok` の Skill だけ。
+
+| frontmatter | 名前 |
+|---|---|
+| ない（`missing_frontmatter`） | フォルダ名 |
+| `name` キーがない | フォルダ名 |
+| `name` が出力される値（文字列、64文字以内）で、`invalid_name`・`name_too_long` でない | その値（`name_mismatch` でも使う） |
+| 壊れている（`invalid_encoding`、`invalid_yaml`、`duplicate_key`、`nesting_too_deep`、`not_a_mapping`）、`name` が規則に合わない・空 | `null`（Claude Code の読み方が分からないため、推測しない） |
+
+同期は `anthropic-skills:` を、プラグインは `<プラグイン名>:` を前に付ける。
+
+**同名の競合（`conflicts`）:** 各 Skill の「名前」は、呼び出しの名前（同期・プラグインは接頭辞を除いた短い名前）とフォルダ名（名前がフォルダ名と違っても、フォルダ名で呼べるため [公式・要約]）。プラグインの Skill は `<プラグイン名>:<名前>` だけで比べる。`status` が `missing`・`unreadable` の Skill は Claude Code が読み込めないので数えない。2つ以上の Skill が同じ名前を持てば、`{"name", "winner", "members": [{"skill_id", "scope", "resolution"}]}` を出す（名前のバイト順）。
+
+| `resolution` | 意味 |
+|---|---|
+| `runs` | その名前で動く（`winner`） |
+| `shadowed` | personal に負けた project。その名前では動かない |
+| `prefixed` | 追加ディレクトリ。`<追加ディレクトリのフォルダ名>:<名前>` で動く |
+| `full_name_only` | 同期。短い名前はほかが使い、`anthropic-skills:<名前>` で動く |
+| `unknown` | 資料から決められない |
+
+優先順位は personal > project > 追加ディレクトリ（Claude Code に渡した順）[公式]。enterprise は未対応。いちばん強いスコープに同名が2件以上ある（同じルートの中で名前が重なる、同期どうし、同じプラグイン名どうしなど）ときは、その全員を `unknown`、`winner` を `null` にする。追加ディレクトリのフォルダ名が重なる、または同じ追加ディレクトリの中で名前が重なるときも、接頭辞が決まらないので `unknown`。**黙って片方を選ばない。**
+
+## 7. 調べていないスコープ（`coverage.scopes_not_checked`）
+
+毎回、次の順で出す。指定していない・対応していないスコープを「Skill がない」と読まないための一覧。
+
+| `scope` | `reason` | 内容 |
+|---|---|---|
+| `personal` / `project` / `added` | `not_requested` | 指定されなかったとき |
+| `plugin` | `not_requested` / `only_named_plugin_roots` | インストール済みプラグインは探さない。指定したルートだけ |
+| `enterprise` | `path_unconfirmed` | macOS でのパスが公式資料にない |
+| `project_parent_directories` | `not_supported` | Claude Code は開始ディレクトリからリポジトリのルートまでの各 `.claude/skills/` も読む |
+| `nested` | `not_supported` | サブディレクトリの `.claude/skills/` |
+| `bundled` | `not_listable` | Claude Code に組み込みの Skill（一覧を読み取る手段が公式にない） |
+| `mcp` | `not_supported` | MCP サーバーの Skill |
+| `legacy_commands` | `not_supported` | `.claude/commands/`（見つけたものは `not_scanned` にも書く） |
+
+## 8. ファイルへの保存（`--output FILE`。STEP 01-03）
+
+- 標準出力は 16 KiB まで（ADR 0002 §6）。超えるときは、`--output FILE` で全体を FILE に保存し、標準出力には要約を出す。`--output` がなく超えた場合は終了コード 8。
+- FILE は新しいファイルだけ。すでにある（symlink を含む）、親フォルダがない、走査するフォルダ（personal ルート、project・追加ディレクトリの `.claude/skills`、プラグインのルート）の中にある場合は、走査する前に終了コード 2 で止め、何も書かない。
+- 同じフォルダの一時ファイル（0600、`O_EXCL`・`O_NOFOLLOW`）に書いて fsync してから、上書きしない方法（ハードリンク）で FILE にし、一時ファイルを消す。FILE の権限は 0600。
+- 要約: `schema_version`、`scan_id`、`report`（`saved`、`bytes`、`sha256`: 保存した中身の SHA-256）、`roots`（全体と同じ）、`coverage`（`status`、`not_scanned_count`、`scopes_not_checked`）、`counts`（`skills`、`by_status`、`conflicts`、`excluded`）。FILE のパスは出さない。
+- 終了コードは保存しない場合と同じ（指定の誤りのルートがあれば 2）。要約まで 16 KiB を超えた場合は、保存したうえで 8。
