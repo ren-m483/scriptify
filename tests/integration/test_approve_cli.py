@@ -247,9 +247,10 @@ def test_what_the_gate_would_refuse_anyway_is_refused_before_the_question(
     assert not layout.state.exists()
 
 
-def test_approvals_for_conversion_cannot_be_made_in_this_version(layout, vendor):
+def test_an_approval_for_converting_a_skill_that_is_not_your_own_is_refused(layout, vendor):
+    # From STEP 03-02 convert can be approved, but never for a skill not confirmed as your own.
     code, terminal, _, err = run_in_terminal(approve_args(layout, vendor, "convert"), ["convert"])
-    assert code == 8 and "convert" in err
+    assert code == 3 and "external_conversion_closed" in err
     assert PROMPT_END not in terminal
     assert not layout.state.exists()
 

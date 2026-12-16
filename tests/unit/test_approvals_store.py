@@ -94,9 +94,16 @@ def test_an_exclusion_has_no_expiry(state):
     assert record["expires_at"] is None and record["scope"] == "until_changed"
 
 
-def test_convert_approvals_cannot_be_made_yet(state):
+def test_convert_approvals_can_be_made_from_step_03_02(state):
+    # STEP 03-02 (ADR 0003 context): staging a candidate is the first thing convert allows.
+    record = grant(state, operation="convert")
+    assert record["operation"] == "convert" and record["scope"] == "once"
+
+
+@pytest.mark.parametrize("operation", ["validate", "deploy", "rollback", "benchmark", "all", ""])
+def test_approvals_for_operations_that_do_not_exist_yet_cannot_be_made(state, operation):
     with pytest.raises(ValueError, match="operation"):
-        grant(state, operation="convert")
+        grant(state, operation=operation)
     assert not state.exists()
 
 

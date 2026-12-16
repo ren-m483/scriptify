@@ -76,7 +76,9 @@ def test_control_and_format_characters_are_refused_in_any_text(char):
 
 def test_a_control_character_inside_a_schema_text_is_refused():
     document = edited()
-    document["contract"]["output"]["schema"]["oneOf"][0]["properties"]["status"]["const"] = "o\x1bk"
+    document["contract"]["output"]["result"]["schema"]["oneOf"][0]["properties"]["status"][
+        "const"
+    ] = "o\x1bk"
     rejects(document, "control or format character")
 
 
@@ -390,7 +392,9 @@ def test_the_plan_hash_ignores_key_order_and_spacing():
         ["requirements", 3, "statement"],
         ["requirements", 3, "critical"],
         ["contract", "input", "schema", "required"],
-        ["contract", "output", "schema", "oneOf", 0, "required"],
+        ["contract", "output", "schema", "required"],
+        ["contract", "output", "result", "schema", "oneOf", 0, "required"],
+        ["contract", "output", "result", "path"],
         ["contract", "errors", 0, "when"],
         ["contract", "allowed_paths", "read"],
         ["contract", "dependencies", "runtime"],

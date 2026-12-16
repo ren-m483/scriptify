@@ -686,3 +686,92 @@ def plan_verify_table(result: dict) -> str:
             "A candidate must not be judged by changed criteria. Nothing was changed here."
         )
     return "\n".join(lines) + "\n"
+
+
+# --- convert (STEP 03-02)
+
+
+def convert_prepare_table(result: dict) -> str:
+    """The table printed by ``scriptfy convert prepare``: the request, or the refusal."""
+    decision = result["decision"]
+    lines = ["Scriptfy convert prepare", ""]
+    if not decision["allowed"]:
+        lines += [
+            f"Refused ({decision['reason']}): {escape(decision['message'])}",
+            f"plan_hash: {result['plan_hash']}",
+            "",
+            *[escape(step) for step in result["next_steps"]],
+            "Nothing was made and no approval was used.",
+        ]
+        return "\n".join(lines) + "\n"
+    lines += [
+        f"Staging folder: {escape(result['staging_dir'])}",
+        f"Name:           {escape(result['alias'])}",
+        f"plan_hash:      {result['plan_hash']}",
+        "The one-time approval was used up.",
+        "",
+        "Claude may read only (the plan is inside the frozen file):",
+        *[f"  - {escape(name)}" for name in result["generation_inputs"]],
+        "",
+        "Claude writes only these files, inside the staging folder:",
+        *[f"  - {escape(name)}" for name in result["write"]],
+        "",
+        "Then, with the same folder options:",
+        "  scriptfy convert check SKILL_ID --frozen FILE --cases-root DIR   (fix what it lists)",
+        "  scriptfy convert seal  SKILL_ID --frozen FILE --cases-root DIR",
+        "Nothing is run: the candidate is only read.",
+    ]
+    return "\n".join(lines) + "\n"
+
+
+def _candidate_lines(result: dict) -> list[str]:
+    lines = []
+    if result["files"]:
+        rows = [["FILE", "BYTES", "IN ORIGINAL", "SHA-256"]]
+        for item in result["files"]:
+            rows.append(
+                [
+                    escape(item["path"]),
+                    str(item["size"]),
+                    "yes" if item["in_original"] else "no (new)",
+                    (item["sha256"] or "-")[:23],
+                ]
+            )
+        lines += ["", "Files (what differs from the original: the new ones):", *_columns(rows)]
+        if result["files_total"] > len(result["files"]):
+            lines.append(f"  ... and {result['files_total'] - len(result['files'])} more")
+    if result["problems"]:
+        lines += ["", f"Problems ({result['problems_total']}):"]
+        lines += [f"  - {escape(p)}" for p in result["problems"]]
+        if result["problems_total"] > len(result["problems"]):
+            lines.append(f"  ... and {result['problems_total'] - len(result['problems'])} more")
+    lines += [
+        "",
+        f"candidate_hash: {result['candidate_hash'] or '(not computed)'}",
+        f"sealed: {'yes' if result['sealed'] else 'no'}    executed: no (the candidate was "
+        "only read)    original unchanged: yes",
+        "",
+        "What this check does not do:",
+        *[f"  - {escape(item)}" for item in result["limits"]],
+    ]
+    return lines
+
+
+def convert_check_table(result: dict) -> str:
+    """The table printed by ``scriptfy convert check``."""
+    lines = ["Scriptfy convert check", ""]
+    lines.append(f"Result: {'the candidate passes' if result['valid'] else 'NOT valid'}")
+    lines.append(f"Name:   {escape(result['alias'])}")
+    return "\n".join(lines + _candidate_lines(result)) + "\n"
+
+
+def convert_seal_table(result: dict) -> str:
+    """The table printed by ``scriptfy convert seal``."""
+    lines = ["Scriptfy convert seal", ""]
+    if not result["valid"]:
+        lines.append("Not sealed: the candidate has problems. The manifest was not changed.")
+    elif result["changed"]:
+        lines.append("Sealed: candidate_hash was written into scriptfy.manifest.json.")
+    else:
+        lines.append("Already sealed with this hash: nothing was changed.")
+    return "\n".join(lines + _candidate_lines(result)) + "\n"

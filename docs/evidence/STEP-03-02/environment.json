@@ -1,0 +1,89 @@
+{
+ "step": "03-02",
+ "date": "2026-12-16",
+ "os": {
+  "name": "macOS",
+  "version": "26.6.2",
+  "arch": "x86_64"
+ },
+ "python": {
+  "version": "3.12.13",
+  "venv": "~/.venvs/scriptfy"
+ },
+ "tools": {
+  "pytest": "9.2.0",
+  "ruff": "0.17.7",
+  "git": "2.50.1 (/usr/bin/git)"
+ },
+ "runtime_dependencies": [
+  {
+   "name": "PyYAML",
+   "version": "6.0.5",
+   "license": "MIT",
+   "changed_in_this_step": false
+  }
+ ],
+ "claude_code": {
+  "used_in_this_step": false
+ },
+ "ai_called_by_scriptfy": false,
+ "docker": {
+  "used_in_this_step": false
+ },
+ "original_skill_executed": false,
+ "candidate_executed": false,
+ "repository": "~/Projects/Scriptfy (outside iCloud, D-11)",
+ "design_documents_sha256_prefix": {
+  "docs/01_Scriptfy_設計書.md": "9aa727b1c6f16c33",
+  "docs/02_Scriptfy_実装計画書.md": "e191d59a589de861"
+ },
+ "fixtures": {
+  "files_frozen": 105,
+  "unchanged": true
+ },
+ "tests": {
+  "total": 1754,
+  "passed": 1754,
+  "failed": 0,
+  "skipped": 0,
+  "new_in_this_step": 305,
+  "before_this_step": 1449,
+  "existing_expectations_changed": "4 files (see test-results.txt C)"
+ },
+ "mutation_checks": {
+  "run": 46,
+  "killed": 46,
+  "first_pass_killed": 44,
+  "survived_then_fixed_by_new_tests": 1,
+  "pattern_fixed_and_rerun": 1
+ },
+ "plan": {
+  "example": "docs/examples/plan/csv-sales-summary.json",
+  "example_plan_hash": "sha256:094155b6ba097c4bf3a536ecd01425f44313b71265378a1d57c2ad11a7429515",
+  "previous_plan_hash_03_01_ROOT_placeholder": "sha256:68058675663246e9101ece46cbd4b08b9ffcc1b5bca6f428de4e4352ab80880d",
+  "evaluation": {
+   "comparison_hash": "sha256:1a9a62838d1b10d6fdf2c2b871deec8ccc8861aebd91721640b2813c011f374e",
+   "output_schema_hash": "sha256:7fef7bef5b52e069dac184f95a347ce8f667db7ca73d81381b3a237f2db3edd1",
+   "cases_hash": "sha256:ca698f728ccf758303021a585ba0bffff1ef1ffb5a8b61584193452490366609"
+  }
+ },
+ "demo": {
+  "layout": "temporary directory (deleted), test-helper approval, not a user approval",
+  "demo_plan_hash": "sha256:13b875bff3d7d788fc91ad2d132c754c86f9b1a28f539b976ea07b2d2cf32e70",
+  "demo_candidate_hash": "sha256:901dbe9c07ebd21b80ff23b0dfbc8d7e77fdf0cc057ca140a1dee2ed385fcf28",
+  "exit_codes": [
+   0,
+   3,
+   4,
+   0,
+   0,
+   0
+  ],
+  "original_unchanged": true
+ },
+ "real_freeze_done_by_user": false,
+ "user_skills_read": "no (tests run in the temporary HOME of tests/conftest.py; fixtures copied to temp first)",
+ "user_claude_config_written": false,
+ "committed": false,
+ "pushed": false
+}

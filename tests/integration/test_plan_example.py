@@ -49,15 +49,15 @@ def test_the_hashes_in_the_plan_are_the_hashes_of_the_fixture_files():
         assert plan.file_hash(CASES_SOURCE / entry["expected"]) == case["expected_sha256"]
 
 
-def test_every_expected_result_fits_the_output_schema_of_the_plan():
-    schema = example()["contract"]["output"]["schema"]
+def test_every_expected_result_fits_the_result_schema_of_the_plan():
+    schema = example()["contract"]["output"]["result"]["schema"]
     for case in cases_index()["cases"]:
         expected = json.loads((CASES_SOURCE / case["expected"]).read_text())
         assert errors(expected, schema) == [], case["id"]
 
 
-def test_the_output_schema_refuses_results_that_break_the_spec():
-    schema = example()["contract"]["output"]["schema"]
+def test_the_result_schema_refuses_results_that_break_the_spec():
+    schema = example()["contract"]["output"]["result"]["schema"]
     good = json.loads((CASES_SOURCE / "csv-01-normal" / "expected.json").read_text())
     for broken in (
         good | {"total_revenue": "525.7"},
@@ -111,8 +111,11 @@ def test_the_contract_repeats_what_the_skill_says():
     assert [e["code"] for e in contract["errors"]] == ["missing_column", "invalid_value"]
     assert contract["errors"][0]["fields"] == ["columns"]
     assert contract["errors"][1]["fields"] == ["row", "column", "value"]
-    assert contract["side_effects"] == [] and contract["allowed_domains"] == []
-    assert contract["allowed_paths"]["write"] == []
+    # ADR 0003: the one thing it writes is the result file, in the output folder it is given
+    assert len(contract["side_effects"]) == 1 and "result file" in contract["side_effects"][0]
+    assert contract["allowed_domains"] == []
+    assert len(contract["allowed_paths"]["write"]) == 1
+    assert "result file" in contract["allowed_paths"]["write"][0]
     assert contract["dependencies"] == {"runtime": "python_standard_library", "packages": []}
     assert contract["remaining_ai_judgment"] == []
     assert contract["input"]["schema"]["required"] == ["csv_path"]

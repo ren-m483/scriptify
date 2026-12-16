@@ -1,0 +1,128 @@
+{
+ "oneOf": [
+  {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "status",
+    "row_count",
+    "total_quantity",
+    "total_revenue",
+    "regions"
+   ],
+   "properties": {
+    "status": {
+     "const": "ok"
+    },
+    "row_count": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "total_quantity": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "total_revenue": {
+     "type": "string",
+     "pattern": "^[0-9]+\\.[0-9]{2}$"
+    },
+    "regions": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "region",
+       "row_count",
+       "quantity",
+       "revenue"
+      ],
+      "properties": {
+       "region": {
+        "type": "string",
+        "minLength": 1
+       },
+       "row_count": {
+        "type": "integer",
+        "minimum": 0
+       },
+       "quantity": {
+        "type": "integer",
+        "minimum": 0
+       },
+       "revenue": {
+        "type": "string",
+        "pattern": "^[0-9]+\\.[0-9]{2}$"
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "status",
+    "error"
+   ],
+   "properties": {
+    "status": {
+     "const": "error"
+    },
+    "error": {
+     "oneOf": [
+      {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "code",
+        "columns"
+       ],
+       "properties": {
+        "code": {
+         "const": "missing_column"
+        },
+        "columns": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         }
+        }
+       }
+      },
+      {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "code",
+        "row",
+        "column",
+        "value"
+       ],
+       "properties": {
+        "code": {
+         "const": "invalid_value"
+        },
+        "row": {
+         "type": "integer",
+         "minimum": 1
+        },
+        "column": {
+         "enum": [
+          "region",
+          "quantity",
+          "unit_price"
+         ]
+        },
+        "value": {
+         "type": "string"
+        }
+       }
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

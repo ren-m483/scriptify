@@ -1,6 +1,6 @@
 # 変換計画 `plan.json`・凍結・承認の仕様
 
-- **版:** STEP 03-01（2026-12-15）。`schema_version: 1`。機械可読のスキーマ: `schemas/plan.schema.json`（形だけ。数・重複・追跡・ケースのファイルは `scriptfy.plan` が検査する）。最初の計画: `docs/examples/plan/csv-sales-summary.json`。
+- **版:** STEP 03-01（2026-12-15）、出力契約を STEP 03-02（2026-12-16、ADR 0003）で修正。`schema_version: 1`。機械可読のスキーマ: `schemas/plan.schema.json`（形だけ。数・重複・追跡・ケースのファイルは `scriptfy.plan` が検査する）。最初の計画: `docs/examples/plan/csv-sales-summary.json`。
 - **関連:** 設計書 §8.4（変換計画の契約）・§11.1（ベースライン、独立ケース）・§11.2（評価ロジックを実行後に書き換えない）・§15（`plan` は計画凍結時に承認）、ADR 0002 §3〜§4、`docs/specs/rights.md`（承認とゲート）、受入 `docs/evidence/STEP-03-01/acceptance.md`。
 - **範囲:** 計画の検査、要件-テスト対応表、計画とケースのハッシュの固定、固定後の確認、計画のハッシュに結びつけた承認。**候補の生成・実行、元 Skill の実行はしない**（03-02 以降、04-01・04-02）。AI は呼ばない。計画は **データ** で、書かれた「承認済み」「自作」などは何も変えない（T-01）。
 
@@ -23,7 +23,7 @@ UTF-8 の JSON、256 KiB まで。キーの重複、NaN、未知のキー、制�
 | `planner` | `kind`（`llm`/`human`）、`label`（自己申告） |
 | `goal` | 変換の目的 |
 | `requirements[1..40]` | `id`（`R01`…）、`title`、`statement`、`kind`（`behavior`/`safety`）、`critical`、`source_ref{file,locator}`。重要な要件が 1 つ以上 |
-| `contract` | `input{description,schema}`、`output{format: json, description, schema}`、`errors[]{code,when,fields,behavior}`、`side_effects[]`、`data_classification`（`public`/`internal`/`personal`/`confidential`/`synthetic`）、`allowed_paths{read[],write[]}`、`allowed_domains[]`、`dependencies{runtime,packages[]}`、`remaining_ai_judgment[]` |
+| `contract` | `input{description,schema}`、`output{format: json, description, schema, result{path, description, schema}}`（ADR 0003: `schema` は標準出力のサマリー〔設計 §9.2 の 6 キー、`needs_ai` は常に偽〕、`result` は出力領域に書く結果ファイル〔元 Skill の結果と同じ形。`path` は 1 つの安全なファイル名〕）、`errors[]{code,when,fields,behavior}`、`side_effects[]`、`data_classification`（`public`/`internal`/`personal`/`confidential`/`synthetic`）、`allowed_paths{read[],write[]}`、`allowed_domains[]`、`dependencies{runtime,packages[]}`、`remaining_ai_judgment[]` |
 | `spec_gaps[0..20]` | 元の仕様が決めていないこと（`id` は `G01`…、`topic`、`handling`）。ここに書いた挙動は比較もテストもしない |
 | `comparison` | 評価基準: `method`（`parsed_json_equal`）、`ordered_arrays`、`numeric_tolerance`、`normalizations[]`、`rationale` |
 | `cases[5..50]` | 生成に使うケース: `id`、`category`（`normal`/`abnormal`/`boundary`）、`requirement_ids[]`、`purpose`、`input_sha256`、`expected_sha256`。3 つの category を各 1 件以上 |
@@ -73,3 +73,11 @@ UTF-8 の JSON、256 KiB まで。キーの重複、NaN、未知のキー、制�
 - 凍結は、同じ利用者が状態フォルダのファイルを書き換えることまでは防げない（設計 §16）。`verify` は、変わったことを見つけるためで、変えられないようにするものではない。
 - 承認は、凍結ファイルを書く前に使い切る。書き込みが途中で失敗したら、承認は戻らない（再承認が必要。書き込めることは先に確かめる）。
 - 元 Skill を実行した記録（ベースラインの実測）はこの仕様の範囲外。計画には、実行の手順と、実行していないことだけがある。
+
+## 出力契約と比較の対象（STEP 03-02、ADR 0003）
+
+- 候補の標準出力は、設計 §9.2 のサマリー（`schema_version`、`status`、`summary`、`artifacts`、`warnings`、`needs_ai`）だけ。`contract.output.schema` がその形。
+- 元 Skill と同じ形の結果（`ok` の集計、または `error` の結果）は、出力領域の `contract.output.result.path`（例 `result.json`）に書く。`contract.output.result.schema` がその形。**凍結済み期待値との比較は、この結果ファイルに対して行う。** `comparison` の意味（解析した JSON が等しい）は変わらない。
+- 入力エラーのとき、サマリーの `status` は `error`、終了コードは 0 以外。エラーの詳細は結果ファイルに書く。
+- `output_schema_hash`（凍結ファイルの `frozen.evaluation`）は、標準出力の Schema、結果の Schema、結果の `path` のハッシュ。どれが変わっても変わる。
+- 03-01 の時点の計画（標準出力に結果をそのまま出す形）は、ADR 0003 で置き換えた。

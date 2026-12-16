@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Scriptfy conversion plan (plan.json), STEP 03-01",
+  "title": "Scriptfy conversion plan (plan.json), STEP 03-01, output contract per ADR 0003 (STEP 03-02)",
   "description": "Shape of a plan. The Python checker (scriptfy.plan) is the authority; it also checks counts, uniqueness, traceability and the case files, which a schema cannot. See docs/specs/plan.md.",
   "type": "object",
   "additionalProperties": false,
@@ -183,7 +183,8 @@
           "required": [
             "format",
             "description",
-            "schema"
+            "schema",
+            "result"
           ],
           "properties": {
             "format": {
@@ -196,6 +197,29 @@
             },
             "schema": {
               "type": "object"
+            },
+            "result": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "path",
+                "description",
+                "schema"
+              ],
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"
+                },
+                "description": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1000
+                },
+                "schema": {
+                  "type": "object"
+                }
+              }
             }
           }
         },

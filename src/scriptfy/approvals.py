@@ -27,7 +27,7 @@ STORE_FILE = "approvals.json"
 LOCK_FILE = "approvals.lock"
 METHOD = declarations.METHOD
 OPERATIONS = ("analyze", "plan", "convert")
-GRANTABLE = ("analyze", "plan")  # convert approvals cannot be made before STEP 03
+GRANTABLE = ("analyze", "plan", "convert")  # convert: from STEP 03-02 (staging a candidate)
 MAX_TTL = timedelta(hours=24)
 DEFAULT_TTL = timedelta(minutes=60)
 TIME = re.compile(r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$")

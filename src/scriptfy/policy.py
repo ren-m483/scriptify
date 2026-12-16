@@ -321,6 +321,10 @@ def report(result: dict) -> dict:
 PRODUCT = {
     "analyze": "nothing (an analysis report only; no file is written or changed)",
     "plan": "a conversion plan (staging only; no code is generated or run)",
+    "convert": (
+        "an empty staging folder in Scriptfy's own state folder, where Claude writes a "
+        "candidate (nothing is run, and no skill folder is written or changed)"
+    ),
 }
 DATA_HANDLING = {
     "analyze": (
@@ -330,5 +334,10 @@ DATA_HANDLING = {
     "plan": (
         "the skill's text is read from your disk and shown to Claude, the AI that runs "
         "Scriptfy, to write a plan; Scriptfy sends nothing anywhere itself and runs nothing"
+    ),
+    "convert": (
+        "the frozen plan and the case files it lists (never the held-out ones) are read from "
+        "your disk and shown to Claude, the AI that runs Scriptfy, to write a candidate; "
+        "Scriptfy sends nothing anywhere itself and runs nothing"
     ),
 }

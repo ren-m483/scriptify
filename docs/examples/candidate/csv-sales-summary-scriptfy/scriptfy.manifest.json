@@ -1,0 +1,37 @@
+{
+ "schema_version": 1,
+ "generated_by": "scriptfy",
+ "source_id": "personal:<ROOT>/csv-sales-summary",
+ "source_hash": "sha256:bdebfbf0ca5821b7690d0eb0366adda574a28300a2ba654a184a66b3fcfd3992",
+ "plan_hash": "sha256:094155b6ba097c4bf3a536ecd01425f44313b71265378a1d57c2ad11a7429515",
+ "candidate_hash": null,
+ "generated_name": "csv-sales-summary-scriptfy",
+ "runtime": {
+  "language": "python",
+  "version": "python_standard_library",
+  "entry": "scripts/run.py",
+  "command": [
+   "python3",
+   "scripts/run.py",
+   "--input",
+   "{input}",
+   "--out",
+   "{output_dir}"
+  ],
+  "timeout_seconds": 60,
+  "stdout_max_bytes": 16384
+ },
+ "dependencies": {
+  "packages": []
+ },
+ "provenance": {
+  "derived_from": "personal:<ROOT>/csv-sales-summary"
+ },
+ "files": [
+  "SKILL.md",
+  "input.schema.json",
+  "output.schema.json",
+  "result.schema.json",
+  "scripts/run.py"
+ ]
+}

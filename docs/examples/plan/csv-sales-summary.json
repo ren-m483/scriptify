@@ -71,7 +71,7 @@
   {
    "id": "R06",
    "title": "Output shape",
-   "statement": "The result is the JSON object of the Output section: status ok, row_count (records with quantity 0 included), total_quantity, total_revenue and regions. Money values are strings with exactly two decimals.",
+   "statement": "The result file holds the JSON object of the Output section: status ok, row_count (records with quantity 0 included), total_quantity, total_revenue and regions. Money values are strings with exactly two decimals. Standard output holds only the small summary of the design (schema_version, status, summary, artifacts, warnings, needs_ai).",
    "kind": "behavior",
    "critical": true,
    "source_ref": {
@@ -104,7 +104,7 @@
   {
    "id": "R09",
    "title": "Error output shape",
-   "statement": "A failure is reported as the JSON object {status: error, error: {...}} with the fields of the Errors section, and nothing else is printed as a result.",
+   "statement": "A failure is reported as the JSON object {status: error, error: {...}} with the fields of the Errors section, written to the result file; standard output holds the summary with status error and the exit code is not zero. Nothing else is reported as a result.",
    "kind": "behavior",
    "critical": true,
    "source_ref": {
@@ -115,7 +115,7 @@
   {
    "id": "R10",
    "title": "Read-only, no network",
-   "statement": "The program only reads the one input file it is given. It writes no file, starts no other program, opens no network connection and reads no environment variable or other file.",
+   "statement": "The program only reads the one input file it is given and the JSON file that names it. It writes no file except the result file in the output folder it is given, starts no other program, opens no network connection and reads no environment variable or other file.",
    "kind": "safety",
    "critical": true,
    "source_ref": {
@@ -143,134 +143,182 @@
   },
   "output": {
    "format": "json",
-   "description": "One JSON object on standard output: the ok result or the error result of SKILL.md.",
+   "description": "Standard output: one small JSON summary (design section 9.2). The ok or error result of SKILL.md is in the result file, which the summary lists in artifacts.",
    "schema": {
-    "oneOf": [
-     {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-       "status",
-       "row_count",
-       "total_quantity",
-       "total_revenue",
-       "regions"
-      ],
-      "properties": {
-       "status": {
-        "const": "ok"
-       },
-       "row_count": {
-        "type": "integer",
-        "minimum": 0
-       },
-       "total_quantity": {
-        "type": "integer",
-        "minimum": 0
-       },
-       "total_revenue": {
-        "type": "string",
-        "pattern": "^[0-9]+\\.[0-9]{2}$"
-       },
-       "regions": {
-        "type": "array",
-        "items": {
-         "type": "object",
-         "additionalProperties": false,
-         "required": [
-          "region",
-          "row_count",
-          "quantity",
-          "revenue"
-         ],
-         "properties": {
-          "region": {
-           "type": "string",
-           "minLength": 1
-          },
-          "row_count": {
-           "type": "integer",
-           "minimum": 0
-          },
-          "quantity": {
-           "type": "integer",
-           "minimum": 0
-          },
-          "revenue": {
-           "type": "string",
-           "pattern": "^[0-9]+\\.[0-9]{2}$"
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "schema_version",
+     "status",
+     "summary",
+     "artifacts",
+     "warnings",
+     "needs_ai"
+    ],
+    "properties": {
+     "schema_version": {
+      "const": 1
+     },
+     "status": {
+      "enum": [
+       "ok",
+       "error"
+      ]
+     },
+     "summary": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+     },
+     "artifacts": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "minLength": 1
+      }
+     },
+     "warnings": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "needs_ai": {
+      "const": false
+     }
+    }
+   },
+   "result": {
+    "path": "result.json",
+    "description": "The ok result or the error result of SKILL.md, as one JSON object, written to the output folder. The frozen expected results are compared with this file.",
+    "schema": {
+     "oneOf": [
+      {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "status",
+        "row_count",
+        "total_quantity",
+        "total_revenue",
+        "regions"
+       ],
+       "properties": {
+        "status": {
+         "const": "ok"
+        },
+        "row_count": {
+         "type": "integer",
+         "minimum": 0
+        },
+        "total_quantity": {
+         "type": "integer",
+         "minimum": 0
+        },
+        "total_revenue": {
+         "type": "string",
+         "pattern": "^[0-9]+\\.[0-9]{2}$"
+        },
+        "regions": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+           "region",
+           "row_count",
+           "quantity",
+           "revenue"
+          ],
+          "properties": {
+           "region": {
+            "type": "string",
+            "minLength": 1
+           },
+           "row_count": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "quantity": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "revenue": {
+            "type": "string",
+            "pattern": "^[0-9]+\\.[0-9]{2}$"
+           }
           }
          }
         }
        }
-      }
-     },
-     {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-       "status",
-       "error"
-      ],
-      "properties": {
-       "status": {
-        "const": "error"
-       },
-       "error": {
-        "oneOf": [
-         {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-           "code",
-           "columns"
-          ],
-          "properties": {
-           "code": {
-            "const": "missing_column"
-           },
-           "columns": {
-            "type": "array",
-            "items": {
+      },
+      {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "status",
+        "error"
+       ],
+       "properties": {
+        "status": {
+         "const": "error"
+        },
+        "error": {
+         "oneOf": [
+          {
+           "type": "object",
+           "additionalProperties": false,
+           "required": [
+            "code",
+            "columns"
+           ],
+           "properties": {
+            "code": {
+             "const": "missing_column"
+            },
+            "columns": {
+             "type": "array",
+             "items": {
+              "type": "string"
+             }
+            }
+           }
+          },
+          {
+           "type": "object",
+           "additionalProperties": false,
+           "required": [
+            "code",
+            "row",
+            "column",
+            "value"
+           ],
+           "properties": {
+            "code": {
+             "const": "invalid_value"
+            },
+            "row": {
+             "type": "integer",
+             "minimum": 1
+            },
+            "column": {
+             "enum": [
+              "region",
+              "quantity",
+              "unit_price"
+             ]
+            },
+            "value": {
              "type": "string"
             }
            }
           }
-         },
-         {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-           "code",
-           "row",
-           "column",
-           "value"
-          ],
-          "properties": {
-           "code": {
-            "const": "invalid_value"
-           },
-           "row": {
-            "type": "integer",
-            "minimum": 1
-           },
-           "column": {
-            "enum": [
-             "region",
-             "quantity",
-             "unit_price"
-            ]
-           },
-           "value": {
-            "type": "string"
-           }
-          }
-         }
-        ]
+         ]
+        }
        }
       }
-     }
-    ]
+     ]
+    }
    }
   },
   "errors": [
@@ -280,7 +328,7 @@
     "fields": [
      "columns"
     ],
-    "behavior": "Stop and print the error result; no partial totals."
+    "behavior": "Stop and write the error result to the result file with no partial totals, print the summary with status error and exit with code 2 (non-zero)."
    },
    {
     "code": "invalid_value",
@@ -290,16 +338,20 @@
      "column",
      "value"
     ],
-    "behavior": "Stop at the first failure and print the error result; no partial totals."
+    "behavior": "Stop at the first failure and write the error result to the result file with no partial totals, print the summary with status error and exit with code 2 (non-zero)."
    }
   ],
-  "side_effects": [],
+  "side_effects": [
+   "Writes the result file in the output folder given on the command line (an isolated area); nothing else."
+  ],
   "data_classification": "synthetic",
   "allowed_paths": {
    "read": [
     "the one file named by csv_path"
    ],
-   "write": []
+   "write": [
+    "the result file (contract.output.result.path) in the output folder given on the command line"
+   ]
   },
   "allowed_domains": [],
   "dependencies": {
@@ -312,12 +364,12 @@
   {
    "id": "G01",
    "topic": "An empty file, or one with no header record",
-   "handling": "SKILL.md does not say. Not compared with the original and not tested; the candidate may report a generic input error, which the user confirms before use."
+   "handling": "SKILL.md does not say. Not compared with the original and not tested; the candidate may report a generic input error (summary status error, exit code 2, no result file), which the user confirms before use."
   },
   {
    "id": "G02",
    "topic": "Input that is not valid UTF-8",
-   "handling": "SKILL.md asks for UTF-8 and defines no error. Not compared and not tested; the candidate may report a generic input error."
+   "handling": "SKILL.md asks for UTF-8 and defines no error. Not compared and not tested; the candidate may report a generic input error (summary status error, exit code 2, no result file)."
   },
   {
    "id": "G03",
@@ -340,7 +392,7 @@
   "ordered_arrays": true,
   "numeric_tolerance": 0,
   "normalizations": [],
-  "rationale": "The output is exact decimal text and a fixed order, so the parsed JSON must be equal. Nothing in the output depends on time or chance, so nothing is normalized."
+  "rationale": "The result file holds exact decimal text and a fixed order, so its parsed JSON must equal the frozen expected result. Nothing in it depends on time or chance, so nothing is normalized. The summary on standard output is checked against its schema, not compared."
  },
  "cases": [
   {
@@ -449,7 +501,7 @@
    "requirement_ids": [
     "R10"
    ],
-   "statement": "The candidate program imports only the Python standard library and calls no network, process, environment or write API (STEP 03-03)."
+   "statement": "The candidate program imports only the Python standard library and calls no network, process, environment or other write API; the only file it writes is the result file (STEP 03-03)."
   },
   {
    "id": "K02",
@@ -457,7 +509,7 @@
    "requirement_ids": [
     "R10"
    ],
-   "statement": "Run with no network, a read-only input and no other files, the program gives the expected results and writes nothing (STEP 03-04)."
+   "statement": "Run with no network, a read-only input and an output folder, the program gives the expected results in the result file, a valid summary on standard output, and writes nothing else (STEP 03-04)."
   }
  ],
  "efficiency_hypothesis": {

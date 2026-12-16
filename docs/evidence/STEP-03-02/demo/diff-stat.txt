@@ -1,0 +1,6 @@
+diff -ru <tmp>/home/.claude/skills/csv-sales-summary/SKILL.md <tmp>/state/staging/13b875bff3d7d788/csv-sales-summary-scriptfy/SKILL.md
+Only in <tmp>/state/staging/13b875bff3d7d788/csv-sales-summary-scriptfy: input.schema.json
+Only in <tmp>/state/staging/13b875bff3d7d788/csv-sales-summary-scriptfy: output.schema.json
+Only in <tmp>/state/staging/13b875bff3d7d788/csv-sales-summary-scriptfy: result.schema.json
+Only in <tmp>/state/staging/13b875bff3d7d788/csv-sales-summary-scriptfy: scriptfy.manifest.json
+Only in <tmp>/state/staging/13b875bff3d7d788/csv-sales-summary-scriptfy: scripts

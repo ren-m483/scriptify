@@ -14,6 +14,9 @@ and derives type A/B/C, D (held), scores and the conversion ranking. It is read-
 ``analyze`` asks the gate whether one skill may be analyzed and, if so, hands Claude the request
 (STEP 02-04, docs/specs/skill-interface.md); it reads no skill text and calls no AI. The Skill
 ``skill/scriptfy`` makes these commands usable from Claude Code.
+``plan`` checks, freezes and verifies a conversion plan (STEP 03-01, docs/specs/plan.md).
+``convert`` makes the staging folder for a candidate, checks the candidate Claude wrote there
+and seals it (STEP 03-02, docs/specs/candidate.md). A candidate is only read, never run.
 Any other command is rejected with exit code 2, and output larger than 16 KiB stops
 with exit code 8, so that nothing unimplemented or cut short is reported as a success.
 """
@@ -43,11 +46,13 @@ from scriptfy import (
     policy,
     provenance,
     reporting,
+    staging,
 )
 
 EXIT_OK = 0
 EXIT_INPUT_ERROR = 2
 EXIT_REFUSED = 3
+EXIT_FAILED = 4
 EXIT_STORE = 5
 EXIT_CHANGED = 6
 EXIT_UNSUPPORTED = 8
@@ -245,7 +250,8 @@ def build_parser() -> argparse.ArgumentParser:
     app.add_argument(
         "--plan",
         metavar="PLAN",
-        help="with --operation plan: the plan.json this approval is for (it is tied to its hash)",
+        help="with --operation plan or convert: the plan.json this approval is for "
+        "(it is tied to its hash)",
     )
     app.add_argument(
         "--expires-in",
@@ -318,6 +324,35 @@ def build_parser() -> argparse.ArgumentParser:
         description="Compare a frozen plan with the plan, the evaluation and the case files.",
     )
     plan_verify.add_argument("frozen", metavar="FROZEN", help="a frozen plan file")
+    conv = commands.add_parser(
+        "convert",
+        help="stage, check and seal a candidate skill (nothing is run)",
+        description=(
+            "`prepare` (with your approval of the frozen plan) makes an empty staging folder "
+            "and tells Claude what to write there; `check` reads the candidate and lists "
+            "every problem; `seal` records the candidate's hash once it passes. A candidate is "
+            "only read, never run: running it comes later, in a container."
+        ),
+    )
+    conv_commands = conv.add_subparsers(dest="convert_command", metavar="ACTION", required=True)
+    target = argparse.ArgumentParser(add_help=False)
+    target.add_argument(
+        "skill_id", metavar="SKILL_ID", help="<ROOT>/<FOLDER> of the skill the plan is for"
+    )
+    target.add_argument(
+        "--frozen",
+        metavar="FILE",
+        required=True,
+        help="the frozen plan made by `plan freeze`",
+    )
+    for name, text in (
+        ("prepare", "make the staging folder and hand Claude the request (uses the approval)"),
+        ("check", "read the candidate in the staging folder and list every problem (read-only)"),
+        ("seal", "write the candidate hash into the manifest if the candidate passes"),
+    ):
+        conv_commands.add_parser(
+            name, parents=[target, cases, roots, state], help=text, description=text
+        )
     commands.add_parser(
         "status",
         parents=[roots],
@@ -957,6 +992,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return run_analyze(args)
     if args.command == "plan":
         return run_plan(args)
+    if args.command == "convert":
+        return run_convert(args)
     if args.command == "authorize":
         return run_authorize(args)
     if args.command == "approve":
@@ -964,3 +1001,186 @@ def main(argv: Sequence[str] | None = None) -> int:
     # An option was accepted without any command to run.
     parser.print_usage(sys.stderr)
     return EXIT_INPUT_ERROR
+
+
+# --- convert (STEP 03-02)
+
+
+def _convert_text(args: argparse.Namespace, body: dict, table) -> str:
+    return _plan_text(args, body, table)
+
+
+def _convert_load(args: argparse.Namespace, command: str):
+    """The frozen plan, the scan and the skill; or the exit code that stops the command.
+
+    Returns ``(record, report, state_dir, skill)``. The frozen plan must be unchanged, the
+    skill must be the plan's, and its content must still be the one the plan names.
+    """
+    name = f"convert {command}"
+    try:
+        record = plan.read_frozen(args.frozen)
+    except plan.PlanError as exc:
+        print(f"scriptfy {name}: error: {Path(args.frozen).name}: {exc}", file=sys.stderr)
+        return EXIT_INPUT_ERROR
+    changes = plan.verify(record, args.cases_root, Path(args.frozen).name)
+    if changes:
+        for change in changes[:10]:
+            print(f"scriptfy {name}: error: {reporting.escape(change)}", file=sys.stderr)
+        print(f"scriptfy {name}: the frozen plan has changed; nothing was done.", file=sys.stderr)
+        return EXIT_CHANGED
+    report, state_dir = _scan_for(args, name)
+    if report is None:
+        return state_dir
+    problem = _known_skills(report, [args.skill_id], name)
+    if problem is not None:
+        return problem
+    document = record["plan"]
+    if args.skill_id != document["source"]["skill_id"]:
+        print(f"scriptfy {name}: error: the frozen plan is for another skill.", file=sys.stderr)
+        return EXIT_INPUT_ERROR
+    skill = next(s for s in report["skills"] if s["skill_id"] == args.skill_id)
+    if skill["content_hash"] != document["source"]["source_hash"]:
+        print(
+            f"scriptfy {name}: error: the skill's content is not the one the plan names; "
+            "nothing was done.",
+            file=sys.stderr,
+        )
+        return EXIT_CHANGED
+    return record, report, state_dir, skill
+
+
+def _prepare_refusal(args, record: dict, decision: dict) -> dict:
+    reason = decision["reason"]
+    return {
+        "command": "prepare",
+        "decision": {
+            "allowed": False,
+            "reason": reason,
+            "operation": "convert",
+            "message": policy.REFUSALS[reason],
+        },
+        "plan_hash": record["plan_hash"],
+        "approval": {"required": decision["needs_approval"], "consumed": False},
+        "next_steps": staging.next_steps(args.skill_id, "<the plan.json>", reason),
+        "instructions": list(staging.REFUSAL_INSTRUCTIONS),
+    }
+
+
+def run_convert_prepare(args: argparse.Namespace, loaded) -> int:
+    record, report, state_dir, _ = loaded
+    digest = record["plan_hash"]
+    now = datetime.now(UTC)
+    declared, given = declarations.read(state_dir), approvals.read(state_dir)
+    (rec,) = policy.build(report, declared, given, now, {args.skill_id})["skills"]
+    decision = policy.authorize(rec, "convert", given, now, plan_hash=digest)
+    if not decision["allowed"]:
+        body = _prepare_refusal(args, record, decision)
+        sys.stdout.write(_convert_text(args, body, reporting.convert_prepare_table))
+        return EXIT_REFUSED
+    try:
+        target = staging.reserve(state_dir, digest, record["plan"]["deploy"]["alias"])
+    except staging.StagingError as exc:
+        print(f"scriptfy convert prepare: error: {exc}; no approval was used.", file=sys.stderr)
+        return EXIT_INPUT_ERROR
+    body = {"command": "prepare"} | staging.request(
+        record, str(Path(args.frozen).absolute()), str(Path(args.cases_root).absolute()),
+        target, decision,
+    )  # fmt: skip
+    text = _convert_text(args, body, reporting.convert_prepare_table)
+    if not _fits(text):
+        return _too_large("convert prepare", "the request is larger than 16 KiB; nothing was made.")
+    try:  # the approval is used up only now that everything that can fail before it has passed
+        outcome = policy.consume(state_dir, rec, "convert", now, plan_hash=digest)
+    except approvals.StoreError as exc:
+        print(f"scriptfy convert prepare: error: the approval could not be used up "
+              f"({exc.reason}).", file=sys.stderr)  # fmt: skip
+        return EXIT_STORE
+    if not outcome["allowed"] or not outcome["consumed"]:
+        refused = outcome if not outcome["allowed"] else decision | {"reason": "approval_used"}
+        sys.stdout.write(
+            _convert_text(args, _prepare_refusal(args, record, refused),
+                          reporting.convert_prepare_table)
+        )  # fmt: skip
+        return EXIT_REFUSED
+    try:
+        staging.create(target)
+    except staging.StagingError as exc:
+        print(f"scriptfy convert prepare: error: {exc}. The approval was used up.",
+              file=sys.stderr)  # fmt: skip
+        return EXIT_INPUT_ERROR
+    sys.stdout.write(text)
+    return EXIT_OK
+
+
+def _fit_report(args: argparse.Namespace, body: dict, table) -> str | None:
+    """The text of a check/seal answer, with fewer problems shown until it fits 16 KiB."""
+    while True:
+        text = _convert_text(args, body, table)
+        if _fits(text):
+            return text
+        if len(body["problems"]) <= 1 and not body["files"]:
+            return None
+        body["problems"] = body["problems"][: len(body["problems"]) // 2]
+        body["files"] = body["files"][: len(body["files"]) // 2]
+
+
+def _check_body(command: str, record: dict, folder: Path, report: dict) -> dict:
+    return {
+        "command": command,
+        "valid": report["problems_total"] == 0,
+        "plan_hash": record["plan_hash"],
+        "alias": record["plan"]["deploy"]["alias"],
+        "staging_dir": str(folder),
+        "problems": report["problems"],
+        "problems_total": report["problems_total"],
+        "files": report["files"],
+        "files_total": report["files_total"],
+        "candidate_hash": report["candidate_hash"],
+        "sealed": report["sealed"],
+        "original_unchanged": True,  # the content hash was compared with the plan's before this
+        "executed": False,  # the candidate was only read
+        "limits": list(staging.LIMITS),
+    }
+
+
+def run_convert_check(args: argparse.Namespace, loaded, seal: bool) -> int:
+    record, _, state_dir, skill = loaded
+    command = "seal" if seal else "check"
+    folder = staging.staging_dir(state_dir, record["plan_hash"], record["plan"]["deploy"]["alias"])
+    if not folder.is_dir() or folder.is_symlink():
+        print(
+            f"scriptfy convert {command}: error: there is no staging folder for this plan; "
+            "run `scriptfy convert prepare` first.",
+            file=sys.stderr,
+        )
+        return EXIT_INPUT_ERROR
+    report = staging.inspect(folder, record, skill["files"] or [])
+    body = _check_body(command, record, folder, report)
+    changed = False
+    if seal:
+        body["changed"] = False
+        if not report["problems_total"]:
+            try:
+                staging.seal(folder, record, skill["files"] or [])
+            except staging.StagingError as exc:
+                print(f"scriptfy convert seal: error: {exc}", file=sys.stderr)
+                return EXIT_STORE
+            changed = not report["sealed"]
+            body |= {"sealed": True, "changed": changed}
+        else:
+            body["sealed"] = False
+    table = reporting.convert_seal_table if seal else reporting.convert_check_table
+    text = _fit_report(args, body, table)
+    if text is None:
+        return _too_large(f"convert {command}", "the answer is larger than 16 KiB.")
+    sys.stdout.write(text)
+    return EXIT_OK if body["valid"] else EXIT_FAILED
+
+
+def run_convert(args: argparse.Namespace) -> int:
+    loaded = _convert_load(args, args.convert_command)
+    if isinstance(loaded, int):
+        return loaded
+    if args.convert_command == "prepare":
+        return run_convert_prepare(args, loaded)
+    return run_convert_check(args, loaded, args.convert_command == "seal")

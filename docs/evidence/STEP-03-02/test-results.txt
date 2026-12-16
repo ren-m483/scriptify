@@ -1,0 +1,96 @@
+# STEP 03-02 テスト結果（2026-12-16）
+
+## A. 実行したもの（すべて ~/.venvs/scriptfy、Python 3.12.13。終了コードは1つずつ確認）
+
+$ ~/.venvs/scriptfy/bin/python -m pytest -q -p no:cacheprovider
+..........................                                               [100%]
+1754 passed in 154.15s (0:02:34)
+exit=0
+
+$ ~/.venvs/scriptfy/bin/ruff check .
+All checks passed!
+exit=0
+$ ~/.venvs/scriptfy/bin/ruff format --check .
+155 files already formatted
+exit=0
+$ (cd tests/fixtures && shasum -a 256 -c FROZEN.sha256)  # OK の行数
+105
+不一致 0（exit は pipe で確認: 全 105 行が OK）
+$ shasum -a 256 設計書 計画書（先頭16桁）
+9aa727b1c6f16c33
+e191d59a589de861
+$ find . -name .claude -not -path "./.git/*" | wc -l
+       0
+
+## B. 新しいテスト（新規ファイル 297 件。全体で +305）
+- tests/unit/test_plan_output_contract.py: 33（AT-0302-01）
+- tests/integration/test_output_contract_example.py: 23（AT-0302-02/03）
+- tests/unit/test_staging.py: 187（AT-0302-09〜14,18）
+- tests/integration/test_convert_cli.py: 42（AT-0302-04〜08,16〜19,21）
+- tests/security/test_staging_safety.py: 12（AT-0302-15,20）
+- 合計 297。全体の増加は 305 件（1449 → 1754）。差の 8 件は既存ファイルでのパラメータ追加・テストの増減によるもので、ファイルごとの内訳は集計していない
+
+## C. 既存テストの期待値の更新（決定による。削除・閾値の緩和はなし）
+- tests/unit/test_plan_model.py: 制御文字のテストの対象を output.result.schema に、plan_hash が変わる箇所に output.schema.required・output.result.* を追加（ADR 0003）
+- tests/integration/test_plan_example.py: 結果 Schema を使う 2 テストを改名、side_effects/allowed_paths.write の期待を結果ファイル 1 件に（ADR 0003）
+- tests/unit/test_approvals_store.py: convert 承認は作成可能に。validate/deploy/rollback/benchmark/all/空は引き続き拒否（承認の解禁）
+- tests/integration/test_approve_cli.py: 非自作 Skill への convert 承認は exit 3 external_conversion_closed（以前は『まだ作れない』）
+
+## D. RED の確認（新しいテストが 03-01 のソースでは通らないこと）
+- git archive HEAD に新テストと計画だけを重ねて実行: test_plan_output_contract.py は 23 failed / 10 passed。staging 系の 3 ファイルは ImportError（scriptfy.staging が無い）で収集できない。
+
+## E. ミューテーション（46 件）
+S01 any file is allowed: KILLED  (1 failed, 2 passed in 2.26s)
+S02 file size not limited: KILLED  (1 failed, 18 passed in 10.92s)
+S03 total size not limited: KILLED  (1 failed, 19 passed in 5.25s)
+S04 file count not limited: KILLED  (1 failed, 20 passed in 5.07s)
+S05 links not named as links: KILLED  (1 failed, 15 passed in 3.90s)
+S06 unknown manifest keys allowed: KILLED  (1 failed, 38 passed in 10.05s)
+S08 files listed but absent allowed: KILLED  (1 failed, 52 passed in 12.27s)
+S09 files present but unlisted allowed: KILLED  (1 failed, 49 passed in 11.53s)
+S10 schemas not compared with the plan: KILLED  (1 failed, 71 passed in 15.43s)
+S11 extra SKILL.md keys allowed: KILLED  (1 failed, 85 passed in 20.00s)
+S12 SKILL.md size not limited: KILLED  (1 failed, 90 passed in 17.99s)
+S13 SKILL.md need not point to the program: KILLED  (1 failed, 89 passed in 17.23s)
+S14 forbidden modules allowed: KILLED  (1 failed, 14 passed in 5.14s)
+S15 network modules allowed: KILLED  (1 failed, 122 passed in 21.68s)
+S16 non-standard imports allowed: KILLED  (1 failed, 95 passed in 17.18s)
+S17 eval and exec allowed: KILLED  (1 failed, 111 passed in 16.96s)
+S18 os.system and friends allowed: KILLED  (1 failed, 115 passed in 20.69s)
+S19 secrets not searched: KILLED  (1 failed, 134 passed in 21.94s)
+S20 home paths not searched: KILLED  (1 failed, 144 passed in 23.80s)
+S21 case data allowed in the candidate: KILLED  (1 failed, 157 passed in 26.05s)
+S22 only visible cases are compared: KILLED  (1 failed, 161 passed in 29.83s)
+S23 any stored hash counts as sealed: KILLED  (1 failed, 171 passed in 37.36s)
+S24 hash ignores the manifest: KILLED  (1 failed, 167 passed in 40.06s)
+S25 hash ignores the files: KILLED  (1 failed, 164 passed in 36.67s)
+S26 seal ignores problems: KILLED  (1 failed, 170 passed in 40.80s)
+S27 manifest written world readable: KILLED  (1 failed, 175 passed in 33.94s)
+S28 reserve reuses a folder: KILLED  (1 failed, 206 passed in 36.52s)
+S30 linked folders are used: KILLED  (1 failed, 185 passed in 39.75s)
+S31 linked staging folder inspected: KILLED  (1 failed, 25 passed in 12.66s)
+C01 approval not tied to the plan: KILLED  (1 failed, 7 passed in 11.33s)
+C02 approval not used up: KILLED  (1 failed, 9 passed in 8.89s)
+C03 existing staging folder not checked first: KILLED  (1 failed, 9 passed in 4.05s)
+C04 skill content not compared: KILLED  (1 failed, 12 passed in 4.43s)
+C05 frozen plan not verified: KILLED  (1 failed, 11 passed in 3.95s)
+C06 other skill than the plan's accepted: KILLED  (1 failed, 13 passed in 4.30s)
+C07 missing staging folder not reported: KILLED  (1 failed, 29 passed in 7.86s)
+C08 executed claimed true: KILLED  (1 failed, 26 passed in 8.60s)
+C09 seal tries to seal a bad candidate: KILLED  (1 failed, 37 passed in 10.86s)
+C10 invalid candidate exits 0: KILLED  (1 failed, 28 passed in 10.95s)
+A01 convert approvals not grantable: KILLED  (1 failed in 1.77s)
+A02 --plan not allowed for convert: KILLED  (1 failed in 2.09s)
+P01 result schema not in the evaluation hash: KILLED  (1 failed, 29 passed in 0.99s)
+P02 result path not validated: KILLED  (1 failed, 6 passed in 0.24s)
+P03 result schema not walked: KILLED  (1 failed, 22 passed in 0.33s)
+（再実行）
+S07 plan hash of manifest not compared: KILLED  (1 failed, 46 passed in 7.51s)
+S29 create reuses a folder: KILLED  (1 failed, 185 passed in 27.92s)
+
+要約: 46 件中、最初の実行で 44 件を検出。S07 は変異の書き方が 2 か所に一致したため未適用 → 前後の文脈を足して再実行し検出。S29（create が既存フォルダを再利用する）は生存: reserve が先に弾くため他の防御に隠れていた（reserve と create の間に別プロセスがフォルダを作る競合を直接試すテストがなかった）→ test_create_never_reuses_a_folder_made_after_reserve を追加し検出。最終: 46/46 検出。
+
+## F. 実行していないもの
+- 候補のコード（run.py）の実行（ホストでも Docker でも）。AT-06-02 の実走は 03-04、元との比較は 04-01。
+- Claude Code の起動、Docker、利用者の端末での承認・凍結（demo の承認はテスト補助が一時の状態フォルダに記録したもので、利用者の承認ではない）。
+- 元 Skill の実行。実データ・実環境の Skill・~/.claude・同期キャッシュ・プラグインの読み書き。

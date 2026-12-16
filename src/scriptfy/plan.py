@@ -60,6 +60,7 @@ _CASE_ID = re.compile(r"^[a-z0-9][a-z0-9-]{0,62}$")
 _GAP_ID = re.compile(r"^G[0-9]{2}$")
 _CHECK_ID = re.compile(r"^K[0-9]{2}$")
 _ALIAS = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
+_FILE_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}\Z")
 _BAD_CATEGORIES = {"Cc", "Cf", "Cs", "Co", "Cn", "Zl", "Zp"}
 _NOT_FINITE = object()
 
@@ -259,12 +260,24 @@ def _contract(data) -> None:
     for name in ("input", "output"):
         part = data[name]
         required = (
-            ("description", "schema") if name == "input" else ("format", "description", "schema")
+            ("description", "schema")
+            if name == "input"
+            else ("format", "description", "schema", "result")
         )
         _keys(part, f"contract.{name}", required)
         _text(part["description"], f"contract.{name}.description", 1, 1000)
         _schema(part["schema"], f"contract.{name}.schema")
     _choice(data["output"]["format"], "contract.output.format", ("json",))
+    result = data["output"]["result"]
+    _keys(result, "contract.output.result", ("path", "description", "schema"))
+    _match(
+        result["path"],
+        "contract.output.result.path",
+        _FILE_NAME,
+        "one plain file name (letters, digits, . _ -; at most 64 characters)",
+    )
+    _text(result["description"], "contract.output.result.description", 1, 1000)
+    _schema(result["schema"], "contract.output.result.schema")
     for index, error in enumerate(_list(data["errors"], "contract.errors", 0, 20)):
         where = f"contract.errors[{index}]"
         _keys(error, where, ("code", "when", "fields", "behavior"))
@@ -598,7 +611,8 @@ def generation_inputs(document: dict, index: dict[str, dict]) -> list[str]:
 
 
 def evaluation(document: dict) -> dict:
-    """The hashes of what judges a candidate: how it is compared, its schema, every case."""
+    """The hashes of what judges a candidate: how it is compared, its schemas, every case."""
+    output = document["contract"]["output"]
     rows = [
         [c["id"], independent, c["category"], c["input_sha256"], c["expected_sha256"]]
         for independent, group in ((False, document["cases"]), (True, document["held_out"]))
@@ -606,7 +620,12 @@ def evaluation(document: dict) -> dict:
     ]
     return {
         "comparison_hash": hash_json(document["comparison"]),
-        "output_schema_hash": hash_json(document["contract"]["output"]["schema"]),
+        "output_schema_hash": hash_json(
+            {
+                "schema": output["schema"],
+                "result": {"path": output["result"]["path"], "schema": output["result"]["schema"]},
+            }
+        ),
         "cases_hash": hash_json(sorted(rows)),
     }
 

@@ -166,8 +166,8 @@ def run(
     plan_path: str | None = None,
 ) -> int:
     """Ask the user at the terminal and, if they confirm, record the approval."""
-    if plan_path is not None and operation != "plan":
-        _error("error: --plan goes only with --operation plan; nothing was recorded.")
+    if plan_path is not None and operation not in ("plan", "convert"):
+        _error("error: --plan goes only with --operation plan or convert; nothing was recorded.")
         return EXIT_INPUT_ERROR
     if operation not in approvals.GRANTABLE:
         _error(

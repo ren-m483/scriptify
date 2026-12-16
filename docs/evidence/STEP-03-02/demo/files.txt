@@ -1,0 +1,38 @@
+[
+ {
+  "path": "SKILL.md",
+  "size": 755,
+  "sha256": "sha256:fdae3fe7458e4e219ab0b6aff5405a512031a4832d9c2ba48fd78bcdedb4b0dd",
+  "in_original": true
+ },
+ {
+  "path": "input.schema.json",
+  "size": 166,
+  "sha256": "sha256:2acf065bbc7592db614dca47ae0341fc15b81d6e014327fc78a9d96606945460",
+  "in_original": false
+ },
+ {
+  "path": "output.schema.json",
+  "size": 582,
+  "sha256": "sha256:5654135b9d79aa3e48095b82aaf140542903fd2ce0dab04d5ada7ecbef4d9393",
+  "in_original": false
+ },
+ {
+  "path": "result.schema.json",
+  "size": 2196,
+  "sha256": "sha256:00ba00c0334cdbb1f7c8ee44c532e6b7832627ee918e35732a52b7a5e9d14529",
+  "in_original": false
+ },
+ {
+  "path": "scriptfy.manifest.json",
+  "size": 952,
+  "sha256": "sha256:e47d2846453c899708ecd9e2508184c099568a534f2557198345dc29411becee",
+  "in_original": false
+ },
+ {
+  "path": "scripts/run.py",
+  "size": 6572,
+  "sha256": "sha256:0ebb16673d7917eb0eccb368e0ccbf7d8dbcb1de56ccc22fdfcd083ab312db76",
+  "in_original": false
+ }
+]
