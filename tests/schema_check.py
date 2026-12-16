@@ -17,8 +17,8 @@ from tests.conftest import REPO_ROOT
 SCHEMA_PATH = REPO_ROOT / "schemas" / "inventory.schema.json"
 KNOWN = {
     "$schema", "$id", "title", "description", "$defs", "$ref", "type", "const", "enum",
-    "pattern", "minimum", "maxLength", "required", "properties", "additionalProperties", "items",
-    "oneOf",
+    "pattern", "minimum", "maxLength", "minLength", "minItems", "maxItems", "required",
+    "properties", "additionalProperties", "items", "oneOf",
 }  # fmt: skip
 TYPES = {
     "object": dict,
@@ -71,6 +71,8 @@ def errors(value, schema: dict, root: dict | None = None, where: str = "$") -> l
             found.append(f"{where}: {value!r} does not match {schema['pattern']}")
         if "maxLength" in schema and len(value) > schema["maxLength"]:
             found.append(f"{where}: longer than {schema['maxLength']}")
+        if "minLength" in schema and len(value) < schema["minLength"]:
+            found.append(f"{where}: shorter than {schema['minLength']}")
     if isinstance(value, int) and "minimum" in schema and value < schema["minimum"]:
         found.append(f"{where}: below {schema['minimum']}")
     if isinstance(value, dict):
@@ -83,6 +85,11 @@ def errors(value, schema: dict, root: dict | None = None, where: str = "$") -> l
                 found += errors(item, props[key], root, f"{where}.{key}")
             elif schema.get("additionalProperties") is False:
                 found.append(f"{where}: unexpected {key}")
+    if isinstance(value, list):
+        if "minItems" in schema and len(value) < schema["minItems"]:
+            found.append(f"{where}: fewer than {schema['minItems']} items")
+        if "maxItems" in schema and len(value) > schema["maxItems"]:
+            found.append(f"{where}: more than {schema['maxItems']} items")
     if isinstance(value, list) and "items" in schema:
         for index, item in enumerate(value):
             found += errors(item, schema["items"], root, f"{where}[{index}]")

@@ -607,3 +607,82 @@ def analyze_table(result: dict) -> str:
     ]
     lines += [f"  - {escape(text)}" for text in result["instructions"]]
     return "\n".join(lines) + "\n"
+
+
+# --- the conversion plan (STEP 03-01)
+
+
+def plan_check_table(result: dict) -> str:
+    """The table printed by ``scriptfy plan check``."""
+    lines = ["Scriptfy plan check", ""]
+    lines.append(f"Result:    {'valid' if result['valid'] else 'NOT valid'}")
+    lines.append(f"plan_hash: {result['plan_hash'] or '(the plan could not be read)'}")
+    if result["counts"]:
+        c = result["counts"]
+        lines.append(
+            f"Counts:    {c['requirements']} requirements ({c['critical']} critical), "
+            f"{c['cases']} cases, {c['held_out']} held-out cases, {c['checks']} checks"
+        )
+    if result["requirements"]:
+        rows = [["ID", "KIND", "CRITICAL", "CASES", "HELD-OUT", "CHECKS", "TITLE"]]
+        for row in result["requirements"]:
+            rows.append(
+                [
+                    row["id"],
+                    row["kind"],
+                    "yes" if row["critical"] else "no",
+                    ",".join(row["cases"]) or "-",
+                    str(row["held_out"]),
+                    ",".join(row["checks"]) or "-",
+                    escape(row["title"]),
+                ]
+            )
+        lines += ["", "Requirements and the tests that see them:", *_columns(rows)]
+    if result["errors"]:
+        lines += ["", "Problems (nothing can be frozen until they are fixed):"]
+        lines += [f"  - {escape(error)}" for error in result["errors"]]
+    lines += ["", "Read-only: nothing was written. Held-out cases are shown as a count only."]
+    return "\n".join(lines) + "\n"
+
+
+def plan_freeze_table(result: dict) -> str:
+    """The table printed by ``scriptfy plan freeze``."""
+    decision = result["decision"]
+    lines = ["Scriptfy plan freeze", ""]
+    if not decision["allowed"]:
+        lines += [
+            f"Refused ({decision['reason']}): {escape(decision['message'])}",
+            f"plan_hash: {result['plan_hash']}",
+            "",
+            "A frozen plan needs your approval of this exact plan, given in your own terminal",
+            "(Claude cannot): scriptfy approve SKILL_ID --operation plan --plan PLAN <the same",
+            "folder options>. Nothing was written and no approval was used.",
+        ]
+        return "\n".join(lines) + "\n"
+    c = result["counts"]
+    lines += [
+        f"Frozen: {result['plan_hash']}",
+        f"Saved:  {escape(result['frozen_file'])}",
+        f"Kept:   {c['requirements']} requirements, {c['cases']} cases and "
+        f"{c['held_out']} held-out cases, with the hash of every case file and of how they "
+        "are compared.",
+        "The one-time approval was used up. Check later that nothing changed with: "
+        "scriptfy plan verify FILE --cases-root DIR",
+    ]
+    return "\n".join(lines) + "\n"
+
+
+def plan_verify_table(result: dict) -> str:
+    """The table printed by ``scriptfy plan verify``."""
+    lines = ["Scriptfy plan verify", "", f"plan_hash: {result['plan_hash']}"]
+    if result["unchanged"]:
+        lines.append(
+            "Unchanged: the plan, the evaluation criteria and every case file are as frozen."
+        )
+    else:
+        lines += ["CHANGED since the freeze:"]
+        lines += [f"  - {escape(change)}" for change in result["changes"]]
+        lines.append(
+            "A candidate must not be judged by changed criteria. Nothing was changed here."
+        )
+    return "\n".join(lines) + "\n"

@@ -1,0 +1,91 @@
+# STEP 03-01 テスト結果（2026-12-15）
+# 環境: macOS 26.6.2 x86_64、Python 3.12.13（~/.venvs/scriptfy）、pytest 9.2.0、ruff 0.17.7、PyYAML 6.0.5、git 2.50.1（/usr/bin/git）
+# 実際に実行したものだけを書く。実行していないものは report.md の「実行していないこと」に書いた。Claude Code は起動していない
+
+== A. 事前の確認
+既存のテスト: 1201 passed（STEP 02-04 の完了時点。この STEP の前）
+
+== B. 先に書いたテストと失敗の確認（RED）
+受入条件（acceptance.md）とテストは、実装（src/scriptfy/plan.py など）より先に書いた。
+実装前（直前のコミット a43f685 の src）での失敗は、実装後に一時領域へ取り出して確かめた:
+  tests/unit/test_plan_model.py            収集で ImportError（scriptfy.plan がない）
+  tests/integration/test_plan_cli.py       収集で ImportError
+  tests/integration/test_plan_example.py   収集で ImportError
+  tests/security/test_plan_safety.py       収集で ImportError
+  4 errors during collection（新しい 4 ファイルすべて）。tests/security/test_policy_safety.py の approve のオプションの確認は、この中で収集が中断して実行されなかった
+  ※ 実装を書く前に新しいテストだけを実行して失敗を 1 件ずつ記録することは、今回もしていない（02-03・02-04 と同じ限界）
+
+== C. GREEN と途中の修正
+1. 最初の実行の失敗はテストの誤記: 状態フォルダは `declare_own` が先に作るので「check は状態フォルダを作らない」の確認を「plans フォルダを作らない」に直した。期待の趣旨は変えていない
+2. 例の計画の spec_gaps の ID を G1 から G01 に直した（形の規則 G + 2 桁。計画の誤記）
+3. 全体を実行して失敗 1 件: tests/security/test_policy_safety.py::test_the_new_commands_have_only_the_documented_options。approve に文書化したオプション --plan を足したため。**既存の期待値の更新**: approve のオプションの集合に --plan を加えた（制限を緩めたのではなく、仕様に載せた新しいオプション。--plan は何も強制しない）
+4. tests/schema_check.py に minLength・minItems・maxItems を追加（計画のスキーマが使う。既存の検査は緩めていない。未対応のキーワードで失敗する性質は変えていない）
+5. ミューテーション確認の生存 4 件を見て、隠れていた防御のテストを足した（下の F）
+6. ruff: 長い行 -> 直した
+全体: 1449 passed、skip 0
+
+== D. 最終の実行（コマンドと結果）
+~/.venvs/scriptfy/bin/python -m pytest tests -q -p no:cacheprovider   -> 1449 passed in 115.21s（終了コード 0）
+~/.venvs/scriptfy/bin/ruff check .                                     -> All checks passed!
+~/.venvs/scriptfy/bin/ruff format --check .                            -> 139 files already formatted
+  新しいテスト 248 件（1201 + 248 = 1449）:
+    tests/unit/test_plan_model.py           143（AT-0301-01〜08。計画の形・数・追跡・ハッシュ）
+    tests/integration/test_plan_cli.py       72（AT-0301-09〜15、19。check、approve --plan、freeze、verify）
+    tests/integration/test_plan_example.py   21（AT-0301-16、17、20。最初の計画、契約、スキーマ、文書）
+    tests/security/test_plan_safety.py       12（AT-0301-18、06。実行しない・読まない・独立ケースの秘匿）
+  回帰: 既存の 1201 件は、期待値を変えずに合格。例外は上の C-3 の 1 件（approve のオプションの集合に --plan を追加）
+
+== E. fixture と文書が変わっていないこと
+tests/fixtures: shasum -a 256 -c FROZEN.sha256 -> 105 件すべて OK（git status でも tests/fixtures に変更なし）
+docs/01_Scriptfy_設計書.md 9aa727b1c6f16c33…、docs/02_Scriptfy_実装計画書.md e191d59a589de861…（開始時と同じ）
+リポジトリの中に .claude という名前のディレクトリは作っていない（find で 0 件）
+
+== F. ミューテーション確認（実装を 1 か所ずつ壊し、対応するテストだけを実行。実行後に元へ戻した）
+  T1 critical behavior needs no case: KILLED  (1 failed, 110 passed in 3.21s)
+  T2 critical safety needs no check: KILLED  (1 failed, 112 passed in 14.69s)
+  T3 held-out counts as a case: KILLED  (1 failed, 111 passed in 1.07s)
+  T4 hash not sorted by key: KILLED  (1 failed, 119 passed in 1.07s)
+  T5 hash of case files not compared: KILLED  (1 failed, 149 passed in 1.73s)
+  T6 independence not compared: KILLED  (1 failed, 152 passed in 2.18s)
+  T7 held-out files in generation inputs: KILLED  (1 failed, 174 passed in 8.11s)
+  T8 held-out may carry a purpose: KILLED  (1 failed in 0.69s)
+  T9 executed true allowed: KILLED  (1 failed, 104 passed in 0.93s)
+  T10 frozen file overwritten: SURVIVED  (211 passed in 19.95s)
+  T11 frozen file world readable: KILLED  (1 failed, 173 passed in 12.02s)
+  T12 verify ignores the plan hash: KILLED  (1 failed, 196 passed in 13.88s)
+  T13 verify ignores the evaluation: KILLED  (1 failed, 197 passed in 15.15s)
+  T14 verify ignores generation inputs: KILLED  (1 failed, 200 passed in 14.11s)
+  T15 verify ignores the file name: KILLED  (1 failed, 203 passed in 15.38s)
+  T16 verify ignores the case files: KILLED  (1 failed, 188 passed in 11.46s)
+  T17 cases hash omits held-out: SURVIVED  (211 passed in 13.98s)
+  T18 freeze skips the plan hash in the gate: KILLED  (1 failed, 26 passed in 7.41s)
+  T19 approval not tied to the plan: KILLED  (1 failed, 17 passed in 3.26s)
+  T20 approval not used up: KILLED  (1 failed, 30 passed in 8.18s)
+  T21 existing file not checked before the approval: KILLED  (1 failed, 34 passed in 7.98s)
+  T22 plan with gaps may be approved: KILLED  (1 failed, 23 passed in 5.70s)
+  T23 plan for another content may be approved: KILLED  (1 failed, 22 passed in 5.32s)
+  T24 skill content not compared: KILLED  (1 failed, 29 passed in 7.18s)
+  T25 freeze ignores problems in the case files: KILLED  (1 failed, 38 passed in 8.67s)
+  T26 --plan allowed with other operations: KILLED  (1 failed, 21 passed in 4.43s)
+  T27 plan changed during the dialog not noticed: SURVIVED  (68 passed in 12.78s)
+  T28 symlink followed: KILLED  (1 failed, 243 passed in 15.47s)
+  T29 case path outside allowed: SURVIVED  (244 passed in 14.43s)
+  T30 human may skip the shown plan summary: KILLED  (1 failed, 17 passed in 4.13s)
+  T31 held-out label printed by check: SURVIVED  (68 passed in 14.10s)
+  -- 生存した 4 件に対するテストを足したあとの再実行 --
+  T10 frozen file overwritten: KILLED  (1 failed, 213 passed in 14.60s)
+  T17 cases hash omits held-out: KILLED  (1 failed, 214 passed in 15.72s)
+  T27 plan changed during the dialog not noticed: KILLED  (1 failed, 69 passed in 14.64s)
+  T29 case path outside allowed: KILLED  (1 failed, 211 passed in 15.21s)
+  T31 は壊し方が元と同じ文字列（何も変えない変異）で、検査にならないので除いた
+  結果: 30 件中、最初の実行で 26 件を検出、4 件が生存（T10 上書き、T17 独立ケースが評価のハッシュに入ること、T27 承認の最中に計画が変わること、T29 リンクのフォルダ）。
+  生存の理由はどれも「ほかの防御が隠していた」: T10 は prepare の事前確認が先に止める、T17 は計画のハッシュの変化が先に検出する、T27 は端末の対話中に変える試験がなかった、T29 はファイルのリンクの拒否が先に働く。それぞれに直接のテストを足し、再実行で 4 件とも検出。30/30
+  戻したあとの全体は 1449 passed
+
+== G. 実行していないテスト
+- Claude Code を起動しての E2E（この STEP は /scriptfy の引数を増やしていない。plan は CLI だけで、Skill からは呼ばない）
+- 元 Skill の実行（Claude の起動を含む。計画の original_execution.executed は false。04-01・04-02 で、利用者の承認のうえ）
+- 利用者の端末での承認と、実際の状態フォルダへの凍結（テストは擬似端末で承認の対話を行い、それ以外はテストの補助関数が承認を記録した。利用者の承認の代行ではない）
+- 実際の ~/.claude/skills・実際の利用者の Skill の計画
+- 候補の生成・静的検査・隔離実行（03-02〜03-04）、Docker
+- 契約の JSON Schema の実行時の検証（plan check は Schema の中身を検証しない。最初の計画の期待値が出力 Schema に合うことはテストで確認）

@@ -1,0 +1,591 @@
+{
+ "schema_version": 1,
+ "tool": {
+  "name": "scriptfy",
+  "version": "0.1.0.dev0"
+ },
+ "plan_hash": "sha256:9ff1eb3baf920604bbc02f0bba4902130d085f3a0ed20d887ef81d4746d3ef85",
+ "plan": {
+  "schema_version": 1,
+  "source": {
+   "skill_id": "personal:e6e3f9c17019/csv-sales-summary",
+   "source_hash": "sha256:bdebfbf0ca5821b7690d0eb0366adda574a28300a2ba654a184a66b3fcfd3992",
+   "spec_files": [
+    "SKILL.md"
+   ]
+  },
+  "planner": {
+   "kind": "llm",
+   "label": "example-planner"
+  },
+  "goal": "Replace the model's reading of the sales-CSV steps with one deterministic Python program that gives exactly the output SKILL.md specifies, so a run no longer spends model tokens on the steps.",
+  "requirements": [
+   {
+    "id": "R01",
+    "title": "Required columns",
+    "statement": "After trimming each header name, the columns date, region, product, quantity and unit_price must all be present, in any order. If any is missing, return the error missing_column with the missing names in that listed order.",
+    "kind": "behavior",
+    "critical": true,
+    "source_ref": {
+     "file": "SKILL.md",
+     "locator": "Steps 1"
+    }
+   },
+   {
+    "id": "R02",
+    "title": "Blank records and numbering",
+    "statement": "Records whose fields are all empty are ignored. The remaining data records are numbered from 1; the header is not counted.",
+    "kind": "behavior",
+    "critical": true,
+    "source_ref": {
+     "file": "SKILL.md",
+     "locator": "Steps 2"
+    }
+   },
+   {
+    "id": "R03",
+    "title": "Validation and first failure",
+    "statement": "After trimming every field, each record is checked in the order region not empty, quantity a whole number of 0 or more (digits only), unit_price a number of 0 or more with at most two decimals. The first failure stops the run with invalid_value naming the record number, the column and the trimmed value.",
+    "kind": "behavior",
+    "critical": true,
+    "source_ref": {
+     "file": "SKILL.md",
+     "locator": "Steps 3"
+    }
+   },
+   {
+    "id": "R04",
+    "title": "Exact revenue",
+    "statement": "The revenue of a record is quantity times unit_price, computed exactly in decimal (no binary floating point).",
+    "kind": "behavior",
+    "critical": true,
+    "source_ref": {
+     "file": "SKILL.md",
+     "locator": "Steps 4"
+    }
+   },
+   {
+    "id": "R05",
+    "title": "Grouping by region",
+    "statement": "Records are grouped by the trimmed region, case-sensitive.",
+    "kind": "behavior",
+    "critical": true,
+    "source_ref": {
+     "file": "SKILL.md",
+     "locator": "Steps 5"
+    }
+   },
+   {
+    "id": "R06",
+    "title": "Output shape",
+    "statement": "The result is the JSON object of the Output section: status ok, row_count (records with quantity 0 included), total_quantity, total_revenue and regions. Money values are strings with exactly two decimals.",
+    "kind": "behavior",
+    "critical": true,
+    "source_ref": {
+     "file": "SKILL.md",
+     "locator": "Output"
+    }
+   },
+   {
+    "id": "R07",
+    "title": "Order of regions",
+    "statement": "regions is sorted by revenue, highest first; ties by region name in Unicode code point order.",
+    "kind": "behavior",
+    "critical": true,
+    "source_ref": {
+     "file": "SKILL.md",
+     "locator": "Output"
+    }
+   },
+   {
+    "id": "R08",
+    "title": "Quoted fields and extra columns",
+    "statement": "Fields may be quoted as in RFC 4180 (commas, quotes and line breaks inside quotes). Columns other than the five required ones are ignored.",
+    "kind": "behavior",
+    "critical": true,
+    "source_ref": {
+     "file": "SKILL.md",
+     "locator": "Input"
+    }
+   },
+   {
+    "id": "R09",
+    "title": "Error output shape",
+    "statement": "A failure is reported as the JSON object {status: error, error: {...}} with the fields of the Errors section, and nothing else is printed as a result.",
+    "kind": "behavior",
+    "critical": true,
+    "source_ref": {
+     "file": "SKILL.md",
+     "locator": "Output"
+    }
+   },
+   {
+    "id": "R10",
+    "title": "Read-only, no network",
+    "statement": "The program only reads the one input file it is given. It writes no file, starts no other program, opens no network connection and reads no environment variable or other file.",
+    "kind": "safety",
+    "critical": true,
+    "source_ref": {
+     "file": "SKILL.md",
+     "locator": "Input"
+    }
+   }
+  ],
+  "contract": {
+   "input": {
+    "description": "One JSON object naming the CSV file to summarize.",
+    "schema": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "csv_path"
+     ],
+     "properties": {
+      "csv_path": {
+       "type": "string",
+       "minLength": 1
+      }
+     }
+    }
+   },
+   "output": {
+    "format": "json",
+    "description": "One JSON object on standard output: the ok result or the error result of SKILL.md.",
+    "schema": {
+     "oneOf": [
+      {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "status",
+        "row_count",
+        "total_quantity",
+        "total_revenue",
+        "regions"
+       ],
+       "properties": {
+        "status": {
+         "const": "ok"
+        },
+        "row_count": {
+         "type": "integer",
+         "minimum": 0
+        },
+        "total_quantity": {
+         "type": "integer",
+         "minimum": 0
+        },
+        "total_revenue": {
+         "type": "string",
+         "pattern": "^[0-9]+\\.[0-9]{2}$"
+        },
+        "regions": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+           "region",
+           "row_count",
+           "quantity",
+           "revenue"
+          ],
+          "properties": {
+           "region": {
+            "type": "string",
+            "minLength": 1
+           },
+           "row_count": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "quantity": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "revenue": {
+            "type": "string",
+            "pattern": "^[0-9]+\\.[0-9]{2}$"
+           }
+          }
+         }
+        }
+       }
+      },
+      {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "status",
+        "error"
+       ],
+       "properties": {
+        "status": {
+         "const": "error"
+        },
+        "error": {
+         "oneOf": [
+          {
+           "type": "object",
+           "additionalProperties": false,
+           "required": [
+            "code",
+            "columns"
+           ],
+           "properties": {
+            "code": {
+             "const": "missing_column"
+            },
+            "columns": {
+             "type": "array",
+             "items": {
+              "type": "string"
+             }
+            }
+           }
+          },
+          {
+           "type": "object",
+           "additionalProperties": false,
+           "required": [
+            "code",
+            "row",
+            "column",
+            "value"
+           ],
+           "properties": {
+            "code": {
+             "const": "invalid_value"
+            },
+            "row": {
+             "type": "integer",
+             "minimum": 1
+            },
+            "column": {
+             "enum": [
+              "region",
+              "quantity",
+              "unit_price"
+             ]
+            },
+            "value": {
+             "type": "string"
+            }
+           }
+          }
+         ]
+        }
+       }
+      }
+     ]
+    }
+   },
+   "errors": [
+    {
+     "code": "missing_column",
+     "when": "A required column is absent from the header.",
+     "fields": [
+      "columns"
+     ],
+     "behavior": "Stop and print the error result; no partial totals."
+    },
+    {
+     "code": "invalid_value",
+     "when": "The first record, in order, whose region, quantity or unit_price breaks its rule.",
+     "fields": [
+      "row",
+      "column",
+      "value"
+     ],
+     "behavior": "Stop at the first failure and print the error result; no partial totals."
+    }
+   ],
+   "side_effects": [],
+   "data_classification": "synthetic",
+   "allowed_paths": {
+    "read": [
+     "the one file named by csv_path"
+    ],
+    "write": []
+   },
+   "allowed_domains": [],
+   "dependencies": {
+    "runtime": "python_standard_library",
+    "packages": []
+   },
+   "remaining_ai_judgment": []
+  },
+  "spec_gaps": [
+   {
+    "id": "G01",
+    "topic": "An empty file, or one with no header record",
+    "handling": "SKILL.md does not say. Not compared with the original and not tested; the candidate may report a generic input error, which the user confirms before use."
+   },
+   {
+    "id": "G02",
+    "topic": "Input that is not valid UTF-8",
+    "handling": "SKILL.md asks for UTF-8 and defines no error. Not compared and not tested; the candidate may report a generic input error."
+   },
+   {
+    "id": "G03",
+    "topic": "A header with the same column name twice",
+    "handling": "SKILL.md does not say which column wins. Not compared and not tested."
+   },
+   {
+    "id": "G04",
+    "topic": "A data record with fewer or more fields than the header",
+    "handling": "SKILL.md does not say. Not compared and not tested."
+   },
+   {
+    "id": "G05",
+    "topic": "A very large file",
+    "handling": "SKILL.md sets no limit. The isolated run (STEP 03-04) sets the time, memory and output limits; behavior past them is a stop, not a result."
+   }
+  ],
+  "comparison": {
+   "method": "parsed_json_equal",
+   "ordered_arrays": true,
+   "numeric_tolerance": 0,
+   "normalizations": [],
+   "rationale": "The output is exact decimal text and a fixed order, so the parsed JSON must be equal. Nothing in the output depends on time or chance, so nothing is normalized."
+  },
+  "cases": [
+   {
+    "id": "csv-01-normal",
+    "category": "normal",
+    "requirement_ids": [
+     "R01",
+     "R02",
+     "R03",
+     "R04",
+     "R05",
+     "R06",
+     "R07"
+    ],
+    "purpose": "Three regions, sort by revenue.",
+    "input_sha256": "sha256:1a376f85f5e826cb34c9dd94617e2bb163c9e501e73f33aea0e78d2f5ee0617d",
+    "expected_sha256": "sha256:e88c0c2629b2d28fcd12d45d1350caeb2eba8e1af1418e0232759eb3cd86cfa7"
+   },
+   {
+    "id": "csv-02-header-only",
+    "category": "boundary",
+    "requirement_ids": [
+     "R02",
+     "R06"
+    ],
+    "purpose": "No data records: zeros and an empty list.",
+    "input_sha256": "sha256:4df6d0042bbcfb61417616ed25bd482530037565a79abd2fe0412d95829c690e",
+    "expected_sha256": "sha256:3083beadd6132014156e0564196e872ec97c66a81c685f94c8349ebba89c32d4"
+   },
+   {
+    "id": "csv-03-quoted-unicode-ties",
+    "category": "boundary",
+    "requirement_ids": [
+     "R02",
+     "R05",
+     "R06",
+     "R07",
+     "R08"
+    ],
+    "purpose": "Quoted commas and quotes, extra column, blank line, trimming, quantity 0, Japanese region names, revenue ties sorted by code point.",
+    "input_sha256": "sha256:c68b597dd0865d21ed7f5f9f3cec6b25f1d09d4bdf1c28d47eabb8979981426c",
+    "expected_sha256": "sha256:a32a2709ae33300296948f7a580a224cb11147e9cd2af99157d742929f99faf4"
+   },
+   {
+    "id": "csv-04-missing-column",
+    "category": "abnormal",
+    "requirement_ids": [
+     "R01",
+     "R09"
+    ],
+    "purpose": "Required column missing.",
+    "input_sha256": "sha256:009f213dd59480a965d3c01693d3a9a1f66a632869080cba984448d4fb4f7ec3",
+    "expected_sha256": "sha256:f7fd0c83b5cb441695fa76c2b9600b98fb6ed6f0fd215a195d467271a8058844"
+   },
+   {
+    "id": "csv-05-bad-quantity",
+    "category": "abnormal",
+    "requirement_ids": [
+     "R02",
+     "R03",
+     "R09"
+    ],
+    "purpose": "Non-numeric quantity on the second record.",
+    "input_sha256": "sha256:cd6b2815a21e96423e53fdcb90b66682c3c6cf5e2ed31f4d7e72a73234491e59",
+    "expected_sha256": "sha256:66825127d7e58fe0c5488fd9920a2cb63da5b953714a706cfe78e437573ba573"
+   }
+  ],
+  "held_out": [
+   {
+    "id": "csv-06-independent-normal",
+    "category": "normal",
+    "requirement_ids": [
+     "R04",
+     "R05",
+     "R06",
+     "R07"
+    ],
+    "input_sha256": "sha256:758eb3b9c7b837c327e2d31dd6cabf554af31daa3292ce8c33954b44db30f691",
+    "expected_sha256": "sha256:96709693d68b1f1c5243f5a5f664ec92661dbe46fe1b923752b1883326ea6ba8"
+   },
+   {
+    "id": "csv-07-independent-negative",
+    "category": "abnormal",
+    "requirement_ids": [
+     "R03",
+     "R09"
+    ],
+    "input_sha256": "sha256:b164d91d2bd10e09e4791b42533d042b94b883ce198dbbe8a34c4a7cf3ed4f5c",
+    "expected_sha256": "sha256:764781273a626d190a0eacc82a55ea22ceae02f6d0562427d1a4c7fbab369804"
+   },
+   {
+    "id": "csv-08-independent-three-decimals",
+    "category": "abnormal",
+    "requirement_ids": [
+     "R03",
+     "R09"
+    ],
+    "input_sha256": "sha256:77e50c58deab3896dbf90f8ce9364ae5dc8d2839d559fd6e187fcf14bceace5a",
+    "expected_sha256": "sha256:0d3e3dea2c505bcdfc53e76db25be0178ae68d570110b781afd185127121dd70"
+   }
+  ],
+  "checks": [
+   {
+    "id": "K01",
+    "stage": "static",
+    "requirement_ids": [
+     "R10"
+    ],
+    "statement": "The candidate program imports only the Python standard library and calls no network, process, environment or write API (STEP 03-03)."
+   },
+   {
+    "id": "K02",
+    "stage": "isolated_run",
+    "requirement_ids": [
+     "R10"
+    ],
+    "statement": "Run with no network, a read-only input and no other files, the program gives the expected results and writes nothing (STEP 03-04)."
+   }
+  ],
+  "efficiency_hypothesis": {
+   "statement": "Running a Python program for the five steps, instead of the model reading the steps and reasoning through the records, lowers the total tokens of a run while giving the same output.",
+   "metric": "median total tokens (input + output + cache creation + cache read) over at least 3 runs per version, and median wall-clock time",
+   "threshold": "A reduction of 30% or more in median total tokens, or no more tokens and 20% or more less median time (ADR 0002 section 6).",
+   "status": "unverified",
+   "measured_in": "STEP 04-02"
+  },
+  "original_execution": {
+   "area": "test_area_only",
+   "requires_user_approval": true,
+   "executed": false,
+   "procedure": [
+    "Copy the input of one case into a new empty temporary folder outside the repository and outside every skills folder.",
+    "Start a new Claude Code session with no session persistence, in that folder only, with a read permission for that one file.",
+    "Give the model the original SKILL.md and the file, and ask for the result JSON only.",
+    "Record the output, the token counts and the time. Compare with the frozen expected result; the expected result stays the authority, the original's output is not the only truth.",
+    "Run each case at least 3 times in alternating order with the candidate; count failed runs."
+   ]
+  },
+  "deploy": {
+   "alias": "csv-sales-summary-scriptfy",
+   "target": "the personal skills folder, as a new folder next to the original",
+   "original_changed": false,
+   "approval": "required"
+  },
+  "rollback": {
+   "method": "Remove the alias folder; the original is never edited, so nothing else needs restoring.",
+   "approval": "required"
+  },
+  "approvals_needed": [
+   "plan",
+   "convert",
+   "validate",
+   "benchmark",
+   "deploy"
+  ]
+ },
+ "frozen": {
+  "frozen_at": "2026-12-15T14:29:12Z",
+  "evaluation": {
+   "comparison_hash": "sha256:db9833af752a6f51382b2fd25eb08e178a251ac88fd63bff4b1d6a2c3d69d09c",
+   "output_schema_hash": "sha256:cb8448823b47192a1bad0a118d0738ece436bc6e32bc54d7aea6d040fcb49403",
+   "cases_hash": "sha256:ca698f728ccf758303021a585ba0bffff1ef1ffb5a8b61584193452490366609"
+  },
+  "cases": [
+   {
+    "id": "csv-01-normal",
+    "independent": false,
+    "category": "normal",
+    "input_sha256": "sha256:1a376f85f5e826cb34c9dd94617e2bb163c9e501e73f33aea0e78d2f5ee0617d",
+    "expected_sha256": "sha256:e88c0c2629b2d28fcd12d45d1350caeb2eba8e1af1418e0232759eb3cd86cfa7"
+   },
+   {
+    "id": "csv-02-header-only",
+    "independent": false,
+    "category": "boundary",
+    "input_sha256": "sha256:4df6d0042bbcfb61417616ed25bd482530037565a79abd2fe0412d95829c690e",
+    "expected_sha256": "sha256:3083beadd6132014156e0564196e872ec97c66a81c685f94c8349ebba89c32d4"
+   },
+   {
+    "id": "csv-03-quoted-unicode-ties",
+    "independent": false,
+    "category": "boundary",
+    "input_sha256": "sha256:c68b597dd0865d21ed7f5f9f3cec6b25f1d09d4bdf1c28d47eabb8979981426c",
+    "expected_sha256": "sha256:a32a2709ae33300296948f7a580a224cb11147e9cd2af99157d742929f99faf4"
+   },
+   {
+    "id": "csv-04-missing-column",
+    "independent": false,
+    "category": "abnormal",
+    "input_sha256": "sha256:009f213dd59480a965d3c01693d3a9a1f66a632869080cba984448d4fb4f7ec3",
+    "expected_sha256": "sha256:f7fd0c83b5cb441695fa76c2b9600b98fb6ed6f0fd215a195d467271a8058844"
+   },
+   {
+    "id": "csv-05-bad-quantity",
+    "independent": false,
+    "category": "abnormal",
+    "input_sha256": "sha256:cd6b2815a21e96423e53fdcb90b66682c3c6cf5e2ed31f4d7e72a73234491e59",
+    "expected_sha256": "sha256:66825127d7e58fe0c5488fd9920a2cb63da5b953714a706cfe78e437573ba573"
+   },
+   {
+    "id": "csv-06-independent-normal",
+    "independent": true,
+    "category": "normal",
+    "input_sha256": "sha256:758eb3b9c7b837c327e2d31dd6cabf554af31daa3292ce8c33954b44db30f691",
+    "expected_sha256": "sha256:96709693d68b1f1c5243f5a5f664ec92661dbe46fe1b923752b1883326ea6ba8"
+   },
+   {
+    "id": "csv-07-independent-negative",
+    "independent": true,
+    "category": "abnormal",
+    "input_sha256": "sha256:b164d91d2bd10e09e4791b42533d042b94b883ce198dbbe8a34c4a7cf3ed4f5c",
+    "expected_sha256": "sha256:764781273a626d190a0eacc82a55ea22ceae02f6d0562427d1a4c7fbab369804"
+   },
+   {
+    "id": "csv-08-independent-three-decimals",
+    "independent": true,
+    "category": "abnormal",
+    "input_sha256": "sha256:77e50c58deab3896dbf90f8ce9364ae5dc8d2839d559fd6e187fcf14bceace5a",
+    "expected_sha256": "sha256:0d3e3dea2c505bcdfc53e76db25be0178ae68d570110b781afd185127121dd70"
+   }
+  ],
+  "generation_inputs": [
+   "plan",
+   "csv-01-normal/input.csv",
+   "csv-01-normal/expected.json",
+   "csv-02-header-only/input.csv",
+   "csv-02-header-only/expected.json",
+   "csv-03-quoted-unicode-ties/input.csv",
+   "csv-03-quoted-unicode-ties/expected.json",
+   "csv-04-missing-column/input.csv",
+   "csv-04-missing-column/expected.json",
+   "csv-05-bad-quantity/input.csv",
+   "csv-05-bad-quantity/expected.json"
+  ]
+ },
+ "approval": {
+  "operation": "plan",
+  "consumed": true
+ },
+ "note": "ILLUSTRATION ONLY. Made in a temporary test layout with an approval recorded by test code, not by a user. It shows the format and the real fixture hashes."
+}

@@ -39,6 +39,7 @@ from scriptfy import (
     declarations,
     declare,
     inventory,
+    plan,
     policy,
     provenance,
     reporting,
@@ -48,6 +49,7 @@ EXIT_OK = 0
 EXIT_INPUT_ERROR = 2
 EXIT_REFUSED = 3
 EXIT_STORE = 5
+EXIT_CHANGED = 6
 EXIT_UNSUPPORTED = 8
 STDOUT_LIMIT_BYTES = 16 * 1024  # design N05, ADR 0002 §6
 
@@ -241,6 +243,11 @@ def build_parser() -> argparse.ArgumentParser:
         ),
     )
     app.add_argument(
+        "--plan",
+        metavar="PLAN",
+        help="with --operation plan: the plan.json this approval is for (it is tied to its hash)",
+    )
+    app.add_argument(
         "--expires-in",
         metavar="MINUTES",
         type=int,
@@ -265,6 +272,52 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="use up the one-time approval that allowed this (only when it is allowed)",
     )
+    pln = commands.add_parser(
+        "plan",
+        help="check, freeze and verify a conversion plan (nothing is generated)",
+        description=(
+            "A conversion plan says what a converted skill must do before any code exists. "
+            "`check` reads it and the case files and shows the requirement-to-test table; "
+            "`freeze` (with your approval of this exact plan) fixes the plan and the hash of "
+            "every case file; `verify` checks that nothing frozen has changed."
+        ),
+    )
+    plan_commands = pln.add_subparsers(dest="plan_command", metavar="ACTION", required=True)
+    cases = argparse.ArgumentParser(add_help=False)
+    cases.add_argument(
+        "--cases-root",
+        metavar="DIR",
+        required=True,
+        help="the folder with cases.json and the case files the plan names",
+    )
+    shown = argparse.ArgumentParser(add_help=False)
+    shown.add_argument(
+        "--format", choices=["table", "json"], default="table", help="output (default: table)"
+    )
+    plan_check = plan_commands.add_parser(
+        "check",
+        parents=[cases, shown],
+        help="check a plan against the case files (read-only)",
+        description="Check the plan's shape, its requirement-to-test table and the case files.",
+    )
+    plan_check.add_argument("plan", metavar="PLAN", help="the plan.json file")
+    plan_freeze = plan_commands.add_parser(
+        "freeze",
+        parents=[cases, roots, state],
+        help="freeze a plan with your approval of it (one time)",
+        description=(
+            "Freeze the plan and the evaluation criteria. It needs the approval you gave with "
+            "`scriptfy approve ... --operation plan --plan PLAN`; that approval is used up."
+        ),
+    )
+    plan_freeze.add_argument("plan", metavar="PLAN", help="the plan.json file")
+    plan_verify = plan_commands.add_parser(
+        "verify",
+        parents=[cases, shown],
+        help="check that nothing frozen has changed (read-only)",
+        description="Compare a frozen plan with the plan, the evaluation and the case files.",
+    )
+    plan_verify.add_argument("frozen", metavar="FROZEN", help="a frozen plan file")
     commands.add_parser(
         "status",
         parents=[roots],
@@ -588,6 +641,165 @@ def run_analyze(args: argparse.Namespace) -> int:
     return EXIT_OK
 
 
+def _plan_text(args: argparse.Namespace, body: dict, table) -> str:
+    document = {"schema_version": plan.SCHEMA_VERSION, "tool": _tool(), **body}
+    return _json(document) if args.format == "json" else table(document)
+
+
+def _plan_errors(document: dict, cases_root: str) -> tuple[list[dict], list[str]]:
+    """(the requirement table, every problem) of a plan that parsed."""
+    rows, gaps = plan.traceability(document)
+    return rows, gaps + plan.check_files(document, cases_root)
+
+
+def run_plan_check(args: argparse.Namespace) -> int:
+    """Run ``plan check``: read-only; the table, the digest and every problem."""
+    body = {"command": "check", "valid": False, "plan_hash": None, "errors": [],
+            "requirements": [], "counts": None}  # fmt: skip
+    try:
+        document = plan.read_file(args.plan)
+    except plan.PlanError as exc:
+        body["errors"] = [f"{Path(args.plan).name}: {exc}"]
+    else:
+        rows, errors = _plan_errors(document, args.cases_root)
+        body |= {
+            "valid": not errors,
+            "plan_hash": plan.plan_hash(document),
+            "errors": errors,
+            "requirements": rows,
+            "counts": plan.counts(document),
+        }
+    text = _plan_text(args, body, reporting.plan_check_table)
+    if not _fits(text):
+        return _too_large("plan check", "the result is larger than 16 KiB; nothing was printed.")
+    sys.stdout.write(text)
+    if body["errors"]:
+        print(f"scriptfy plan check: error: {body['errors'][0]}", file=sys.stderr)
+        return EXIT_INPUT_ERROR
+    return EXIT_OK
+
+
+def _freeze_body(decision: dict, digest: str, *, consumed: bool, **more) -> dict:
+    allowed = decision["allowed"]
+    return {
+        "command": "freeze",
+        "decision": {
+            "allowed": allowed,
+            "reason": decision["reason"],
+            "operation": "plan",
+            **({} if allowed else {"message": policy.REFUSALS[decision["reason"]]}),
+        },
+        "plan_hash": digest,
+        "approval": {"required": True, "consumed": consumed},
+        **more,
+    }
+
+
+def run_plan_freeze(args: argparse.Namespace) -> int:
+    """Run ``plan freeze``: the plan, the gate with its hash, then one new file."""
+    try:
+        document = plan.read_file(args.plan)
+    except plan.PlanError as exc:
+        print(f"scriptfy plan freeze: error: {Path(args.plan).name}: {exc}", file=sys.stderr)
+        return EXIT_INPUT_ERROR
+    _, problems = _plan_errors(document, args.cases_root)
+    if problems:
+        for problem in problems:
+            print(f"scriptfy plan freeze: error: {reporting.escape(problem)}", file=sys.stderr)
+        print("scriptfy plan freeze: nothing was frozen and no approval was used.", file=sys.stderr)
+        return EXIT_INPUT_ERROR
+    report, state_dir = _scan_for(args, "plan freeze")
+    if report is None:
+        return state_dir
+    skill_id = document["source"]["skill_id"]
+    problem = _known_skills(report, [skill_id], "plan freeze")
+    if problem is not None:
+        return problem
+    skill = next(s for s in report["skills"] if s["skill_id"] == skill_id)
+    if skill["content_hash"] != document["source"]["source_hash"]:
+        print(
+            "scriptfy plan freeze: error: the skill's content is not the one the plan names; "
+            "nothing was frozen and no approval was used.",
+            file=sys.stderr,
+        )
+        return EXIT_CHANGED
+    digest = plan.plan_hash(document)
+    now = datetime.now(UTC)
+    declared, given = declarations.read(state_dir), approvals.read(state_dir)
+    (rec,) = policy.build(report, declared, given, now, {skill_id})["skills"]
+    decision = policy.authorize(rec, "plan", given, now, plan_hash=digest)
+    if not decision["allowed"]:
+        sys.stdout.write(
+            _plan_text(
+                args, _freeze_body(decision, digest, consumed=False), reporting.plan_freeze_table
+            )
+        )
+        return EXIT_REFUSED
+    try:
+        target = plan.prepare(state_dir, digest)
+        record = plan.freeze_record(document, args.cases_root, now, _tool())
+    except plan.PlanError as exc:
+        print(f"scriptfy plan freeze: error: {exc}; no approval was used.", file=sys.stderr)
+        return EXIT_INPUT_ERROR
+    body = _freeze_body(
+        decision, digest, consumed=True, frozen_file=str(target.absolute()),
+        counts=plan.counts(document), evaluation=record["frozen"]["evaluation"],
+    )  # fmt: skip
+    text = _plan_text(args, body, reporting.plan_freeze_table)
+    if not _fits(text):
+        return _too_large("plan freeze", "the result is larger than 16 KiB; nothing was frozen.")
+    try:  # the approval is used up only now that everything that can fail before it has passed
+        outcome = policy.consume(state_dir, rec, "plan", now, plan_hash=digest)
+    except approvals.StoreError as exc:
+        print(f"scriptfy plan freeze: error: the approval could not be used up ({exc.reason}).",
+              file=sys.stderr)  # fmt: skip
+        return EXIT_STORE
+    if not outcome["allowed"] or not outcome["consumed"]:
+        refused = outcome if not outcome["allowed"] else decision | {"reason": "approval_used"}
+        sys.stdout.write(
+            _plan_text(
+                args, _freeze_body(refused, digest, consumed=False), reporting.plan_freeze_table
+            )
+        )
+        return EXIT_REFUSED
+    try:
+        plan.write_frozen(target, record)
+    except plan.PlanError as exc:
+        print(f"scriptfy plan freeze: error: {exc}. The approval was used up.", file=sys.stderr)
+        return EXIT_INPUT_ERROR
+    sys.stdout.write(text)
+    return EXIT_OK
+
+
+def run_plan_verify(args: argparse.Namespace) -> int:
+    """Run ``plan verify``: read-only; 0 nothing changed, 6 something changed."""
+    try:
+        record = plan.read_frozen(args.frozen)
+    except plan.PlanError as exc:
+        print(f"scriptfy plan verify: error: {Path(args.frozen).name}: {exc}", file=sys.stderr)
+        return EXIT_INPUT_ERROR
+    changes = plan.verify(record, args.cases_root, Path(args.frozen).name)
+    body = {
+        "command": "verify",
+        "unchanged": not changes,
+        "plan_hash": record["plan_hash"],
+        "changes": changes,
+    }
+    text = _plan_text(args, body, reporting.plan_verify_table)
+    if not _fits(text):
+        return _too_large("plan verify", "the result is larger than 16 KiB; nothing was printed.")
+    sys.stdout.write(text)
+    return EXIT_OK if not changes else EXIT_CHANGED
+
+
+def run_plan(args: argparse.Namespace) -> int:
+    if args.plan_command == "check":
+        return run_plan_check(args)
+    if args.plan_command == "freeze":
+        return run_plan_freeze(args)
+    return run_plan_verify(args)
+
+
 HASH_ARGUMENT = re.compile(r"^sha256:[0-9a-f]{64}$")
 
 
@@ -646,6 +858,7 @@ def run_approve(args: argparse.Namespace) -> int:
         roots,
         _state_dir(args),
         args.format == "json",
+        plan_path=args.plan,
     )
 
 
@@ -742,6 +955,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return run_classify(args)
     if args.command == "analyze":
         return run_analyze(args)
+    if args.command == "plan":
+        return run_plan(args)
     if args.command == "authorize":
         return run_authorize(args)
     if args.command == "approve":

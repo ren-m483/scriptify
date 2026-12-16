@@ -59,7 +59,8 @@ def test_the_new_commands_have_only_the_documented_options():
         "--format", "--state-dir",
     }  # fmt: skip
     assert set(options["rights"]) == common | {"--skill-id"}
-    assert set(options["approve"]) == common | {"--operation", "--expires-in"}
+    # STEP 03-01: --plan ties a plan approval to one plan (docs/specs/plan.md); it forces nothing.
+    assert set(options["approve"]) == common | {"--operation", "--expires-in", "--plan"}
     assert set(options["authorize"]) == common | {
         "--operation", "--plan-hash", "--candidate-hash", "--consume",
     }  # fmt: skip

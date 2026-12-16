@@ -13,6 +13,11 @@ or change, or whose license is unknown, an organization's skill, one Scriptfy ge
 skill whose declarations or approvals cannot be trusted (``scriptfy.policy``). Nothing the
 user types lifts those.
 
+``--plan FILE`` (with ``--operation plan``) ties the approval to one conversion plan: the user is
+shown a summary of that plan and its hash, and the approval holds only for a plan with that
+hash (``scriptfy plan freeze`` asks the gate with it). Without ``--plan`` a ``plan`` approval is
+as before, tied to no plan.
+
 The user types the operation's own word (``analyze`` or ``plan``) to approve once, or
 ``exclude`` to leave the skill out. After that the skill is scanned again and nothing is
 recorded if it, or the judgement about it, changed in the meantime.
@@ -26,7 +31,7 @@ import sys
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
-from scriptfy import approvals, declarations, declare, inventory, policy, reporting, rights
+from scriptfy import approvals, declarations, declare, inventory, plan, policy, reporting, rights
 
 EXIT_OK = 0
 EXIT_INPUT_ERROR = 2
@@ -82,11 +87,33 @@ def _facts(rec: dict, operation: str, minutes: int) -> list[str]:
 escape = reporting.escape
 
 
-def _describe(rec: dict, operation: str, minutes: int) -> list[str]:
+def _plan_lines(document: dict, digest: str) -> list[str]:
+    """What is shown of a plan before it is approved. Every text is escaped."""
+    view = plan.summary(document)
+    none = "none"
+    return [
+        f"  plan        {digest}",
+        f"  requires    {view['requirements']} requirements, {view['critical']} critical",
+        f"  tests       {view['cases']} cases to build from, {view['held_out']} held-out cases "
+        f"(never shown to the generator), {view['checks']} checks",
+        f"  data        {escape(view['data_classification'])}; "
+        f"reads: {escape('; '.join(view['allowed_read']) or none)}; "
+        f"writes: {escape('; '.join(view['allowed_write']) or none)}",
+        f"  network     {escape('; '.join(view['allowed_domains']) or none)}",
+        f"  effects     {escape('; '.join(view['side_effects']) or none)}",
+        f"  result      a new skill named {escape(view['alias'])}; the original is not changed",
+    ]
+
+
+def _describe(
+    rec: dict, operation: str, minutes: int, shown_plan: tuple[dict, str] | None = None
+) -> list[str]:
     lines = ["", "Scriptfy: approve one operation on one skill", ""]
     if rec["rights"]["status"] != "confirmed":
         lines += [policy.WARNING, ""]
     lines += _facts(rec, operation, minutes)
+    if shown_plan is not None:
+        lines += _plan_lines(*shown_plan)
     lines += [
         "",
         f"Typing {operation} lets Scriptfy {operation} this exact content once, within the time",
@@ -109,6 +136,26 @@ def _view(report: dict, state_dir: Path, skill_id: str, now: datetime):
     return _skill_record(result, skill_id), declared, given
 
 
+def _read_plan(path: str, skill_id: str, rec: dict) -> tuple[dict, str] | int:
+    """(the plan, its hash), or the exit code if the plan cannot be approved for this skill."""
+    try:
+        document = plan.read_file(path)
+    except plan.PlanError as exc:
+        _error(f"error: the plan {escape(str(exc))}. Nothing was recorded.")
+        return EXIT_INPUT_ERROR
+    gaps = plan.traceability(document)[1]
+    if gaps:
+        for gap in gaps:
+            _error(f"error: the plan has a gap: {escape(gap)}")
+        _error("Nothing was recorded.")
+        return EXIT_INPUT_ERROR
+    named = document["source"]
+    if named["skill_id"] != skill_id or named["source_hash"] != rec["source_hash"]:
+        _error("error: the plan is not for this skill or this content. Nothing was recorded.")
+        return EXIT_INPUT_ERROR
+    return document, plan.plan_hash(document)
+
+
 def run(
     skill_id: str,
     operation: str,
@@ -116,8 +163,12 @@ def run(
     roots: list[inventory.Root],
     state_dir: Path,
     as_json: bool,
+    plan_path: str | None = None,
 ) -> int:
     """Ask the user at the terminal and, if they confirm, record the approval."""
+    if plan_path is not None and operation != "plan":
+        _error("error: --plan goes only with --operation plan; nothing was recorded.")
+        return EXIT_INPUT_ERROR
     if operation not in approvals.GRANTABLE:
         _error(
             f"{operation} approvals are not available in this version: converting skills "
@@ -163,8 +214,13 @@ def run(
     if not policy.authorize(rec, operation, given, now)["needs_approval"]:
         _error(f"error: {operation} on {shown} needs no approval; nothing was recorded.")
         return EXIT_INPUT_ERROR
+    shown_plan = None
+    if plan_path is not None:
+        shown_plan = _read_plan(plan_path, skill_id, rec)
+        if isinstance(shown_plan, int):
+            return shown_plan
 
-    for line in _describe(rec, operation, minutes):
+    for line in _describe(rec, operation, minutes, shown_plan):
         writer.write(line + "\n")
     answer = declare._ask(  # noqa: SLF001 - the same single question and answer limit
         reader,
@@ -188,8 +244,13 @@ def run(
         or rec_now["basis_hash"] != rec["basis_hash"]
         or policy.refusal_before_approval(rec_now, operation) is not None
     )
+    if not changed and shown_plan is not None:
+        try:
+            changed = plan.plan_hash(plan.read_file(plan_path)) != shown_plan[1]
+        except plan.PlanError:
+            changed = True
     if changed:
-        _error("the skill or the judgement about it changed while you were deciding. "
+        _error("the skill, the plan or the judgement about it changed while you were deciding. "
                "Nothing was recorded.")  # fmt: skip
         return EXIT_CHANGED
     try:
@@ -207,7 +268,7 @@ def run(
                 skill_id=skill_id,
                 operation=operation,
                 source_hash=rec_now["source_hash"],
-                plan_hash=None,
+                plan_hash=shown_plan[1] if shown_plan is not None else None,
                 candidate_hash=None,
                 basis_hash=rec_now["basis_hash"],
                 expires_at=now + timedelta(minutes=minutes),

@@ -1,0 +1,32 @@
+{
+  "step": "03-01",
+  "date": "2026-12-15",
+  "os": {"name": "macOS", "version": "26.6.2", "arch": "x86_64"},
+  "python": {"version": "3.12.13", "venv": "~/.venvs/scriptfy"},
+  "tools": {"pytest": "9.2.0", "ruff": "0.17.7", "git": "2.50.1 (/usr/bin/git)"},
+  "runtime_dependencies": [
+    {"name": "PyYAML", "version": "6.0.5", "license": "MIT", "changed_in_this_step": false}
+  ],
+  "claude_code": {"used_in_this_step": false},
+  "ai_called_by_scriptfy": false,
+  "docker": {"used_in_this_step": false},
+  "original_skill_executed": false,
+  "repository": "~/Projects/Scriptfy (outside iCloud, D-11)",
+  "design_documents_sha256_prefix": {
+    "docs/01_Scriptfy_設計書.md": "9aa727b1c6f16c33",
+    "docs/02_Scriptfy_実装計画書.md": "e191d59a589de861"
+  },
+  "fixtures": {"files_frozen": 105, "unchanged": true},
+  "tests": {"total": 1449, "passed": 1449, "failed": 0, "skipped": 0, "new_in_this_step": 248, "before_this_step": 1201, "existing_expectations_changed": 1, "existing_expectation_changed_detail": "tests/security/test_policy_safety.py: approve's documented options gain --plan"},
+  "mutation_checks": {"run": 30, "killed": 30, "first_pass_killed": 26, "survived_then_fixed_by_new_tests": 4},
+  "plan": {
+    "example": "docs/examples/plan/csv-sales-summary.json",
+    "example_plan_hash_with_ROOT_placeholder": "sha256:68058675663246e9101ece46cbd4b08b9ffcc1b5bca6f428de4e4352ab80880d",
+    "requirements": 10, "critical": 10, "cases": 5, "held_out": 3, "checks": 2, "spec_gaps": 5,
+    "traceability_gaps": 0, "output_bytes_check_json": 2024
+  },
+  "real_freeze_done_by_user": false,
+  "user_skills_read": "no (tests run in the temporary HOME of tests/conftest.py; fixtures copied to temp first)",
+  "user_claude_config_written": false,
+  "network_used": "none"
+}
