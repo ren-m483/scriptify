@@ -142,11 +142,19 @@ def _path_ok(path: str) -> bool:
     return bool(path) and path.startswith("/") and not _PATH_BAD.search(path) and "\n" not in path
 
 
-def container_command(command, entry: str = "scripts/run.py") -> list[str]:
+INPUT_FILE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}\Z")
+REQUEST_FILE = "request.json"
+
+
+def container_command(
+    command, entry: str = "scripts/run.py", input_file: str | None = None
+) -> list[str]:
     """The program's argument list inside the container, from the manifest's ``command``.
 
-    ``python3`` runs in isolated mode (``-I``); ``{input}`` is ``/in/request.json`` and
-    ``{output_dir}`` is ``/out``. Anything the manifest check would refuse is refused again.
+    ``python3`` runs in isolated mode (``-I``); ``{input}`` is ``/in/request.json``,
+    ``{input_path}`` is ``/in/<input_file>`` (the input file itself; ``input_file`` must be a
+    safe name and is needed only then) and ``{output_dir}`` is ``/out``. Anything the manifest
+    check would refuse is refused again.
     """
     if (
         not isinstance(command, list)
@@ -159,7 +167,15 @@ def container_command(command, entry: str = "scripts/run.py") -> list[str]:
     seen = []
     for part in command[2:]:
         if part == "{input}":
-            result.append("/in/request.json")
+            result.append(f"/in/{REQUEST_FILE}")
+        elif part == "{input_path}":
+            if (
+                not isinstance(input_file, str)
+                or not INPUT_FILE.match(input_file)
+                or input_file == REQUEST_FILE
+            ):
+                raise RunnerError("{input_path} needs a safe input file name")
+            result.append(f"/in/{input_file}")
         elif part == "{output_dir}":
             result.append("/out")
         elif isinstance(part, str) and _FLAG.match(part):
@@ -170,6 +186,8 @@ def container_command(command, entry: str = "scripts/run.py") -> list[str]:
         seen.append(part)
     if len(seen) != len(set(seen)):
         raise RunnerError("a placeholder is used twice")
+    if "{input}" in seen and "{input_path}" in seen:
+        raise RunnerError("the request file and the input file cannot both be named")
     return result
 
 

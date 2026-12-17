@@ -1,0 +1,41 @@
+{
+ "step": "04-07 (temporary, ADR 0010)",
+ "date": "2026-12-18",
+ "os": {"name": "macOS", "version": "26.6.2", "arch": "x86_64"},
+ "python": {"version": "3.12.13", "venv": "~/.venvs/scriptfy"},
+ "tools": {"pytest": "9.2.0", "ruff": "0.17.7", "git": "2.50.1 (/usr/bin/git)"},
+ "runtime_dependencies": [
+  {"name": "PyYAML", "version": "6.0.5", "license": "MIT", "changed_in_this_step": false}
+ ],
+ "new_runtime_dependencies": "none",
+ "claude_code": {
+  "version": "2.1.333",
+  "model": "sonnet",
+  "purpose": "the measurement only: 7 original runs and 42 benchmark sessions; Scriptfy itself calls no AI",
+  "sessions": 49,
+  "persistence": "none (--no-session-persistence)",
+  "plugin_dir_used": false
+ },
+ "spend_usd": {"originals": 0.31, "benchmark": 1.406, "total": 1.716, "limit": 8.0},
+ "ai_called_by_scriptfy": false,
+ "docker": {
+  "desktop": "4.102.0",
+  "engine": "29.10.1",
+  "images_pulled_in_this_step": 0,
+  "pruned_or_deleted_by_this_step": false,
+  "containers_left_after_the_step": 0
+ },
+ "generated_code_executed": "only in the isolated container (the sealed candidate; the scripts the original's model wrote)",
+ "generated_code_executed_on_host": false,
+ "original_skill_changed": false,
+ "real_skill_folders_written": false,
+ "user_skills_settings_credentials_touched": false,
+ "fixtures_changed": false,
+ "src_changed": ["src/scriptfy/staging.py", "src/scriptfy/runner.py", "src/scriptfy/isolated_run.py"],
+ "design_document_and_plan_document_changed": false,
+ "approvals": "declare (self_authored), plan, convert and validate were typed by the user at their own terminal; none was made by a helper or script",
+ "world": "~/Projects/scriptfy-e2e-0407 (outside the repository and iCloud; kept)",
+ "plan_hash": "sha256:f3641a88e953bf5b69f992779ecdbf7ea6b285f7bc5e2487d228ddf595e5fe09",
+ "candidate_hash": "sha256:7b5ecf27554521fc19fa3e2f95d16a0149a5ec91d19686d51c249d58ae1853db",
+ "design_and_plan_hashes_16": ["9aa727b1c6f16c33", "e191d59a589de861"]
+}

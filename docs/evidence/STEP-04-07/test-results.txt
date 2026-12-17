@@ -1,0 +1,32 @@
+STEP 04-07 (temporary) test results, 2026-12-18
+
+[Run]
+1. RED check (before the src change): tests/unit/test_input_path.py -> 32 failed, 18 passed.
+2. New tests after implementation (170 in total):
+   tests/unit/test_input_path.py 51 | tests/unit/test_candidate_direct.py 14 |
+   tests/integration/test_candidate_direct_docker.py 8 (Docker) | tests/integration/test_wrappers.py 41 (9 in Docker) |
+   tests/unit/test_remeasure_tools.py 10 | tests/security/test_remeasure_safety.py 46
+3. Mutation testing (src/staging.py, runner.py, isolated_run.py, make_plan.py, candidate SKILL.md/run.py,
+   wrappers.py, common.py, sessions.py, run_measure.py): 39 mutations; first run 36 killed, 3 survived
+   (trailing newline in an input file name; sandbox-out as a link; sandbox time limit) = test gaps;
+   tests added; those 3 then killed. 39/39.
+4. Full suite: ~/.venvs/scriptfy/bin/python -m pytest -> 4353 passed in 660.32s, exit 0 (04-06: 4183; +170).
+5. ruff check: All checks passed. ruff format --check: 297 files already formatted.
+6. Fixtures: 105 files, FROZEN.sha256 check 0 failures.
+7. Design/plan hashes (16): 9aa727b1c6f16c33 / e191d59a589de861 (unchanged).
+8. `.claude` directories in the repo: 0. Containers left (docker ps -a): 0.
+9. make_plan.py --check (04-06 and 04-07): the file on disk is exactly what the generator makes.
+10. world.py check (04-05 and 04-07 worlds): the original skill is unchanged.
+
+[Measured on the real machine (Claude Code 2.1.333, model sonnet), user-approved]
+- 7 original runs (Bash through the isolated sandbox): 0 failed, 0.31 USD.
+- convert validate: VALIDATED (G01-G09 ok, R01-R10 pass).
+- 42 benchmark sessions (7 cases x 3 x 2 versions): 0 failed, 1.41 USD. Total spend 1.716 USD of 8.
+- convert benchmark: READY (pass). Quality 21/21 vs 21/21. Total tokens median 23,249 -> 19,657
+  (-15.45%, needs -30%: NOT met). Wall time median 19,991 -> 13,810 ms (-30.92%, needs 20%: met).
+  READY comes from the second criterion (no more tokens and >= 20% less time). Thresholds unchanged.
+
+[Not run]
+- convert deploy (apply), the one host run of the applied skill through Claude Code, the AI-less run
+  of the applied skill, rollback (AT-0405-08..11, AT-10-10); approvals deploy/rollback.
+- ADR 0010 proposal 6 (selection condition in the design document); other models, skills, inputs.

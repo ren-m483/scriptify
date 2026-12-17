@@ -22,6 +22,7 @@
 | マウント | `/work`（候補のコピー、読み取り専用）、`/in`（入力のコピー、読み取り専用）、`/out`（空、書き込み可）。`--mount type=bind`。`-v` は使わない |
 | 環境変数 | `HOME=/tmp`、`PYTHONDONTWRITEBYTECODE=1`、`PYTHONUNBUFFERED=1`、`PYTHONUTF8=1` とイメージの既定だけ。ホストの変数は渡さない（docker クライアントにも `PATH`・`HOME`・`DOCKER_*`・`TMPDIR` だけ） |
 | 起動 | `python3 -I scripts/run.py --input /in/request.json --out /out`（manifest の `command` から作る） |
+| 起動（入力ファイルを直接渡す形） | `python3 -I scripts/run.py --csv /in/<入力ファイル名> --out /out`（`command` に `{input_path}` があるとき。入力ファイル名は `[A-Za-z0-9][A-Za-z0-9._-]{0,63}` で `request.json` 以外。ケースごとに引数を作り、`/in` には入力ファイルだけを置く） |
 | 名前とラベル | `--name scriptfy-run-<16 桁>`、`--label scriptfy.run=<ID>`、`--label scriptfy.pid=<ホストの pid>` |
 
 `--rm` は使わない。終了後に `docker inspect` で `OOMKilled` を読み、`docker rm --force` で自分で消し、ラベルで残りがないことを確かめる。

@@ -56,7 +56,8 @@ MANIFEST_KEYS = (
 RUNTIME_KEYS = (
     "language", "version", "entry", "command", "timeout_seconds", "stdout_max_bytes",
 )  # fmt: skip
-PLACEHOLDERS = ("{input}", "{output_dir}")
+INPUT_PLACEHOLDERS = ("{input}", "{input_path}")  # exactly one: the request file or the input file
+PLACEHOLDERS = (*INPUT_PLACEHOLDERS, "{output_dir}")
 SKILL_KEYS = ("name", "description")
 
 _ALIAS = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*\Z")
@@ -275,10 +276,12 @@ def _command_problems(command, entry: str) -> list[str]:
     if unknown:
         return [
             "runtime.command may hold only --flags and the placeholders "
-            f"{PLACEHOLDERS[0]} and {PLACEHOLDERS[1]} ({_show(unknown[0], 30)!r} is neither)"
+            f"{', '.join(PLACEHOLDERS)} ({_show(unknown[0], 30)!r} is neither)"
         ]
-    if any(rest.count(p) != 1 for p in PLACEHOLDERS):
-        return ["runtime.command must hold each of {input} and {output_dir} exactly once"]
+    if rest.count("{output_dir}") != 1:
+        return ["runtime.command must hold {output_dir} exactly once"]
+    if sum(rest.count(p) for p in INPUT_PLACEHOLDERS) != 1:
+        return ["runtime.command must hold exactly one of {input} and {input_path}, once"]
     return []
 
 

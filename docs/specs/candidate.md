@@ -31,7 +31,7 @@
 
 `schema_version`（1）、`generated_by`（`scriptfy`）、`source_id`・`source_hash`・`plan_hash`（計画のもの）、`candidate_hash`（封印前は `null`）、`generated_name`（= alias）、`runtime{language: python, version（計画の dependencies.runtime）, entry: scripts/run.py, command, timeout_seconds ≤ 60, stdout_max_bytes ≤ 16384}`、`dependencies{packages}`（計画と同じ）、`provenance{derived_from}`、`files`（manifest 以外の全ファイル。実際の構成と一致）。**未知のキーは拒否する**（元への切り戻しを示す `fallback` などを含む）。
 
-`runtime.command` は引数の配列。最初は `python3`、次は `scripts/run.py`、残りは `--flag` か、ちょうど 1 回ずつの `{input}`・`{output_dir}` だけ。シェルの文字列、他の置換記号は拒否。隔離ランナー（03-04）が、この配列から引数を作る。
+`runtime.command` は引数の配列。最初は `python3`、次は `scripts/run.py`、残りは `--flag` か、ちょうど 1 回ずつの `{output_dir}` と、`{input}`（依頼ファイルのパス）・`{input_path}`（入力ファイルそのもののパス。ADR 0003 改訂 1）の**どちらか 1 つ**だけ。シェルの文字列、他の置換記号は拒否。隔離ランナー（03-04）が、この配列から引数を作る。
 
 ### `candidate_hash`
 

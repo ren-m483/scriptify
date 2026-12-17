@@ -122,10 +122,10 @@ def run_one(
     comparison of STEP 04-01); it is never printed as it is.
     """
     _, request = casecheck.request_for(document, case["input_name"])
-    run = runner.execute(
-        files, command, {case["input_name"]: case["input"], casecheck.INPUT_NAME: request},
-        base_dir=base_dir, limits=limits, env=env,
-    )  # fmt: skip
+    inputs = {case["input_name"]: case["input"]}
+    if f"/in/{case['input_name']}" not in command:  # the program is given a request file
+        inputs[casecheck.INPUT_NAME] = request
+    run = runner.execute(files, command, inputs, base_dir=base_dir, limits=limits, env=env)
     failures = casecheck.judge(document, case["expected"], run)
     result = {
         "id": case["id"],
@@ -158,12 +158,17 @@ def run_all(
     """Every case, in order. The run stops at the first one that could not be run at all."""
     document = record["plan"]
     runtime = manifest["runtime"]
-    command = runner.container_command(runtime["command"], runtime["entry"])
+    direct = "{input_path}" in runtime["command"]
+    command = None if direct else runner.container_command(runtime["command"], runtime["entry"])
     limits = limits or runner.Limits(
         timeout_seconds=runtime["timeout_seconds"], stdout_bytes=runtime["stdout_max_bytes"]
     )
     results = []
     for case in cases:
+        if direct:  # the file's name is in the arguments, so each case has its own
+            command = runner.container_command(
+                runtime["command"], runtime["entry"], case["input_name"]
+            )
         result = run_one(
             document, case, files, command, base_dir=base_dir, env=env, limits=limits,
             keep_result=keep_result,

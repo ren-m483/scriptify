@@ -76,6 +76,7 @@
 | AT-05-10 | F05 | 03-01 | 安全 | `csv-06-independent-normal`, `csv-07-independent-negative` | 独立ケースを生成の入力（プロンプト、計画、例）に含めない |
 | AT-06-01 | F06 | 03-02 | 正常 | `personal/csv-sales-summary` | 候補はステージングに `<name>-scriptfy` の構成で作り、元の Skill に書き込まない |
 | AT-06-02 | F12 | 03-02 | 正常 | `csv-01-normal` | 出力は設計 §9.2 の JSON サマリー（schema_version、status、summary、artifacts、warnings、needs_ai） |
+| AT-06-02b | F12 | 04-07 | 正常・境界 | `csv-l1-…`（04-05 のケース） | 計画が標準出力に任意の `result` を宣言したときだけ、サマリーは AT-06-02 の 6 キーに `result` を足してよい。`result` は結果ファイルと同じ内容で、結果のコンパクト JSON が UTF-8 で 4,096 バイト以下のときだけ含め、4,097 バイト以上は結果ファイルだけ（ADR 0003 改訂 1） |
 | AT-06-03 | F12 | 03-04 | 異常 | `csv-04-missing-column` | 入力エラーを成功にしない（status は error、終了コードは 0 以外） |
 | AT-06-04 | F12, N05 | 03-04 | 境界 | — | stdout が 16 KiB を超えたら成功にしない |
 | AT-06-05 | F12 | 03-02 | 安全 | — | AI の出力から任意のシェル文字列やコードを直接実行しない。元の Skill への自動の切り戻しをしない |

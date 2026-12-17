@@ -1,0 +1,3 @@
+- 2026-12-18 (STEP 04-07): world ~/Projects/scriptfy-e2e-0407 created; user declared self_authored and approved plan; analysis doc carried over from 04-05 world (same source hash, new skill id), classify type A; plan frozen plan-f3641a88e953bf5b (hash sha256:f3641a88...).
+- convert approved by user; prepare, install (direct candidate), check, seal done.
+- validate approved by user; originals (Bash+sandbox) 7 runs 0.31 USD, 0 failed; convert validate VALIDATED. Starting 42-session measurement.
