@@ -1,0 +1,15 @@
+{
+  "status": "ok",
+  "row_count": 3200,
+  "total_quantity": 74664,
+  "total_revenue": "3725123.22",
+  "regions": [
+    {"region": "West", "row_count": 727, "quantity": 18211, "revenue": "951799.38"},
+    {"region": "Okinawa", "row_count": 751, "quantity": 18448, "revenue": "923161.48"},
+    {"region": "East", "row_count": 736, "quantity": 18180, "revenue": "911905.78"},
+    {"region": "札幌", "row_count": 686, "quantity": 17245, "revenue": "878454.22"},
+    {"region": "Kyushu", "row_count": 100, "quantity": 860, "revenue": "19934.12"},
+    {"region": "関東", "row_count": 100, "quantity": 860, "revenue": "19934.12"},
+    {"region": "関西", "row_count": 100, "quantity": 860, "revenue": "19934.12"}
+  ]
+}

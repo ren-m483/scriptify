@@ -1,0 +1,15 @@
+{
+  "status": "ok",
+  "row_count": 3200,
+  "total_quantity": 77837,
+  "total_revenue": "2515306.18",
+  "regions": [
+    {"region": "Foxtrot", "row_count": 510, "quantity": 12556, "revenue": "440033.70"},
+    {"region": "Echo", "row_count": 441, "quantity": 10875, "revenue": "369081.19"},
+    {"region": "Alpha", "row_count": 478, "quantity": 11426, "revenue": "367841.85"},
+    {"region": "Golf", "row_count": 463, "quantity": 11428, "revenue": "361442.61"},
+    {"region": "Bravo", "row_count": 436, "quantity": 10603, "revenue": "347944.98"},
+    {"region": "Delta", "row_count": 449, "quantity": 10456, "revenue": "318326.25"},
+    {"region": "Charlie", "row_count": 423, "quantity": 10493, "revenue": "310635.60"}
+  ]
+}

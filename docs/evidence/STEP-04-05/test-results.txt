@@ -1,0 +1,32 @@
+# STEP 04-05 テスト結果（2026-12-17）
+
+実行は `~/.venvs/scriptfy/bin/python -m pytest`（Python 3.12.13、pytest 9.2.0）、ruff 0.17.7。各コマンドの終了コードを 1 つずつ確認した（`| tail` で失敗を隠していない）。
+
+## 1. 全テスト（最後のコード編集のあと。Docker 実機を含む）
+4159 passed in 543.62s (0:09:03)、失敗 0、スキップ 0、終了コード 0（04-04 は 4089。+70）。
+新しいテストの内訳: `tests/unit/test_e2e_cases.py`（ケース）、`tests/unit/test_e2e_plan.py`（計画。生成器との照合を含む）、`tests/security/test_e2e_safety.py`（安全。スクリプトを実際に動かして、起動フラグなしでは終了コード 2 になることを確かめる 1 件を含む）。
+赤の確認: 実装（ケース・計画・スクリプト）の前に新しいテスト 60 件を走らせ、57 件失敗＋3 件エラー（ファイルがないため）。そのあとで実装した。
+
+## 2. ruff
+`ruff check .`: All checks passed（終了コード 0）。`ruff format --check .`: 267 files already formatted（終了コード 0）。
+
+## 3. 衛生
+- `tests/fixtures/` 105 件: `shasum -a 256 -c FROZEN.sha256` で 105 件すべて OK、OK でないもの 0。
+- 設計書・計画書のハッシュ（16 桁）: `9aa727b1c6f16c33`、`e191d59a589de861`（変わっていない）。
+- リポジトリの `.claude` という名前のディレクトリ: 0 件。
+- `docker ps -a`: 残りのコンテナ 0 件。
+- `world.py check`: 元の Skill の全ファイルのハッシュが開始前と同じ。`make_cases.py --check`: ケースと計画のファイルは生成器の出力とバイト一致。
+- `git status`: 変更は `docs/development-status.md`、`docs/development.md` と、新規ファイルだけ（`src/`・`tests/fixtures/`・設計書・計画書は変更なし）。
+
+## 4. ミューテーション
+37 件を全件検出（最初の 34 件のうち 31 件。生存 3 件はテストの穴で、テストを強めて検出。追加の 3 件も検出）。詳しくは `report.md` §6。
+
+## 5. 実機の実行（テストではなく計測）
+- 元 Skill の Claude Code 実行: 7 回（1.065 USD）。
+- `convert validate`（隔離コンテナ）: `VALIDATED`、7/7、G01〜G09 合格。
+- ベンチマーク: 42 セッション（2.549 USD）、`convert benchmark` の判定 `HOLD`（終了コード 4）。
+- `convert deploy --preview`: `benchmark_hold`（終了コード 4）、何も置かれず承認も使われていない。
+- 合計の費用 3.759 USD（事前の試し 0.145 を含む。上限 6 USD）。
+
+## 6. 実行していないもの
+適用（`convert deploy`）、Claude Code からの別名 Skill の起動、AI なしの適用物の実行、巻き戻しの実機の通し、実環境（`.claude`）への適用、Bash を使える元 Skill の計測、他の Skill・モデル。

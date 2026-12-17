@@ -1,0 +1,43 @@
+{
+ "step": "04-05",
+ "date": "2026-12-17",
+ "os": {"name": "macOS", "version": "26.6.2", "arch": "x86_64"},
+ "python": {"version": "3.12.13", "venv": "~/.venvs/scriptfy"},
+ "tools": {"pytest": "9.2.0", "ruff": "0.17.7", "git": "2.50.1 (/usr/bin/git)"},
+ "runtime_dependencies": [
+  {"name": "PyYAML", "version": "6.0.5", "license": "MIT", "changed_in_this_step": false}
+ ],
+ "new_runtime_dependencies": "none",
+ "claude_code": {
+  "used_in_this_step": true,
+  "version": "2.1.333",
+  "model": "sonnet",
+  "sessions": {"sizing_probe": 2, "original_runs": 7, "benchmark": 42, "launch_with_alias": 0},
+  "purpose": "measurement only: the original skill and the candidate's SKILL.md were put in the prompt; no skill was installed; no session was saved (--no-session-persistence); --setting-sources project; --permission-mode dontAsk",
+  "limits": {"per_session_usd": 0.30, "step_usd": 6.0, "max_turns_benchmark": 10, "max_turns_originals": 8}
+ },
+ "spend_usd": {"sizing_probe": 0.145, "original_runs": 1.065, "benchmark": 2.549, "launch": 0.0, "total": 3.759},
+ "ai_called_by_scriptfy": false,
+ "docker": {
+  "used_in_this_step": "the candidate's validation (7 cases) and the benchmark's candidate sessions (21 container runs through the wrapper of STEP 04-02), and the existing test suite",
+  "desktop": "4.102.0",
+  "engine": "29.10.1",
+  "images_pulled_in_this_step": 0,
+  "pruned_or_deleted_by_this_step": false,
+  "containers_left_after_the_step": 0
+ },
+ "world": "a temporary folder outside the repository and outside iCloud (mode 0755, owned by the user, no .claude in the path): a copy of the fixture skill, the cases, Scriptfy's state folder, and a test plugin folder whose skills folder stayed empty",
+ "target_roots_used": "none was written (the deploy stopped with benchmark_hold)",
+ "approvals_by_the_user_in_their_own_terminal": {"declare": 1, "approve_plan": 1, "approve_convert": 1, "approve_validate": 1, "cancelled_before_success": 2},
+ "approvals_by_test_helper_or_direct_ledger_write": 0,
+ "original_skill_executed_by_scriptfy": false,
+ "original_skill_text_given_to_claude_code_in_prompt": true,
+ "original_skill_changed": false,
+ "candidate_executed": "only in the isolated container (convert validate; benchmark wrapper)",
+ "candidate_executed_on_host": false,
+ "real_skill_folders_written": false,
+ "user_skills_settings_credentials_touched": false,
+ "fixtures_changed": false,
+ "benchmark_verdict": "hold",
+ "design_and_plan_hashes_16": ["9aa727b1c6f16c33", "e191d59a589de861"]
+}

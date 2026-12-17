@@ -1,0 +1,3848 @@
+note, product ,unit_price,region,date,quantity
+,"Cable, USB-C",55.01,  West ,2026-01-01, 32 
+"gift, wrapped","Pad ""XL""",70.32,West,2026-02-02,20
+"He said ""ok""",Mouse,34.51,札幌,2026-03-03,43
+"line one
+line two",Keyboard,38.73,関西,2026-04-04,18
+plain,"Cable, USB-C",41.96,Kyushu,2026-05-05,5
+,"Pad ""XL""",98.97,East,2026-06-06,42
+"gift, wrapped",Mouse,37.69,East,2026-07-07,14
+"He said ""ok""",Keyboard,1.10,  札幌 ,2026-08-08,32
+"line one
+line two","Cable, USB-C",73.39,札幌,2026-09-09,27
+plain,"Pad ""XL""",55.51,East,2026-10-10,37
+,Mouse,77.40,Okinawa,2026-11-11,3
+"gift, wrapped",Keyboard,75.50,Okinawa,2026-12-12, 8 
+"He said ""ok""","Cable, USB-C",42.88,Okinawa,2026-01-13,32
+"line one
+line two","Pad ""XL""",4.97,札幌,2026-02-14,31
+plain,Mouse,3.83,  West ,2026-03-15,21
+,Keyboard,59.36,West,2026-04-16,27
+"gift, wrapped","Cable, USB-C",23.19,札幌,2026-05-17,21
+"He said ""ok""","Pad ""XL""",30.60,East,2026-06-18,40
+"line one
+line two",Mouse,42.32,札幌,2026-07-19,1
+plain,Keyboard,27.45,Okinawa,2026-08-20,2
+,"Cable, USB-C",98.03,Okinawa,2026-09-21,20
+"gift, wrapped","Pad ""XL""",13.57,  Okinawa ,2026-10-22,43
+"He said ""ok""",Mouse,38.58,East,2026-11-23, 38 
+"line one
+line two",Keyboard,31.95,札幌,2026-12-24,27
+plain,"Cable, USB-C",2.97,Okinawa,2026-01-25,36
+,"Pad ""XL""",16.74,Okinawa,2026-02-26,10
+"gift, wrapped",Mouse,48.58,Kyushu,2026-03-27,3
+"He said ""ok""",Keyboard,82.03,Okinawa,2026-04-28,35
+"line one
+line two","Cable, USB-C",54.43,  Okinawa ,2026-05-01,42
+plain,"Pad ""XL""",82.69,札幌,2026-06-02,1
+,Mouse,60.09,Okinawa,2026-07-03,29
+"gift, wrapped",Keyboard,14.52,East,2026-08-04,35
+"He said ""ok""","Cable, USB-C",24.93,Okinawa,2026-09-05,46
+"line one
+line two","Pad ""XL""",68.93,Okinawa,2026-10-06, 23 
+plain,Mouse,65.24,East,2026-11-07,20
+,Keyboard,93.43,  Okinawa ,2026-12-08,12
+"gift, wrapped","Cable, USB-C",4.47,札幌,2026-01-09,34
+"He said ""ok""","Pad ""XL""",67.00,West,2026-02-10,43
+"line one
+line two",Mouse,8.21,Kyushu,2026-03-11,13
+plain,Keyboard,48.40,East,2026-04-12,38
+,"Cable, USB-C",76.46,札幌,2026-05-13,37
+"gift, wrapped","Pad ""XL""",58.75,West,2026-06-14,10
+"He said ""ok""",Mouse,88.42,  札幌 ,2026-07-15,16
+"line one
+line two",Keyboard,47.69,札幌,2026-08-16,31
+plain,"Cable, USB-C",34.30,West,2026-09-17, 39 
+,"Pad ""XL""",96.59,East,2026-10-18,9
+"gift, wrapped",Mouse,43.13,札幌,2026-11-19,20
+"He said ""ok""",Keyboard,93.73,West,2026-12-20,26
+"line one
+line two","Cable, USB-C",6.57,Okinawa,2026-01-21,25
+plain,"Pad ""XL""",9.14,  East ,2026-02-22,36
+,Mouse,96.70,Okinawa,2026-03-23,44
+"gift, wrapped",Keyboard,71.98,East,2026-04-24,13
+"He said ""ok""","Cable, USB-C",61.76,East,2026-05-25,7
+"line one
+line two","Pad ""XL""",31.05,札幌,2026-06-26,20
+plain,Mouse,38.94,West,2026-07-27,46
+,Keyboard,75.77,Okinawa,2026-08-28, 5 
+"gift, wrapped","Cable, USB-C",35.12,  West ,2026-09-01,22
+"He said ""ok""","Pad ""XL""",84.46,札幌,2026-10-02,26
+"line one
+line two",Mouse,26.63,East,2026-11-03,23
+plain,Keyboard,82.62,West,2026-12-04,42
+,"Cable, USB-C",77.47,札幌,2026-01-05,26
+"gift, wrapped","Pad ""XL""",25.38,札幌,2026-02-06,13
+"He said ""ok""",Mouse,8.27,East,2026-03-07,28
+"line one
+line two",Keyboard,21.42,  West ,2026-04-08,16
+plain,"Cable, USB-C",84.16,札幌,2026-05-09,11
+,"Pad ""XL""",90.23,East,2026-06-10,24
+"gift, wrapped",Mouse,94.71,West,2026-07-11, 11 
+"He said ""ok""",Keyboard,75.09,Okinawa,2026-08-12,6
+"line one
+line two","Cable, USB-C",19.73,Okinawa,2026-09-13,40
+plain,"Pad ""XL""",84.20,West,2026-10-14,11
+,Mouse,50.85,  East ,2026-11-15,13
+"gift, wrapped",Keyboard,40.89,札幌,2026-12-16,6
+"He said ""ok""","Cable, USB-C",8.20,West,2026-01-17,22
+"line one
+line two","Pad ""XL""",79.90,East,2026-02-18,43
+plain,Mouse,91.20,East,2026-03-19,8
+,Keyboard,60.98,East,2026-04-20,43
+"gift, wrapped","Cable, USB-C",85.43,West,2026-05-21,38
+"He said ""ok""","Pad ""XL""",95.82,  札幌 ,2026-06-22, 21 
+"line one
+line two",Mouse,18.64,関東,2026-07-23,0
+plain,Keyboard,40.98,West,2026-08-24,3
+,"Cable, USB-C",26.59,関東,2026-09-25,12
+"gift, wrapped","Pad ""XL""",71.34,East,2026-10-26,24
+"He said ""ok""",Mouse,5.52,Okinawa,2026-11-27,0
+"line one
+line two",Keyboard,97.22,Okinawa,2026-12-28,12
+plain,"Cable, USB-C",38.69,  West ,2026-01-01,46
+,"Pad ""XL""",13.97,East,2026-02-02,32
+"gift, wrapped",Mouse,17.93,West,2026-03-03,33
+"He said ""ok""",Keyboard,24.28,関東,2026-04-04,16
+"line one
+line two","Cable, USB-C",3.71,Okinawa,2026-05-05, 17 
+plain,"Pad ""XL""",97.91,West,2026-06-06,25
+,Mouse,30.82,West,2026-07-07,42
+"gift, wrapped",Keyboard,65.31,  Okinawa ,2026-08-08,11
+"He said ""ok""","Cable, USB-C",68.26,East,2026-09-09,37
+"line one
+line two","Pad ""XL""",5.34,East,2026-10-10,34
+plain,Mouse,61.43,West,2026-11-11,42
+,Keyboard,14.78,East,2026-12-12,39
+"gift, wrapped","Cable, USB-C",23.34,Okinawa,2026-01-13,47
+"He said ""ok""","Pad ""XL""",51.45,札幌,2026-02-14,1
+"line one
+line two",Mouse,12.52,  Okinawa ,2026-03-15,21
+plain,Keyboard,38.94,East,2026-04-16, 41 
+,"Cable, USB-C",44.18,関西,2026-05-17,17
+"gift, wrapped","Pad ""XL""",60.18,East,2026-06-18,27
+"He said ""ok""",Mouse,70.44,Okinawa,2026-07-19,39
+"line one
+line two",Keyboard,14.22,East,2026-08-20,48
+plain,"Cable, USB-C",88.20,札幌,2026-09-21,38
+,"Pad ""XL""",82.73,  札幌 ,2026-10-22,8
+"gift, wrapped",Mouse,47.14,札幌,2026-11-23,5
+"He said ""ok""",Keyboard,14.77,Okinawa,2026-12-24,16
+"line one
+line two","Cable, USB-C",21.93,Okinawa,2026-01-25,21
+plain,"Pad ""XL""",64.66,Okinawa,2026-02-26,25
+,Mouse,84.03,West,2026-03-27, 9 
+"gift, wrapped",Keyboard,14.35,Okinawa,2026-04-28,20
+"He said ""ok""","Cable, USB-C",67.98,  札幌 ,2026-05-01,8
+"line one
+line two","Pad ""XL""",89.34,Okinawa,2026-06-02,45
+plain,Mouse,13.08,関西,2026-07-03,3
+,Keyboard,77.21,West,2026-08-04,5
+"gift, wrapped","Cable, USB-C",37.09,札幌,2026-09-05,15
+"He said ""ok""","Pad ""XL""",40.69,East,2026-10-06,45
+"line one
+line two",Mouse,9.69,West,2026-11-07,9
+plain,Keyboard,65.42,  West ,2026-12-08,18
+,"Cable, USB-C",2.44,West,2026-01-09,38
+"gift, wrapped","Pad ""XL""",17.77,West,2026-02-10, 24 
+"He said ""ok""",Mouse,87.83,札幌,2026-03-11,10
+"line one
+line two",Keyboard,45.44,West,2026-04-12,49
+plain,"Cable, USB-C",97.75,West,2026-05-13,19
+,"Pad ""XL""",3.06,関東,2026-06-14,18
+"gift, wrapped",Mouse,27.98,  Okinawa ,2026-07-15,20
+"He said ""ok""",Keyboard,82.98,Okinawa,2026-08-16,26
+"line one
+line two","Cable, USB-C",5.87,Okinawa,2026-09-17,43
+plain,"Pad ""XL""",51.92,West,2026-10-18,49
+,Mouse,87.52,札幌,2026-11-19,35
+"gift, wrapped",Keyboard,88.68,札幌,2026-12-20,7
+"He said ""ok""","Cable, USB-C",89.18,East,2026-01-21, 31 
+"line one
+line two","Pad ""XL""",99.12,  East ,2026-02-22,25
+plain,Mouse,35.77,Okinawa,2026-03-23,4
+,Keyboard,8.01,East,2026-04-24,38
+"gift, wrapped","Cable, USB-C",44.92,West,2026-05-25,3
+"He said ""ok""","Pad ""XL""",40.28,West,2026-06-26,43
+"line one
+line two",Mouse,43.95,札幌,2026-07-27,7
+plain,Keyboard,59.70,Okinawa,2026-08-28,40
+,"Cable, USB-C",94.96,  West ,2026-09-01,9
+"gift, wrapped","Pad ""XL""",88.03,East,2026-10-02,6
+"He said ""ok""",Mouse,50.62,West,2026-11-03,46
+"line one
+line two",Keyboard,52.20,Okinawa,2026-12-04, 31 
+plain,"Cable, USB-C",33.28,札幌,2026-01-05,32
+,"Pad ""XL""",43.85,East,2026-02-06,15
+"gift, wrapped",Mouse,20.72,West,2026-03-07,48
+"He said ""ok""",Keyboard,48.98,  West ,2026-04-08,5
+"line one
+line two","Cable, USB-C",68.22,East,2026-05-09,30
+plain,"Pad ""XL""",75.44,East,2026-06-10,2
+,Mouse,25.53,West,2026-07-11,24
+"gift, wrapped",Keyboard,89.34,札幌,2026-08-12,34
+"He said ""ok""","Cable, USB-C",79.12,Okinawa,2026-09-13,44
+"line one
+line two","Pad ""XL""",17.64,関西,2026-10-14,6
+plain,Mouse,76.51,  札幌 ,2026-11-15, 41 
+,Keyboard,39.86,West,2026-12-16,6
+"gift, wrapped","Cable, USB-C",79.85,札幌,2026-01-17,19
+"He said ""ok""","Pad ""XL""",12.78,Okinawa,2026-02-18,42
+"line one
+line two",Mouse,27.35,East,2026-03-19,14
+plain,Keyboard,33.43,札幌,2026-04-20,19
+,"Cable, USB-C",70.37,East,2026-05-21,44
+"gift, wrapped","Pad ""XL""",71.23,  East ,2026-06-22,7
+"He said ""ok""",Mouse,46.53,East,2026-07-23,25
+"line one
+line two",Keyboard,75.30,West,2026-08-24,46
+plain,"Cable, USB-C",35.39,West,2026-09-25,10
+,"Pad ""XL""",45.77,関東,2026-10-26, 0 
+"gift, wrapped",Mouse,20.60,札幌,2026-11-27,25
+"He said ""ok""",Keyboard,77.47,Okinawa,2026-12-28,35
+"line one
+line two","Cable, USB-C",15.67,  関西 ,2026-01-01,19
+plain,"Pad ""XL""",0.48,札幌,2026-02-02,20
+,Mouse,23.05,関東,2026-03-03,7
+"gift, wrapped",Keyboard,10.87,関東,2026-04-04,5
+"He said ""ok""","Cable, USB-C",69.53,West,2026-05-05,45
+"line one
+line two","Pad ""XL""",44.08,Okinawa,2026-06-06,8
+plain,Mouse,31.79,札幌,2026-07-07,21
+,Keyboard,11.74,  West ,2026-08-08,48
+"gift, wrapped","Cable, USB-C",31.79,East,2026-09-09, 8 
+"He said ""ok""","Pad ""XL""",27.34,West,2026-10-10,28
+"line one
+line two",Mouse,23.63,関西,2026-11-11,0
+plain,Keyboard,33.98,札幌,2026-12-12,48
+,"Cable, USB-C",90.14,West,2026-01-13,3
+"gift, wrapped","Pad ""XL""",96.08,Okinawa,2026-02-14,8
+"He said ""ok""",Mouse,7.53,  West ,2026-03-15,31
+"line one
+line two",Keyboard,16.63,East,2026-04-16,34
+plain,"Cable, USB-C",88.33,West,2026-05-17,38
+,"Pad ""XL""",46.47,East,2026-06-18,39
+"gift, wrapped",Mouse,34.54,East,2026-07-19,19
+"He said ""ok""",Keyboard,48.04,札幌,2026-08-20, 39 
+"line one
+line two","Cable, USB-C",86.08,West,2026-09-21,11
+plain,"Pad ""XL""",49.97,  札幌 ,2026-10-22,40
+,Mouse,40.53,East,2026-11-23,37
+"gift, wrapped",Keyboard,78.36,East,2026-12-24,41
+"He said ""ok""","Cable, USB-C",16.87,Okinawa,2026-01-25,9
+"line one
+line two","Pad ""XL""",31.56,Okinawa,2026-02-26,2
+plain,Mouse,52.60,West,2026-03-27,42
+,Keyboard,23.62,Okinawa,2026-04-28,37
+"gift, wrapped","Cable, USB-C",81.02,  West ,2026-05-01,12
+"He said ""ok""","Pad ""XL""",79.11,West,2026-06-02,28
+"line one
+line two",Mouse,9.33,East,2026-07-03, 45 
+plain,Keyboard,34.25,Okinawa,2026-08-04,4
+,"Cable, USB-C",5.16,West,2026-09-05,6
+"gift, wrapped","Pad ""XL""",86.03,East,2026-10-06,22
+"He said ""ok""",Mouse,51.09,East,2026-11-07,22
+"line one
+line two",Keyboard,15.08,  East ,2026-12-08,25
+plain,"Cable, USB-C",70.17,West,2026-01-09,41
+,"Pad ""XL""",4.23,札幌,2026-02-10,15
+"gift, wrapped",Mouse,24.92,札幌,2026-03-11,11
+"He said ""ok""",Keyboard,28.07,Okinawa,2026-04-12,23
+"line one
+line two","Cable, USB-C",10.24,East,2026-05-13,28
+plain,"Pad ""XL""",8.44,East,2026-06-14, 25 
+,Mouse,90.36,  Okinawa ,2026-07-15,5
+"gift, wrapped",Keyboard,70.09,札幌,2026-08-16,42
+"He said ""ok""","Cable, USB-C",77.89,札幌,2026-09-17,27
+"line one
+line two","Pad ""XL""",64.81,札幌,2026-10-18,35
+plain,Mouse,30.96,札幌,2026-11-19,31
+,Keyboard,64.43,East,2026-12-20,44
+"gift, wrapped","Cable, USB-C",88.71,札幌,2026-01-21,14
+"He said ""ok""","Pad ""XL""",89.70,  札幌 ,2026-02-22,13
+"line one
+line two",Mouse,75.61,札幌,2026-03-23,27
+plain,Keyboard,20.11,関東,2026-04-24,14
+,"Cable, USB-C",92.13,West,2026-05-25, 28 
+"gift, wrapped","Pad ""XL""",55.08,East,2026-06-26,22
+"He said ""ok""",Mouse,6.01,関東,2026-07-27,18
+"line one
+line two",Keyboard,0.09,West,2026-08-28,32
+plain,"Cable, USB-C",39.41,  East ,2026-09-01,49
+,"Pad ""XL""",20.55,関東,2026-10-02,16
+"gift, wrapped",Mouse,17.52,札幌,2026-11-03,36
+"He said ""ok""",Keyboard,86.40,West,2026-12-04,25
+"line one
+line two","Cable, USB-C",33.55,Okinawa,2026-01-05,11
+plain,"Pad ""XL""",23.28,Okinawa,2026-02-06,13
+,Mouse,26.48,Okinawa,2026-03-07,1
+"gift, wrapped",Keyboard,4.20,  札幌 ,2026-04-08, 44 
+"He said ""ok""","Cable, USB-C",91.86,West,2026-05-09,18
+"line one
+line two","Pad ""XL""",3.01,Okinawa,2026-06-10,15
+plain,Mouse,44.43,札幌,2026-07-11,24
+,Keyboard,71.81,札幌,2026-08-12,10
+"gift, wrapped","Cable, USB-C",35.35,関西,2026-09-13,1
+"He said ""ok""","Pad ""XL""",27.60,West,2026-10-14,39
+"line one
+line two",Mouse,89.39,  East ,2026-11-15,28
+plain,Keyboard,47.50,East,2026-12-16,13
+,"Cable, USB-C",85.14,Okinawa,2026-01-17,7
+"gift, wrapped","Pad ""XL""",85.24,札幌,2026-02-18,21
+"He said ""ok""",Mouse,52.51,West,2026-03-19, 8 
+"line one
+line two",Keyboard,55.78,East,2026-04-20,7
+plain,"Cable, USB-C",15.93,West,2026-05-21,18
+,"Pad ""XL""",16.66,  関西 ,2026-06-22,11
+"gift, wrapped",Mouse,54.49,Okinawa,2026-07-23,7
+"He said ""ok""",Keyboard,26.86,Okinawa,2026-08-24,19
+"line one
+line two","Cable, USB-C",59.16,East,2026-09-25,45
+plain,"Pad ""XL""",48.27,関西,2026-10-26,1
+,Mouse,56.31,West,2026-11-27,48
+"gift, wrapped",Keyboard,74.38,札幌,2026-12-28,45
+"He said ""ok""","Cable, USB-C",35.23,  East ,2026-01-01,40
+"line one
+line two","Pad ""XL""",63.75,East,2026-02-02, 23 
+plain,Mouse,45.98,West,2026-03-03,18
+,Keyboard,55.94,Okinawa,2026-04-04,47
+"gift, wrapped","Cable, USB-C",56.17,Okinawa,2026-05-05,19
+"He said ""ok""","Pad ""XL""",15.45,札幌,2026-06-06,40
+"line one
+line two",Mouse,41.56,East,2026-07-07,28
+plain,Keyboard,2.21,  East ,2026-08-08,41
+,"Cable, USB-C",65.65,East,2026-09-09,49
+"gift, wrapped","Pad ""XL""",76.97,East,2026-10-10,3
+"He said ""ok""",Mouse,10.39,West,2026-11-11,47
+"line one
+line two",Keyboard,66.50,East,2026-12-12,43
+plain,"Cable, USB-C",2.60,Okinawa,2026-01-13, 8 
+,"Pad ""XL""",79.42,West,2026-02-14,44
+"gift, wrapped",Mouse,71.04,  West ,2026-03-15,44
+"He said ""ok""",Keyboard,85.28,East,2026-04-16,45
+"line one
+line two","Cable, USB-C",8.96,East,2026-05-17,28
+plain,"Pad ""XL""",95.78,West,2026-06-18,35
+,Mouse,65.09,West,2026-07-19,31
+"gift, wrapped",Keyboard,23.35,Okinawa,2026-08-20,43
+"He said ""ok""","Cable, USB-C",23.40,Okinawa,2026-09-21,21
+"line one
+line two","Pad ""XL""",38.17,  East ,2026-10-22,7
+plain,Mouse,79.26,Okinawa,2026-11-23,47
+,Keyboard,16.66,関東,2026-12-24, 11 
+"gift, wrapped","Cable, USB-C",67.37,East,2026-01-25,44
+"He said ""ok""","Pad ""XL""",7.57,West,2026-02-26,7
+"line one
+line two",Mouse,82.32,East,2026-03-27,14
+plain,Keyboard,20.30,East,2026-04-28,14
+,"Cable, USB-C",70.84,  Okinawa ,2026-05-01,3
+"gift, wrapped","Pad ""XL""",61.04,札幌,2026-06-02,10
+"He said ""ok""",Mouse,50.02,札幌,2026-07-03,26
+"line one
+line two",Keyboard,99.42,East,2026-08-04,37
+plain,"Cable, USB-C",62.68,East,2026-09-05,12
+,"Pad ""XL""",38.61,Okinawa,2026-10-06,25
+"gift, wrapped",Mouse,37.62,Kyushu,2026-11-07, 0 
+"He said ""ok""",Keyboard,38.71,  East ,2026-12-08,1
+"line one
+line two","Cable, USB-C",61.53,Okinawa,2026-01-09,7
+plain,"Pad ""XL""",3.58,Okinawa,2026-02-10,16
+,Mouse,97.31,East,2026-03-11,30
+"gift, wrapped",Keyboard,88.93,West,2026-04-12,47
+"He said ""ok""","Cable, USB-C",38.08,West,2026-05-13,40
+"line one
+line two","Pad ""XL""",43.92,関東,2026-06-14,15
+plain,Mouse,78.77,  West ,2026-07-15,44
+,Keyboard,99.02,West,2026-08-16,34
+"gift, wrapped","Cable, USB-C",68.70,West,2026-09-17,48
+"He said ""ok""","Pad ""XL""",56.85,Okinawa,2026-10-18, 23 
+"line one
+line two",Mouse,34.09,West,2026-11-19,21
+plain,Keyboard,69.64,East,2026-12-20,34
+,"Cable, USB-C",17.40,West,2026-01-21,19
+"gift, wrapped","Pad ""XL""",56.24,  札幌 ,2026-02-22,46
+"He said ""ok""",Mouse,57.08,West,2026-03-23,30
+"line one
+line two",Keyboard,34.10,West,2026-04-24,47
+plain,"Cable, USB-C",86.33,札幌,2026-05-25,17
+,"Pad ""XL""",35.55,East,2026-06-26,13
+"gift, wrapped",Mouse,69.57,West,2026-07-27,45
+"He said ""ok""",Keyboard,53.51,East,2026-08-28,12
+"line one
+line two","Cable, USB-C",7.69,  札幌 ,2026-09-01, 10 
+plain,"Pad ""XL""",11.51,East,2026-10-02,43
+,Mouse,79.00,札幌,2026-11-03,14
+"gift, wrapped",Keyboard,87.30,Okinawa,2026-12-04,11
+"He said ""ok""","Cable, USB-C",74.15,West,2026-01-05,30
+"line one
+line two","Pad ""XL""",80.28,Okinawa,2026-02-06,19
+plain,Mouse,46.87,札幌,2026-03-07,30
+,Keyboard,93.92,  West ,2026-04-08,26
+"gift, wrapped","Cable, USB-C",36.22,関東,2026-05-09,17
+"He said ""ok""","Pad ""XL""",23.16,関西,2026-06-10,8
+"line one
+line two",Mouse,48.88,関東,2026-07-11,4
+plain,Keyboard,68.72,East,2026-08-12, 48 
+,"Cable, USB-C",4.31,West,2026-09-13,18
+"gift, wrapped","Pad ""XL""",5.04,Okinawa,2026-10-14,19
+"He said ""ok""",Mouse,12.01,  West ,2026-11-15,12
+"line one
+line two",Keyboard,72.62,Okinawa,2026-12-16,1
+plain,"Cable, USB-C",24.63,Okinawa,2026-01-17,5
+,"Pad ""XL""",73.32,West,2026-02-18,14
+"gift, wrapped",Mouse,5.80,Okinawa,2026-03-19,8
+"He said ""ok""",Keyboard,46.98,関西,2026-04-20,19
+"line one
+line two","Cable, USB-C",3.08,Okinawa,2026-05-21,22
+plain,"Pad ""XL""",56.06,  East ,2026-06-22,22
+,Mouse,35.35,関東,2026-07-23, 1 
+"gift, wrapped",Keyboard,76.07,East,2026-08-24,36
+"He said ""ok""","Cable, USB-C",64.69,East,2026-09-25,35
+"line one
+line two","Pad ""XL""",62.94,札幌,2026-10-26,17
+plain,Mouse,88.20,Okinawa,2026-11-27,39
+,Keyboard,34.79,札幌,2026-12-28,30
+"gift, wrapped","Cable, USB-C",15.04,  East ,2026-01-01,23
+"He said ""ok""","Pad ""XL""",80.96,Okinawa,2026-02-02,17
+"line one
+line two",Mouse,74.26,East,2026-03-03,7
+plain,Keyboard,91.00,札幌,2026-04-04,41
+,"Cable, USB-C",49.89,関東,2026-05-05,5
+"gift, wrapped","Pad ""XL""",15.79,関東,2026-06-06, 2 
+"He said ""ok""",Mouse,89.80,West,2026-07-07,37
+"line one
+line two",Keyboard,43.95,  East ,2026-08-08,2
+plain,"Cable, USB-C",6.22,Okinawa,2026-09-09,43
+,"Pad ""XL""",10.67,関東,2026-10-10,11
+"gift, wrapped",Mouse,87.71,West,2026-11-11,32
+"He said ""ok""",Keyboard,24.45,East,2026-12-12,14
+"line one
+line two","Cable, USB-C",43.31,West,2026-01-13,3
+plain,"Pad ""XL""",10.26,West,2026-02-14,28
+,Mouse,95.87,  East ,2026-03-15,28
+"gift, wrapped",Keyboard,50.89,East,2026-04-16,1
+"He said ""ok""","Cable, USB-C",18.01,関東,2026-05-17, 15 
+"line one
+line two","Pad ""XL""",97.99,West,2026-06-18,3
+plain,Mouse,45.21,West,2026-07-19,16
+,Keyboard,40.87,Kyushu,2026-08-20,1
+"gift, wrapped","Cable, USB-C",29.19,Kyushu,2026-09-21,12
+"He said ""ok""","Pad ""XL""",5.52,  札幌 ,2026-10-22,44
+"line one
+line two",Mouse,83.97,East,2026-11-23,38
+plain,Keyboard,16.83,East,2026-12-24,19
+,"Cable, USB-C",83.40,札幌,2026-01-25,30
+"gift, wrapped","Pad ""XL""",27.38,West,2026-02-26,42
+"He said ""ok""",Mouse,25.79,West,2026-03-27,48
+"line one
+line two",Keyboard,2.68,West,2026-04-28, 26 
+plain,"Cable, USB-C",9.06,  Okinawa ,2026-05-01,48
+,"Pad ""XL""",9.85,札幌,2026-06-02,38
+"gift, wrapped",Mouse,49.29,Kyushu,2026-07-03,0
+"He said ""ok""",Keyboard,89.08,West,2026-08-04,21
+"line one
+line two","Cable, USB-C",46.14,East,2026-09-05,40
+plain,"Pad ""XL""",36.44,West,2026-10-06,16
+,Mouse,72.77,Okinawa,2026-11-07,5
+"gift, wrapped",Keyboard,78.49,  West ,2026-12-08,13
+"He said ""ok""","Cable, USB-C",91.16,East,2026-01-09,30
+"line one
+line two","Pad ""XL""",47.34,Okinawa,2026-02-10,5
+plain,Mouse,96.25,札幌,2026-03-11, 11 
+,Keyboard,49.74,札幌,2026-04-12,16
+"gift, wrapped","Cable, USB-C",38.16,札幌,2026-05-13,45
+"He said ""ok""","Pad ""XL""",28.60,Okinawa,2026-06-14,20
+"line one
+line two",Mouse,93.94,  West ,2026-07-15,37
+plain,Keyboard,89.84,West,2026-08-16,0
+,"Cable, USB-C",87.16,West,2026-09-17,49
+"gift, wrapped","Pad ""XL""",17.32,East,2026-10-18,15
+"He said ""ok""",Mouse,87.61,Okinawa,2026-11-19,30
+"line one
+line two",Keyboard,4.02,関西,2026-12-20,14
+plain,"Cable, USB-C",49.15,East,2026-01-21,43
+,"Pad ""XL""",24.51,  札幌 ,2026-02-22, 45 
+"gift, wrapped",Mouse,28.24,East,2026-03-23,39
+"He said ""ok""",Keyboard,70.71,Okinawa,2026-04-24,30
+"line one
+line two","Cable, USB-C",33.33,East,2026-05-25,29
+plain,"Pad ""XL""",7.54,Okinawa,2026-06-26,35
+,Mouse,6.95,札幌,2026-07-27,30
+"gift, wrapped",Keyboard,47.73,East,2026-08-28,22
+"He said ""ok""","Cable, USB-C",85.10,  札幌 ,2026-09-01,12
+"line one
+line two","Pad ""XL""",11.37,West,2026-10-02,26
+plain,Mouse,95.75,Okinawa,2026-11-03,1
+,Keyboard,46.51,East,2026-12-04,4
+"gift, wrapped","Cable, USB-C",45.15,East,2026-01-05, 42 
+"He said ""ok""","Pad ""XL""",81.36,East,2026-02-06,37
+"line one
+line two",Mouse,0.72,East,2026-03-07,23
+plain,Keyboard,65.61,  East ,2026-04-08,8
+
+,"Cable, USB-C",54.52,West,2026-05-09,29
+"gift, wrapped","Pad ""XL""",55.90,East,2026-06-10,14
+"He said ""ok""",Mouse,22.76,East,2026-07-11,46
+"line one
+line two",Keyboard,5.83,East,2026-08-12,42
+plain,"Cable, USB-C",53.97,札幌,2026-09-13,2
+,"Pad ""XL""",66.54,East,2026-10-14,5
+"gift, wrapped",Mouse,66.56,  West ,2026-11-15,15
+"He said ""ok""",Keyboard,55.03,East,2026-12-16, 21 
+"line one
+line two","Cable, USB-C",91.49,West,2026-01-17,46
+plain,"Pad ""XL""",99.92,Okinawa,2026-02-18,7
+,Mouse,76.20,Okinawa,2026-03-19,44
+"gift, wrapped",Keyboard,92.00,East,2026-04-20,18
+"He said ""ok""","Cable, USB-C",69.22,Okinawa,2026-05-21,37
+"line one
+line two","Pad ""XL""",87.28,  Okinawa ,2026-06-22,29
+plain,Mouse,16.71,Okinawa,2026-07-23,47
+,Keyboard,79.04,West,2026-08-24,34
+"gift, wrapped","Cable, USB-C",49.99,West,2026-09-25,26
+"He said ""ok""","Pad ""XL""",47.55,East,2026-10-26,3
+"line one
+line two",Mouse,29.05,関東,2026-11-27, 1 
+plain,Keyboard,83.58,East,2026-12-28,21
+,"Cable, USB-C",76.08,  East ,2026-01-01,39
+"gift, wrapped","Pad ""XL""",36.17,札幌,2026-02-02,15
+"He said ""ok""",Mouse,36.38,Kyushu,2026-03-03,5
+"line one
+line two",Keyboard,8.28,札幌,2026-04-04,10
+plain,"Cable, USB-C",86.87,札幌,2026-05-05,46
+,"Pad ""XL""",24.45,East,2026-06-06,9
+"gift, wrapped",Mouse,23.83,札幌,2026-07-07,0
+"He said ""ok""",Keyboard,23.69,  関東 ,2026-08-08,0
+"line one
+line two","Cable, USB-C",57.12,West,2026-09-09,25
+plain,"Pad ""XL""",79.53,Okinawa,2026-10-10, 43 
+,Mouse,32.32,関東,2026-11-11,15
+"gift, wrapped",Keyboard,47.09,Okinawa,2026-12-12,19
+"He said ""ok""","Cable, USB-C",31.31,West,2026-01-13,23
+"line one
+line two","Pad ""XL""",57.20,Okinawa,2026-02-14,0
+plain,Mouse,32.22,  East ,2026-03-15,32
+,Keyboard,3.64,関東,2026-04-16,17
+"gift, wrapped","Cable, USB-C",69.79,Okinawa,2026-05-17,32
+"He said ""ok""","Pad ""XL""",15.18,West,2026-06-18,14
+"line one
+line two",Mouse,87.73,East,2026-07-19,37
+plain,Keyboard,33.04,Okinawa,2026-08-20,21
+,"Cable, USB-C",31.09,札幌,2026-09-21, 38 
+"gift, wrapped","Pad ""XL""",97.52,  East ,2026-10-22,8
+"He said ""ok""",Mouse,19.88,Okinawa,2026-11-23,19
+"line one
+line two",Keyboard,70.83,East,2026-12-24,1
+plain,"Cable, USB-C",59.32,Okinawa,2026-01-25,8
+,"Pad ""XL""",8.70,West,2026-02-26,32
+"gift, wrapped",Mouse,46.50,Okinawa,2026-03-27,42
+"He said ""ok""",Keyboard,16.00,札幌,2026-04-28,28
+"line one
+line two","Cable, USB-C",23.27,  East ,2026-05-01,34
+plain,"Pad ""XL""",40.86,関東,2026-06-02,8
+,Mouse,17.97,East,2026-07-03,29
+"gift, wrapped",Keyboard,51.34,Okinawa,2026-08-04, 7 
+"He said ""ok""","Cable, USB-C",86.77,Okinawa,2026-09-05,26
+"line one
+line two","Pad ""XL""",36.59,West,2026-10-06,40
+plain,Mouse,40.86,West,2026-11-07,0
+,Keyboard,17.49,  札幌 ,2026-12-08,31
+"gift, wrapped","Cable, USB-C",60.25,West,2026-01-09,30
+"He said ""ok""","Pad ""XL""",89.81,West,2026-02-10,48
+"line one
+line two",Mouse,5.99,Okinawa,2026-03-11,29
+plain,Keyboard,61.16,札幌,2026-04-12,10
+,"Cable, USB-C",99.65,Okinawa,2026-05-13,32
+"gift, wrapped","Pad ""XL""",22.32,札幌,2026-06-14,16
+"He said ""ok""",Mouse,13.75,  Okinawa ,2026-07-15, 43 
+"line one
+line two",Keyboard,91.63,West,2026-08-16,13
+plain,"Cable, USB-C",88.47,Okinawa,2026-09-17,25
+,"Pad ""XL""",56.90,札幌,2026-10-18,13
+"gift, wrapped",Mouse,85.50,East,2026-11-19,15
+"He said ""ok""",Keyboard,44.75,West,2026-12-20,39
+"line one
+line two","Cable, USB-C",33.38,札幌,2026-01-21,0
+plain,"Pad ""XL""",18.01,  関西 ,2026-02-22,15
+,Mouse,24.66,札幌,2026-03-23,16
+"gift, wrapped",Keyboard,22.20,関西,2026-04-24,19
+"He said ""ok""","Cable, USB-C",64.12,Okinawa,2026-05-25,37
+"line one
+line two","Pad ""XL""",83.14,札幌,2026-06-26, 33 
+plain,Mouse,43.14,札幌,2026-07-27,1
+,Keyboard,33.88,East,2026-08-28,39
+"gift, wrapped","Cable, USB-C",6.37,  East ,2026-09-01,46
+"He said ""ok""","Pad ""XL""",93.94,札幌,2026-10-02,16
+"line one
+line two",Mouse,29.92,札幌,2026-11-03,19
+plain,Keyboard,93.80,Okinawa,2026-12-04,44
+,"Cable, USB-C",41.75,West,2026-01-05,0
+"gift, wrapped","Pad ""XL""",84.05,East,2026-02-06,40
+"He said ""ok""",Mouse,89.32,Okinawa,2026-03-07,6
+"line one
+line two",Keyboard,8.21,  関西 ,2026-04-08,13
+plain,"Cable, USB-C",6.73,Okinawa,2026-05-09, 40 
+,"Pad ""XL""",14.87,札幌,2026-06-10,48
+"gift, wrapped",Mouse,1.06,札幌,2026-07-11,47
+"He said ""ok""",Keyboard,23.77,East,2026-08-12,26
+"line one
+line two","Cable, USB-C",85.27,札幌,2026-09-13,42
+plain,"Pad ""XL""",0.92,札幌,2026-10-14,20
+,Mouse,88.68,  East ,2026-11-15,15
+"gift, wrapped",Keyboard,84.45,East,2026-12-16,23
+"He said ""ok""","Cable, USB-C",99.73,East,2026-01-17,29
+"line one
+line two","Pad ""XL""",62.33,Okinawa,2026-02-18,9
+plain,Mouse,21.41,East,2026-03-19,6
+,Keyboard,21.50,West,2026-04-20, 49 
+"gift, wrapped","Cable, USB-C",56.17,East,2026-05-21,14
+"He said ""ok""","Pad ""XL""",18.47,  West ,2026-06-22,12
+"line one
+line two",Mouse,27.69,Okinawa,2026-07-23,47
+plain,Keyboard,32.29,East,2026-08-24,7
+,"Cable, USB-C",45.09,East,2026-09-25,4
+"gift, wrapped","Pad ""XL""",47.00,札幌,2026-10-26,27
+"He said ""ok""",Mouse,50.45,Okinawa,2026-11-27,14
+"line one
+line two",Keyboard,98.44,札幌,2026-12-28,42
+plain,"Cable, USB-C",99.21,  Okinawa ,2026-01-01,32
+,"Pad ""XL""",42.94,West,2026-02-02,46
+"gift, wrapped",Mouse,81.32,West,2026-03-03, 45 
+"He said ""ok""",Keyboard,87.05,Okinawa,2026-04-04,13
+"line one
+line two","Cable, USB-C",85.60,East,2026-05-05,18
+plain,"Pad ""XL""",86.82,West,2026-06-06,29
+,Mouse,48.88,関西,2026-07-07,4
+"gift, wrapped",Keyboard,16.48,  札幌 ,2026-08-08,6
+"He said ""ok""","Cable, USB-C",60.42,East,2026-09-09,45
+"line one
+line two","Pad ""XL""",81.90,Okinawa,2026-10-10,12
+plain,Mouse,37.45,Okinawa,2026-11-11,9
+,Keyboard,79.32,札幌,2026-12-12,3
+"gift, wrapped","Cable, USB-C",5.40,East,2026-01-13,18
+"He said ""ok""","Pad ""XL""",84.67,Okinawa,2026-02-14, 21 
+"line one
+line two",Mouse,59.60,  札幌 ,2026-03-15,49
+plain,Keyboard,99.72,West,2026-04-16,37
+,"Cable, USB-C",22.89,West,2026-05-17,0
+"gift, wrapped","Pad ""XL""",17.84,West,2026-06-18,48
+"He said ""ok""",Mouse,70.61,札幌,2026-07-19,2
+"line one
+line two",Keyboard,39.68,Okinawa,2026-08-20,43
+plain,"Cable, USB-C",79.35,East,2026-09-21,32
+,"Pad ""XL""",50.60,  Okinawa ,2026-10-22,48
+"gift, wrapped",Mouse,35.42,札幌,2026-11-23,46
+"He said ""ok""",Keyboard,33.96,East,2026-12-24,28
+"line one
+line two","Cable, USB-C",68.25,札幌,2026-01-25, 25 
+plain,"Pad ""XL""",47.33,West,2026-02-26,20
+,Mouse,44.79,West,2026-03-27,15
+"gift, wrapped",Keyboard,25.10,札幌,2026-04-28,24
+"He said ""ok""","Cable, USB-C",15.79,  Kyushu ,2026-05-01,2
+"line one
+line two","Pad ""XL""",55.32,札幌,2026-06-02,20
+plain,Mouse,39.36,West,2026-07-03,21
+,Keyboard,11.23,札幌,2026-08-04,49
+"gift, wrapped","Cable, USB-C",19.13,札幌,2026-09-05,0
+"He said ""ok""","Pad ""XL""",2.85,East,2026-10-06,32
+"line one
+line two",Mouse,0.46,East,2026-11-07,20
+plain,Keyboard,93.29,  West ,2026-12-08, 41 
+,"Cable, USB-C",82.86,East,2026-01-09,1
+"gift, wrapped","Pad ""XL""",92.28,East,2026-02-10,10
+"He said ""ok""",Mouse,42.25,East,2026-03-11,40
+"line one
+line two",Keyboard,27.57,Okinawa,2026-04-12,35
+plain,"Cable, USB-C",39.59,札幌,2026-05-13,2
+,"Pad ""XL""",11.70,East,2026-06-14,45
+"gift, wrapped",Mouse,69.12,  Okinawa ,2026-07-15,40
+"He said ""ok""",Keyboard,90.42,East,2026-08-16,18
+"line one
+line two","Cable, USB-C",75.83,East,2026-09-17,20
+plain,"Pad ""XL""",21.53,East,2026-10-18,31
+,Mouse,41.45,札幌,2026-11-19, 14 
+"gift, wrapped",Keyboard,11.61,Okinawa,2026-12-20,36
+"He said ""ok""","Cable, USB-C",19.90,Kyushu,2026-01-21,7
+"line one
+line two","Pad ""XL""",22.71,  West ,2026-02-22,40
+plain,Mouse,92.75,East,2026-03-23,2
+,Keyboard,40.59,West,2026-04-24,16
+"gift, wrapped","Cable, USB-C",18.38,West,2026-05-25,26
+"He said ""ok""","Pad ""XL""",28.40,East,2026-06-26,20
+"line one
+line two",Mouse,28.36,札幌,2026-07-27,16
+plain,Keyboard,28.03,Okinawa,2026-08-28,33
+,"Cable, USB-C",0.64,  East ,2026-09-01,49
+"gift, wrapped","Pad ""XL""",93.96,Okinawa,2026-10-02, 13 
+"He said ""ok""",Mouse,54.35,Okinawa,2026-11-03,15
+"line one
+line two",Keyboard,53.15,札幌,2026-12-04,41
+plain,"Cable, USB-C",72.18,West,2026-01-05,6
+,"Pad ""XL""",27.16,関西,2026-02-06,1
+"gift, wrapped",Mouse,28.09,West,2026-03-07,48
+"He said ""ok""",Keyboard,63.06,  West ,2026-04-08,5
+"line one
+line two","Cable, USB-C",42.70,Okinawa,2026-05-09,14
+plain,"Pad ""XL""",20.11,West,2026-06-10,3
+,Mouse,55.90,札幌,2026-07-11,6
+"gift, wrapped",Keyboard,92.09,West,2026-08-12,14
+"He said ""ok""","Cable, USB-C",4.12,West,2026-09-13, 9 
+"line one
+line two","Pad ""XL""",46.83,West,2026-10-14,33
+plain,Mouse,46.42,  札幌 ,2026-11-15,19
+,Keyboard,97.45,East,2026-12-16,9
+"gift, wrapped","Cable, USB-C",81.85,West,2026-01-17,31
+"He said ""ok""","Pad ""XL""",22.04,札幌,2026-02-18,11
+"line one
+line two",Mouse,95.39,East,2026-03-19,14
+plain,Keyboard,29.16,Okinawa,2026-04-20,28
+,"Cable, USB-C",15.79,関西,2026-05-21,2
+"gift, wrapped","Pad ""XL""",93.39,  East ,2026-06-22,23
+"He said ""ok""",Mouse,17.99,East,2026-07-23,7
+"line one
+line two",Keyboard,11.84,West,2026-08-24, 6 
+plain,"Cable, USB-C",47.44,札幌,2026-09-25,36
+,"Pad ""XL""",73.41,札幌,2026-10-26,46
+"gift, wrapped",Mouse,52.07,札幌,2026-11-27,7
+"He said ""ok""",Keyboard,68.96,札幌,2026-12-28,3
+"line one
+line two","Cable, USB-C",35.21,  West ,2026-01-01,5
+plain,"Pad ""XL""",50.01,East,2026-02-02,5
+,Mouse,74.00,札幌,2026-03-03,3
+"gift, wrapped",Keyboard,53.25,Okinawa,2026-04-04,9
+"He said ""ok""","Cable, USB-C",28.49,East,2026-05-05,4
+"line one
+line two","Pad ""XL""",94.22,East,2026-06-06,48
+plain,Mouse,3.46,札幌,2026-07-07, 8 
+,Keyboard,33.99,  Kyushu ,2026-08-08,13
+"gift, wrapped","Cable, USB-C",16.48,East,2026-09-09,21
+"He said ""ok""","Pad ""XL""",39.73,Okinawa,2026-10-10,48
+"line one
+line two",Mouse,85.93,Okinawa,2026-11-11,14
+plain,Keyboard,44.52,East,2026-12-12,35
+,"Cable, USB-C",68.51,East,2026-01-13,49
+"gift, wrapped","Pad ""XL""",57.33,札幌,2026-02-14,39
+"He said ""ok""",Mouse,88.95,  Okinawa ,2026-03-15,43
+"line one
+line two",Keyboard,10.83,関西,2026-04-16,1
+plain,"Cable, USB-C",48.30,West,2026-05-17,47
+,"Pad ""XL""",88.92,West,2026-06-18, 2 
+"gift, wrapped",Mouse,86.10,札幌,2026-07-19,45
+"He said ""ok""",Keyboard,50.03,West,2026-08-20,24
+"line one
+line two","Cable, USB-C",94.06,West,2026-09-21,46
+plain,"Pad ""XL""",65.53,  Okinawa ,2026-10-22,24
+,Mouse,25.56,札幌,2026-11-23,30
+"gift, wrapped",Keyboard,16.47,West,2026-12-24,17
+"He said ""ok""","Cable, USB-C",6.66,West,2026-01-25,27
+"line one
+line two","Pad ""XL""",60.54,Okinawa,2026-02-26,14
+plain,Mouse,24.75,Okinawa,2026-03-27,29
+,Keyboard,30.99,札幌,2026-04-28,6
+"gift, wrapped","Cable, USB-C",20.86,  East ,2026-05-01, 31 
+"He said ""ok""","Pad ""XL""",29.23,West,2026-06-02,30
+"line one
+line two",Mouse,65.88,Okinawa,2026-07-03,7
+plain,Keyboard,30.65,札幌,2026-08-04,37
+,"Cable, USB-C",9.17,East,2026-09-05,41
+"gift, wrapped","Pad ""XL""",64.83,East,2026-10-06,12
+"He said ""ok""",Mouse,49.05,札幌,2026-11-07,22
+"line one
+line two",Keyboard,24.28,  関西 ,2026-12-08,16
+plain,"Cable, USB-C",27.50,East,2026-01-09,49
+,"Pad ""XL""",65.35,East,2026-02-10,30
+"gift, wrapped",Mouse,49.28,Okinawa,2026-03-11,4
+"He said ""ok""",Keyboard,73.88,札幌,2026-04-12, 6 
+"line one
+line two","Cable, USB-C",36.69,札幌,2026-05-13,39
+plain,"Pad ""XL""",29.25,West,2026-06-14,18
+,Mouse,44.27,  Kyushu ,2026-07-15,13
+"gift, wrapped",Keyboard,93.58,East,2026-08-16,22
+"He said ""ok""","Cable, USB-C",5.26,関西,2026-09-17,3
+"line one
+line two","Pad ""XL""",83.75,East,2026-10-18,12
+plain,Mouse,61.50,West,2026-11-19,10
+,Keyboard,32.34,East,2026-12-20,14
+"gift, wrapped","Cable, USB-C",47.18,Okinawa,2026-01-21,10
+"He said ""ok""","Pad ""XL""",98.38,  札幌 ,2026-02-22,19
+"line one
+line two",Mouse,56.75,Okinawa,2026-03-23, 8 
+plain,Keyboard,24.93,札幌,2026-04-24,15
+,"Cable, USB-C",84.96,West,2026-05-25,48
+"gift, wrapped","Pad ""XL""",22.56,East,2026-06-26,40
+"He said ""ok""",Mouse,73.24,札幌,2026-07-27,4
+"line one
+line two",Keyboard,3.06,関西,2026-08-28,18
+plain,"Cable, USB-C",56.58,  West ,2026-09-01,12
+,"Pad ""XL""",70.99,West,2026-10-02,5
+"gift, wrapped",Mouse,41.51,Okinawa,2026-11-03,48
+"He said ""ok""",Keyboard,42.19,West,2026-12-04,22
+"line one
+line two","Cable, USB-C",9.07,関東,2026-01-05,11
+plain,"Pad ""XL""",55.87,East,2026-02-06, 22 
+,Mouse,56.28,札幌,2026-03-07,48
+"gift, wrapped",Keyboard,6.28,  West ,2026-04-08,15
+"He said ""ok""","Cable, USB-C",60.66,West,2026-05-09,3
+"line one
+line two","Pad ""XL""",81.64,West,2026-06-10,24
+plain,Mouse,27.35,East,2026-07-11,4
+,Keyboard,62.13,札幌,2026-08-12,44
+"gift, wrapped","Cable, USB-C",2.49,関西,2026-09-13,3
+"He said ""ok""","Pad ""XL""",78.07,West,2026-10-14,38
+"line one
+line two",Mouse,68.69,  East ,2026-11-15,35
+plain,Keyboard,95.13,West,2026-12-16,0
+,"Cable, USB-C",42.53,West,2026-01-17, 39 
+"gift, wrapped","Pad ""XL""",5.84,札幌,2026-02-18,39
+"He said ""ok""",Mouse,72.47,East,2026-03-19,4
+"line one
+line two",Keyboard,58.63,East,2026-04-20,44
+plain,"Cable, USB-C",49.89,関西,2026-05-21,5
+,"Pad ""XL""",37.72,  札幌 ,2026-06-22,6
+"gift, wrapped",Mouse,78.76,East,2026-07-23,9
+"He said ""ok""",Keyboard,8.38,札幌,2026-08-24,27
+"line one
+line two","Cable, USB-C",90.43,札幌,2026-09-25,34
+plain,"Pad ""XL""",18.13,Okinawa,2026-10-26,8
+,Mouse,98.61,West,2026-11-27,11
+"gift, wrapped",Keyboard,33.13,札幌,2026-12-28, 25 
+"He said ""ok""","Cable, USB-C",88.55,  West ,2026-01-01,18
+"line one
+line two","Pad ""XL""",48.36,Okinawa,2026-02-02,29
+plain,Mouse,44.14,Okinawa,2026-03-03,25
+,Keyboard,79.96,Okinawa,2026-04-04,35
+"gift, wrapped","Cable, USB-C",16.37,East,2026-05-05,25
+"He said ""ok""","Pad ""XL""",39.75,関西,2026-06-06,9
+"line one
+line two",Mouse,23.03,East,2026-07-07,4
+plain,Keyboard,31.78,  West ,2026-08-08,42
+,"Cable, USB-C",96.47,Okinawa,2026-09-09,6
+"gift, wrapped","Pad ""XL""",38.82,Okinawa,2026-10-10,41
+"He said ""ok""",Mouse,97.69,札幌,2026-11-11, 22 
+"line one
+line two",Keyboard,72.68,East,2026-12-12,20
+plain,"Cable, USB-C",73.92,札幌,2026-01-13,30
+,"Pad ""XL""",10.13,関西,2026-02-14,5
+"gift, wrapped",Mouse,67.65,  札幌 ,2026-03-15,2
+"He said ""ok""",Keyboard,90.04,East,2026-04-16,13
+"line one
+line two","Cable, USB-C",51.93,East,2026-05-17,9
+plain,"Pad ""XL""",99.86,East,2026-06-18,36
+,Mouse,63.41,Okinawa,2026-07-19,3
+"gift, wrapped",Keyboard,17.90,East,2026-08-20,7
+"He said ""ok""","Cable, USB-C",79.79,Okinawa,2026-09-21,28
+"line one
+line two","Pad ""XL""",30.70,  West ,2026-10-22, 49 
+plain,Mouse,77.51,East,2026-11-23,47
+,Keyboard,32.22,West,2026-12-24,32
+"gift, wrapped","Cable, USB-C",37.42,West,2026-01-25,38
+"He said ""ok""","Pad ""XL""",76.48,札幌,2026-02-26,9
+"line one
+line two",Mouse,40.45,East,2026-03-27,8
+plain,Keyboard,13.79,札幌,2026-04-28,32
+,"Cable, USB-C",52.47,  Okinawa ,2026-05-01,16
+"gift, wrapped","Pad ""XL""",3.97,West,2026-06-02,5
+"He said ""ok""",Mouse,86.09,札幌,2026-07-03,28
+"line one
+line two",Keyboard,41.11,Okinawa,2026-08-04,0
+plain,"Cable, USB-C",80.92,札幌,2026-09-05, 12 
+,"Pad ""XL""",87.84,Okinawa,2026-10-06,31
+"gift, wrapped",Mouse,49.59,East,2026-11-07,40
+"He said ""ok""",Keyboard,94.68,  West ,2026-12-08,15
+"line one
+line two","Cable, USB-C",18.09,West,2026-01-09,47
+plain,"Pad ""XL""",32.50,札幌,2026-02-10,19
+,Mouse,20.49,Okinawa,2026-03-11,10
+"gift, wrapped",Keyboard,70.76,札幌,2026-04-12,40
+"He said ""ok""","Cable, USB-C",22.64,Okinawa,2026-05-13,4
+"line one
+line two","Pad ""XL""",73.14,West,2026-06-14,39
+plain,Mouse,87.56,  West ,2026-07-15,0
+,Keyboard,10.06,札幌,2026-08-16, 44 
+"gift, wrapped","Cable, USB-C",70.50,East,2026-09-17,30
+"He said ""ok""","Pad ""XL""",78.44,札幌,2026-10-18,1
+"line one
+line two",Mouse,2.74,札幌,2026-11-19,47
+plain,Keyboard,47.29,East,2026-12-20,10
+,"Cable, USB-C",13.49,Okinawa,2026-01-21,3
+"gift, wrapped","Pad ""XL""",61.95,  East ,2026-02-22,9
+"He said ""ok""",Mouse,87.05,Okinawa,2026-03-23,16
+"line one
+line two",Keyboard,49.73,West,2026-04-24,40
+plain,"Cable, USB-C",97.56,札幌,2026-05-25,32
+,"Pad ""XL""",41.83,Okinawa,2026-06-26,35
+"gift, wrapped",Mouse,6.20,West,2026-07-27, 31 
+"He said ""ok""",Keyboard,33.53,関西,2026-08-28,11
+"line one
+line two","Cable, USB-C",90.35,  札幌 ,2026-09-01,40
+plain,"Pad ""XL""",41.61,Okinawa,2026-10-02,25
+,Mouse,26.66,札幌,2026-11-03,44
+"gift, wrapped",Keyboard,98.70,Okinawa,2026-12-04,2
+"He said ""ok""","Cable, USB-C",39.75,Kyushu,2026-01-05,9
+"line one
+line two","Pad ""XL""",29.10,East,2026-02-06,31
+plain,Mouse,73.25,Okinawa,2026-03-07,40
+,Keyboard,9.12,  札幌 ,2026-04-08,6
+"gift, wrapped","Cable, USB-C",19.39,East,2026-05-09,2
+"He said ""ok""","Pad ""XL""",33.52,Okinawa,2026-06-10, 17 
+"line one
+line two",Mouse,94.71,Okinawa,2026-07-11,23
+plain,Keyboard,54.23,Okinawa,2026-08-12,34
+,"Cable, USB-C",85.61,East,2026-09-13,19
+"gift, wrapped","Pad ""XL""",80.04,West,2026-10-14,11
+"He said ""ok""",Mouse,50.84,  Okinawa ,2026-11-15,16
+"line one
+line two",Keyboard,2.49,Kyushu,2026-12-16,3
+plain,"Cable, USB-C",83.08,West,2026-01-17,43
+,"Pad ""XL""",28.42,関東,2026-02-18,10
+"gift, wrapped",Mouse,45.95,West,2026-03-19,35
+"He said ""ok""",Keyboard,97.33,West,2026-04-20,9
+"line one
+line two","Cable, USB-C",23.05,Kyushu,2026-05-21, 7 
+plain,"Pad ""XL""",33.63,  East ,2026-06-22,48
+,Mouse,46.60,札幌,2026-07-23,38
+"gift, wrapped",Keyboard,21.79,関西,2026-08-24,14
+"He said ""ok""","Cable, USB-C",78.50,札幌,2026-09-25,37
+"line one
+line two","Pad ""XL""",36.32,East,2026-10-26,28
+plain,Mouse,79.28,West,2026-11-27,2
+,Keyboard,67.30,札幌,2026-12-28,11
+"gift, wrapped","Cable, USB-C",74.97,  West ,2026-01-01,23
+"He said ""ok""","Pad ""XL""",70.39,East,2026-02-02,49
+"line one
+line two",Mouse,77.83,West,2026-03-03,29
+plain,Keyboard,9.18,Okinawa,2026-04-04, 32 
+,"Cable, USB-C",60.29,East,2026-05-05,2
+"gift, wrapped","Pad ""XL""",60.98,West,2026-06-06,32
+"He said ""ok""",Mouse,22.40,East,2026-07-07,16
+"line one
+line two",Keyboard,69.05,  West ,2026-08-08,48
+plain,"Cable, USB-C",6.32,West,2026-09-09,5
+,"Pad ""XL""",70.33,Okinawa,2026-10-10,21
+"gift, wrapped",Mouse,98.38,East,2026-11-11,0
+"He said ""ok""",Keyboard,91.21,West,2026-12-12,39
+"line one
+line two","Cable, USB-C",66.86,札幌,2026-01-13,43
+plain,"Pad ""XL""",33.31,札幌,2026-02-14,19
+,Mouse,9.33,  East ,2026-03-15, 39 
+"gift, wrapped",Keyboard,15.43,Okinawa,2026-04-16,42
+"He said ""ok""","Cable, USB-C",99.59,Okinawa,2026-05-17,49
+"line one
+line two","Pad ""XL""",46.44,West,2026-06-18,31
+plain,Mouse,9.20,East,2026-07-19,29
+,Keyboard,88.57,Okinawa,2026-08-20,36
+"gift, wrapped","Cable, USB-C",3.62,East,2026-09-21,3
+"He said ""ok""","Pad ""XL""",88.95,  Okinawa ,2026-10-22,20
+"line one
+line two",Mouse,86.67,Okinawa,2026-11-23,0
+plain,Keyboard,90.75,Okinawa,2026-12-24,22
+,"Cable, USB-C",46.98,関東,2026-01-25,19
+"gift, wrapped","Pad ""XL""",83.11,Okinawa,2026-02-26, 47 
+"He said ""ok""",Mouse,10.01,Okinawa,2026-03-27,37
+"line one
+line two",Keyboard,91.06,札幌,2026-04-28,11
+plain,"Cable, USB-C",1.39,  West ,2026-05-01,29
+,"Pad ""XL""",38.29,East,2026-06-02,26
+"gift, wrapped",Mouse,53.46,札幌,2026-07-03,29
+"He said ""ok""",Keyboard,71.34,Okinawa,2026-08-04,4
+"line one
+line two","Cable, USB-C",62.97,East,2026-09-05,2
+plain,"Pad ""XL""",96.19,West,2026-10-06,30
+,Mouse,82.47,East,2026-11-07,49
+"gift, wrapped",Keyboard,50.94,  札幌 ,2026-12-08,44
+"He said ""ok""","Cable, USB-C",82.95,札幌,2026-01-09, 33 
+"line one
+line two","Pad ""XL""",98.17,札幌,2026-02-10,35
+plain,Mouse,98.00,札幌,2026-03-11,16
+,Keyboard,18.22,Okinawa,2026-04-12,11
+"gift, wrapped","Cable, USB-C",7.52,関西,2026-05-13,11
+"He said ""ok""","Pad ""XL""",61.78,札幌,2026-06-14,44
+"line one
+line two",Mouse,24.73,  East ,2026-07-15,37
+plain,Keyboard,44.77,関西,2026-08-16,6
+
+,"Cable, USB-C",37.53,Okinawa,2026-09-17,35
+"gift, wrapped","Pad ""XL""",88.01,Okinawa,2026-10-18,15
+"He said ""ok""",Mouse,1.55,Kyushu,2026-11-19,12
+"line one
+line two",Keyboard,23.81,West,2026-12-20, 27 
+plain,"Cable, USB-C",63.64,Okinawa,2026-01-21,29
+,"Pad ""XL""",32.49,  East ,2026-02-22,44
+"gift, wrapped",Mouse,36.46,East,2026-03-23,37
+"He said ""ok""",Keyboard,78.31,Okinawa,2026-04-24,44
+"line one
+line two","Cable, USB-C",35.20,West,2026-05-25,3
+plain,"Pad ""XL""",58.31,West,2026-06-26,8
+,Mouse,97.26,Okinawa,2026-07-27,6
+"gift, wrapped",Keyboard,16.72,Okinawa,2026-08-28,18
+"He said ""ok""","Cable, USB-C",1.61,  Okinawa ,2026-09-01,36
+"line one
+line two","Pad ""XL""",88.91,East,2026-10-02,40
+plain,Mouse,62.75,札幌,2026-11-03, 23 
+,Keyboard,21.79,Kyushu,2026-12-04,14
+"gift, wrapped","Cable, USB-C",33.40,West,2026-01-05,7
+"He said ""ok""","Pad ""XL""",87.55,West,2026-02-06,40
+"line one
+line two",Mouse,92.79,札幌,2026-03-07,20
+plain,Keyboard,1.56,  West ,2026-04-08,15
+,"Cable, USB-C",44.63,West,2026-05-09,43
+"gift, wrapped","Pad ""XL""",27.95,East,2026-06-10,34
+"He said ""ok""",Mouse,22.33,East,2026-07-11,48
+"line one
+line two",Keyboard,77.07,West,2026-08-12,22
+plain,"Cable, USB-C",87.97,West,2026-09-13,46
+,"Pad ""XL""",5.26,関東,2026-10-14, 3 
+"gift, wrapped",Mouse,36.38,  関東 ,2026-11-15,5
+"He said ""ok""",Keyboard,28.39,West,2026-12-16,14
+"line one
+line two","Cable, USB-C",67.54,West,2026-01-17,29
+plain,"Pad ""XL""",38.66,Okinawa,2026-02-18,33
+,Mouse,21.60,関西,2026-03-19,13
+"gift, wrapped",Keyboard,79.89,West,2026-04-20,2
+"He said ""ok""","Cable, USB-C",34.95,West,2026-05-21,35
+"line one
+line two","Pad ""XL""",55.85,  East ,2026-06-22,4
+plain,Mouse,29.37,Okinawa,2026-07-23,8
+,Keyboard,37.95,Okinawa,2026-08-24,43
+"gift, wrapped","Cable, USB-C",90.64,札幌,2026-09-25, 48 
+"He said ""ok""","Pad ""XL""",42.77,West,2026-10-26,39
+"line one
+line two",Mouse,47.05,West,2026-11-27,23
+plain,Keyboard,87.56,Okinawa,2026-12-28,31
+,"Cable, USB-C",27.87,  West ,2026-01-01,43
+"gift, wrapped","Pad ""XL""",43.79,札幌,2026-02-02,24
+"He said ""ok""",Mouse,71.60,札幌,2026-03-03,26
+"line one
+line two",Keyboard,72.08,West,2026-04-04,18
+plain,"Cable, USB-C",61.10,Okinawa,2026-05-05,30
+,"Pad ""XL""",95.75,West,2026-06-06,18
+"gift, wrapped",Mouse,49.95,Okinawa,2026-07-07,35
+"He said ""ok""",Keyboard,7.52,  Kyushu ,2026-08-08, 11 
+"line one
+line two","Cable, USB-C",8.55,East,2026-09-09,17
+plain,"Pad ""XL""",84.66,West,2026-10-10,12
+,Mouse,0.18,Okinawa,2026-11-11,29
+"gift, wrapped",Keyboard,36.04,East,2026-12-12,41
+"He said ""ok""","Cable, USB-C",15.89,West,2026-01-13,21
+"line one
+line two","Pad ""XL""",54.18,Okinawa,2026-02-14,41
+plain,Mouse,48.96,  East ,2026-03-15,21
+,Keyboard,17.64,Kyushu,2026-04-16,6
+"gift, wrapped","Cable, USB-C",52.33,札幌,2026-05-17,5
+"He said ""ok""","Pad ""XL""",29.55,札幌,2026-06-18,43
+"line one
+line two",Mouse,16.61,関東,2026-07-19, 2 
+plain,Keyboard,97.70,West,2026-08-20,18
+,"Cable, USB-C",80.62,札幌,2026-09-21,0
+"gift, wrapped","Pad ""XL""",66.22,  West ,2026-10-22,0
+"He said ""ok""",Mouse,31.19,Okinawa,2026-11-23,9
+"line one
+line two",Keyboard,3.86,West,2026-12-24,22
+plain,"Cable, USB-C",12.65,関西,2026-01-25,16
+,"Pad ""XL""",96.87,West,2026-02-26,23
+"gift, wrapped",Mouse,98.52,Okinawa,2026-03-27,14
+"He said ""ok""",Keyboard,2.50,札幌,2026-04-28,47
+"line one
+line two","Cable, USB-C",43.99,  West ,2026-05-01,49
+plain,"Pad ""XL""",12.45,Kyushu,2026-06-02, 13 
+,Mouse,96.18,East,2026-07-03,16
+"gift, wrapped",Keyboard,78.78,札幌,2026-08-04,4
+"He said ""ok""","Cable, USB-C",9.06,Okinawa,2026-09-05,15
+"line one
+line two","Pad ""XL""",18.18,West,2026-10-06,19
+plain,Mouse,68.02,East,2026-11-07,29
+,Keyboard,88.91,  West ,2026-12-08,21
+"gift, wrapped","Cable, USB-C",97.78,West,2026-01-09,34
+"He said ""ok""","Pad ""XL""",64.35,West,2026-02-10,17
+"line one
+line two",Mouse,77.53,East,2026-03-11,6
+plain,Keyboard,11.91,West,2026-04-12,19
+,"Cable, USB-C",29.70,札幌,2026-05-13, 2 
+"gift, wrapped","Pad ""XL""",16.94,West,2026-06-14,41
+"He said ""ok""",Mouse,18.86,  East ,2026-07-15,19
+"line one
+line two",Keyboard,49.82,Okinawa,2026-08-16,29
+plain,"Cable, USB-C",61.37,札幌,2026-09-17,41
+,"Pad ""XL""",78.46,East,2026-10-18,14
+"gift, wrapped",Mouse,58.38,Okinawa,2026-11-19,22
+"He said ""ok""",Keyboard,2.69,札幌,2026-12-20,21
+"line one
+line two","Cable, USB-C",20.71,札幌,2026-01-21,17
+plain,"Pad ""XL""",22.34,  Okinawa ,2026-02-22,3
+,Mouse,22.57,East,2026-03-23,46
+"gift, wrapped",Keyboard,40.87,関西,2026-04-24, 1 
+"He said ""ok""","Cable, USB-C",44.79,関東,2026-05-25,14
+"line one
+line two","Pad ""XL""",36.22,Kyushu,2026-06-26,17
+plain,Mouse,93.16,Okinawa,2026-07-27,45
+,Keyboard,53.22,札幌,2026-08-28,15
+"gift, wrapped","Cable, USB-C",5.87,  Okinawa ,2026-09-01,17
+"He said ""ok""","Pad ""XL""",7.99,Okinawa,2026-10-02,24
+"line one
+line two",Mouse,99.60,East,2026-11-03,39
+plain,Keyboard,77.26,Okinawa,2026-12-04,39
+,"Cable, USB-C",2.89,Okinawa,2026-01-05,24
+"gift, wrapped","Pad ""XL""",6.71,West,2026-02-06,32
+"He said ""ok""",Mouse,51.33,札幌,2026-03-07, 37 
+"line one
+line two",Keyboard,48.14,  関東 ,2026-04-08,9
+plain,"Cable, USB-C",63.35,Okinawa,2026-05-09,24
+,"Pad ""XL""",91.07,East,2026-06-10,7
+"gift, wrapped",Mouse,78.27,West,2026-07-11,19
+"He said ""ok""",Keyboard,88.74,Okinawa,2026-08-12,46
+"line one
+line two","Cable, USB-C",52.65,East,2026-09-13,32
+plain,"Pad ""XL""",27.70,East,2026-10-14,16
+,Mouse,57.15,  West ,2026-11-15,33
+"gift, wrapped",Keyboard,78.58,West,2026-12-16,8
+"He said ""ok""","Cable, USB-C",46.93,札幌,2026-01-17,12
+"line one
+line two","Pad ""XL""",78.38,West,2026-02-18, 46 
+plain,Mouse,42.10,East,2026-03-19,46
+,Keyboard,61.47,札幌,2026-04-20,7
+"gift, wrapped","Cable, USB-C",64.54,East,2026-05-21,28
+"He said ""ok""","Pad ""XL""",44.27,  関西 ,2026-06-22,13
+"line one
+line two",Mouse,47.75,Okinawa,2026-07-23,23
+plain,Keyboard,24.67,Okinawa,2026-08-24,33
+,"Cable, USB-C",17.13,Kyushu,2026-09-25,1
+"gift, wrapped","Pad ""XL""",5.62,West,2026-10-26,21
+"He said ""ok""",Mouse,22.78,East,2026-11-27,25
+"line one
+line two",Keyboard,56.64,East,2026-12-28,6
+plain,"Cable, USB-C",31.94,  関西 ,2026-01-01, 7 
+,"Pad ""XL""",69.54,Okinawa,2026-02-02,8
+"gift, wrapped",Mouse,17.60,Okinawa,2026-03-03,5
+"He said ""ok""",Keyboard,63.63,East,2026-04-04,49
+"line one
+line two","Cable, USB-C",15.08,East,2026-05-05,44
+plain,"Pad ""XL""",13.46,Okinawa,2026-06-06,10
+,Mouse,58.13,Okinawa,2026-07-07,34
+"gift, wrapped",Keyboard,3.43,  札幌 ,2026-08-08,18
+"He said ""ok""","Cable, USB-C",15.44,Okinawa,2026-09-09,21
+"line one
+line two","Pad ""XL""",10.19,West,2026-10-10,43
+plain,Mouse,56.15,East,2026-11-11,34
+,Keyboard,29.79,Okinawa,2026-12-12, 18 
+"gift, wrapped","Cable, USB-C",66.41,Okinawa,2026-01-13,28
+"He said ""ok""","Pad ""XL""",3.64,Kyushu,2026-02-14,17
+"line one
+line two",Mouse,32.70,  East ,2026-03-15,24
+plain,Keyboard,47.14,関東,2026-04-16,9
+,"Cable, USB-C",41.39,West,2026-05-17,22
+"gift, wrapped","Pad ""XL""",22.81,関東,2026-06-18,3
+"He said ""ok""",Mouse,53.88,札幌,2026-07-19,43
+"line one
+line two",Keyboard,30.53,East,2026-08-20,0
+plain,"Cable, USB-C",41.18,札幌,2026-09-21,45
+,"Pad ""XL""",24.98,  Okinawa ,2026-10-22,15
+"gift, wrapped",Mouse,67.34,West,2026-11-23, 24 
+"He said ""ok""",Keyboard,92.69,Okinawa,2026-12-24,11
+"line one
+line two","Cable, USB-C",72.32,札幌,2026-01-25,26
+plain,"Pad ""XL""",48.58,関西,2026-02-26,3
+,Mouse,55.22,West,2026-03-27,8
+"gift, wrapped",Keyboard,73.50,札幌,2026-04-28,48
+"He said ""ok""","Cable, USB-C",27.70,  West ,2026-05-01,46
+"line one
+line two","Pad ""XL""",24.77,Okinawa,2026-06-02,36
+plain,Mouse,94.95,札幌,2026-07-03,10
+,Keyboard,18.00,Okinawa,2026-08-04,33
+"gift, wrapped","Cable, USB-C",39.75,Okinawa,2026-09-05,9
+"He said ""ok""","Pad ""XL""",59.76,East,2026-10-06, 22 
+"line one
+line two",Mouse,80.69,East,2026-11-07,35
+plain,Keyboard,72.32,  East ,2026-12-08,28
+,"Cable, USB-C",16.26,East,2026-01-09,15
+"gift, wrapped","Pad ""XL""",40.68,West,2026-02-10,40
+"He said ""ok""",Mouse,93.19,札幌,2026-03-11,46
+"line one
+line two",Keyboard,71.01,Okinawa,2026-04-12,32
+plain,"Cable, USB-C",98.04,West,2026-05-13,12
+,"Pad ""XL""",8.58,Okinawa,2026-06-14,22
+"gift, wrapped",Mouse,78.18,  East ,2026-07-15,1
+"He said ""ok""",Keyboard,31.79,West,2026-08-16,16
+"line one
+line two","Cable, USB-C",64.33,札幌,2026-09-17, 2 
+plain,"Pad ""XL""",19.55,East,2026-10-18,30
+,Mouse,37.75,札幌,2026-11-19,2
+"gift, wrapped",Keyboard,70.58,East,2026-12-20,23
+"He said ""ok""","Cable, USB-C",10.93,East,2026-01-21,44
+"line one
+line two","Pad ""XL""",40.44,  East ,2026-02-22,30
+plain,Mouse,72.82,East,2026-03-23,0
+,Keyboard,86.81,札幌,2026-04-24,15
+"gift, wrapped","Cable, USB-C",75.11,East,2026-05-25,25
+"He said ""ok""","Pad ""XL""",0.01,Okinawa,2026-06-26,28
+"line one
+line two",Mouse,81.21,East,2026-07-27,12
+plain,Keyboard,5.73,East,2026-08-28, 2 
+,"Cable, USB-C",90.63,  札幌 ,2026-09-01,35
+"gift, wrapped","Pad ""XL""",82.43,East,2026-10-02,7
+"He said ""ok""",Mouse,63.45,札幌,2026-11-03,11
+"line one
+line two",Keyboard,12.95,West,2026-12-04,24
+plain,"Cable, USB-C",99.52,札幌,2026-01-05,28
+,"Pad ""XL""",56.71,札幌,2026-02-06,18
+"gift, wrapped",Mouse,87.58,札幌,2026-03-07,40
+"He said ""ok""",Keyboard,29.19,  関東 ,2026-04-08,12
+"line one
+line two","Cable, USB-C",85.81,Okinawa,2026-05-09,12
+plain,"Pad ""XL""",33.53,Kyushu,2026-06-10,11
+,Mouse,37.70,East,2026-07-11, 40 
+"gift, wrapped",Keyboard,20.83,札幌,2026-08-12,38
+"He said ""ok""","Cable, USB-C",94.33,West,2026-09-13,16
+"line one
+line two","Pad ""XL""",15.04,Okinawa,2026-10-14,11
+plain,Mouse,63.72,  West ,2026-11-15,18
+,Keyboard,59.70,East,2026-12-16,6
+"gift, wrapped","Cable, USB-C",98.41,West,2026-01-17,8
+"He said ""ok""","Pad ""XL""",21.91,East,2026-02-18,19
+"line one
+line two",Mouse,43.75,East,2026-03-19,22
+plain,Keyboard,74.98,Okinawa,2026-04-20,40
+,"Cable, USB-C",48.14,関西,2026-05-21,9
+"gift, wrapped","Pad ""XL""",63.70,  East ,2026-06-22, 49 
+"He said ""ok""",Mouse,27.56,Okinawa,2026-07-23,0
+"line one
+line two",Keyboard,28.16,Okinawa,2026-08-24,35
+plain,"Cable, USB-C",63.80,East,2026-09-25,46
+,"Pad ""XL""",38.73,関東,2026-10-26,18
+"gift, wrapped",Mouse,85.41,West,2026-11-27,20
+"He said ""ok""",Keyboard,68.16,札幌,2026-12-28,39
+"line one
+line two","Cable, USB-C",94.61,  West ,2026-01-01,15
+plain,"Pad ""XL""",1.76,West,2026-02-02,10
+,Mouse,72.08,札幌,2026-03-03,37
+"gift, wrapped",Keyboard,77.42,East,2026-04-04,23
+"He said ""ok""","Cable, USB-C",13.44,Okinawa,2026-05-05, 19 
+"line one
+line two","Pad ""XL""",2.76,East,2026-06-06,19
+plain,Mouse,78.99,Okinawa,2026-07-07,14
+,Keyboard,54.44,  札幌 ,2026-08-08,2
+"gift, wrapped","Cable, USB-C",5.84,East,2026-09-09,39
+"He said ""ok""","Pad ""XL""",49.36,West,2026-10-10,29
+"line one
+line two",Mouse,33.93,札幌,2026-11-11,44
+plain,Keyboard,79.50,West,2026-12-12,19
+,"Cable, USB-C",84.99,Okinawa,2026-01-13,25
+"gift, wrapped","Pad ""XL""",30.58,West,2026-02-14,41
+"He said ""ok""",Mouse,51.63,  札幌 ,2026-03-15,11
+"line one
+line two",Keyboard,70.96,West,2026-04-16, 26 
+plain,"Cable, USB-C",45.22,East,2026-05-17,4
+,"Pad ""XL""",42.59,札幌,2026-06-18,2
+"gift, wrapped",Mouse,72.13,West,2026-07-19,25
+"He said ""ok""",Keyboard,87.10,札幌,2026-08-20,21
+"line one
+line two","Cable, USB-C",91.04,札幌,2026-09-21,14
+plain,"Pad ""XL""",74.80,  札幌 ,2026-10-22,36
+,Mouse,26.44,East,2026-11-23,11
+"gift, wrapped",Keyboard,51.34,East,2026-12-24,42
+"He said ""ok""","Cable, USB-C",37.07,West,2026-01-25,5
+"line one
+line two","Pad ""XL""",89.88,West,2026-02-26,6
+plain,Mouse,57.81,Okinawa,2026-03-27, 2 
+,Keyboard,16.57,West,2026-04-28,3
+"gift, wrapped","Cable, USB-C",16.67,  West ,2026-05-01,23
+"He said ""ok""","Pad ""XL""",99.51,East,2026-06-02,29
+"line one
+line two",Mouse,88.48,Okinawa,2026-07-03,11
+plain,Keyboard,8.21,関東,2026-08-04,13
+,"Cable, USB-C",73.92,Okinawa,2026-09-05,39
+"gift, wrapped","Pad ""XL""",89.79,East,2026-10-06,33
+"He said ""ok""",Mouse,4.42,関西,2026-11-07,5
+"line one
+line two",Keyboard,44.85,  East ,2026-12-08,45
+plain,"Cable, USB-C",32.32,関西,2026-01-09,15
+,"Pad ""XL""",41.62,Okinawa,2026-02-10, 42 
+"gift, wrapped",Mouse,81.81,札幌,2026-03-11,42
+"He said ""ok""",Keyboard,23.64,Okinawa,2026-04-12,12
+"line one
+line two","Cable, USB-C",12.92,East,2026-05-13,3
+plain,"Pad ""XL""",22.20,関東,2026-06-14,19
+,Mouse,83.42,  Okinawa ,2026-07-15,18
+"gift, wrapped",Keyboard,69.74,West,2026-08-16,12
+"He said ""ok""","Cable, USB-C",83.12,札幌,2026-09-17,13
+"line one
+line two","Pad ""XL""",1.77,Okinawa,2026-10-18,33
+plain,Mouse,0.85,Okinawa,2026-11-19,45
+,Keyboard,72.58,East,2026-12-20,13
+"gift, wrapped","Cable, USB-C",56.56,West,2026-01-21, 24 
+"He said ""ok""","Pad ""XL""",18.40,  West ,2026-02-22,39
+"line one
+line two",Mouse,16.66,Kyushu,2026-03-23,11
+plain,Keyboard,81.90,East,2026-04-24,46
+,"Cable, USB-C",37.35,Kyushu,2026-05-25,2
+"gift, wrapped","Pad ""XL""",51.61,札幌,2026-06-26,33
+"He said ""ok""",Mouse,1.30,Okinawa,2026-07-27,10
+"line one
+line two",Keyboard,25.12,East,2026-08-28,40
+plain,"Cable, USB-C",57.04,  West ,2026-09-01,5
+,"Pad ""XL""",53.59,West,2026-10-02,4
+"gift, wrapped",Mouse,16.04,Okinawa,2026-11-03,10
+"He said ""ok""",Keyboard,50.61,Okinawa,2026-12-04, 25 
+"line one
+line two","Cable, USB-C",61.96,札幌,2026-01-05,46
+plain,"Pad ""XL""",73.26,West,2026-02-06,41
+,Mouse,65.21,Okinawa,2026-03-07,0
+"gift, wrapped",Keyboard,47.16,  East ,2026-04-08,40
+"He said ""ok""","Cable, USB-C",49.25,札幌,2026-05-09,14
+"line one
+line two","Pad ""XL""",96.84,札幌,2026-06-10,30
+plain,Mouse,37.49,East,2026-07-11,23
+,Keyboard,9.82,札幌,2026-08-12,16
+"gift, wrapped","Cable, USB-C",2.90,Okinawa,2026-09-13,43
+"He said ""ok""","Pad ""XL""",86.84,札幌,2026-10-14,39
+"line one
+line two",Mouse,94.92,  West ,2026-11-15, 2 
+plain,Keyboard,22.95,East,2026-12-16,30
+,"Cable, USB-C",29.44,East,2026-01-17,16
+"gift, wrapped","Pad ""XL""",88.27,West,2026-02-18,34
+"He said ""ok""",Mouse,8.70,Okinawa,2026-03-19,14
+"line one
+line two",Keyboard,33.16,East,2026-04-20,2
+plain,"Cable, USB-C",16.14,Kyushu,2026-05-21,12
+,"Pad ""XL""",15.21,  Okinawa ,2026-06-22,1
+"gift, wrapped",Mouse,80.28,Okinawa,2026-07-23,33
+"He said ""ok""",Keyboard,44.26,West,2026-08-24,23
+"line one
+line two","Cable, USB-C",35.91,札幌,2026-09-25,8
+plain,"Pad ""XL""",20.43,West,2026-10-26, 34 
+,Mouse,6.54,札幌,2026-11-27,25
+"gift, wrapped",Keyboard,31.79,札幌,2026-12-28,22
+"He said ""ok""","Cable, USB-C",57.56,  West ,2026-01-01,16
+"line one
+line two","Pad ""XL""",70.86,札幌,2026-02-02,39
+plain,Mouse,46.43,East,2026-03-03,37
+,Keyboard,72.71,East,2026-04-04,27
+"gift, wrapped","Cable, USB-C",11.87,Okinawa,2026-05-05,13
+"He said ""ok""","Pad ""XL""",24.82,West,2026-06-06,44
+"line one
+line two",Mouse,13.41,札幌,2026-07-07,16
+plain,Keyboard,44.99,  Okinawa ,2026-08-08,28
+,"Cable, USB-C",29.04,関東,2026-09-09, 11 
+"gift, wrapped","Pad ""XL""",25.51,East,2026-10-10,4
+"He said ""ok""",Mouse,9.33,East,2026-11-11,43
+"line one
+line two",Keyboard,82.64,札幌,2026-12-12,1
+plain,"Cable, USB-C",34.46,札幌,2026-01-13,21
+,"Pad ""XL""",51.88,East,2026-02-14,38
+"gift, wrapped",Mouse,98.92,  Okinawa ,2026-03-15,5
+"He said ""ok""",Keyboard,79.85,West,2026-04-16,12
+"line one
+line two","Cable, USB-C",37.43,札幌,2026-05-17,26
+plain,"Pad ""XL""",73.24,East,2026-06-18,37
+,Mouse,63.84,札幌,2026-07-19,18
+"gift, wrapped",Keyboard,50.13,Okinawa,2026-08-20, 13 
+"He said ""ok""","Cable, USB-C",33.68,Okinawa,2026-09-21,21
+"line one
+line two","Pad ""XL""",13.04,  札幌 ,2026-10-22,7
+plain,Mouse,75.40,札幌,2026-11-23,38
+,Keyboard,45.77,Kyushu,2026-12-24,0
+"gift, wrapped","Cable, USB-C",65.10,East,2026-01-25,0
+"He said ""ok""","Pad ""XL""",29.53,Okinawa,2026-02-26,41
+"line one
+line two",Mouse,0.01,札幌,2026-03-27,15
+plain,Keyboard,97.80,Okinawa,2026-04-28,21
+,"Cable, USB-C",20.23,  Okinawa ,2026-05-01,46
+"gift, wrapped","Pad ""XL""",99.92,East,2026-06-02,28
+"He said ""ok""",Mouse,84.90,West,2026-07-03, 49 
+"line one
+line two",Keyboard,11.61,East,2026-08-04,25
+plain,"Cable, USB-C",31.98,札幌,2026-09-05,44
+,"Pad ""XL""",64.83,West,2026-10-06,49
+"gift, wrapped",Mouse,47.08,Okinawa,2026-11-07,6
+"He said ""ok""",Keyboard,36.45,  Okinawa ,2026-12-08,18
+"line one
+line two","Cable, USB-C",90.94,East,2026-01-09,18
+plain,"Pad ""XL""",17.44,West,2026-02-10,3
+,Mouse,92.04,West,2026-03-11,17
+"gift, wrapped",Keyboard,1.55,Okinawa,2026-04-12,38
+"He said ""ok""","Cable, USB-C",65.52,East,2026-05-13,6
+"line one
+line two","Pad ""XL""",36.63,East,2026-06-14, 36 
+plain,Mouse,27.45,  East ,2026-07-15,38
+,Keyboard,46.60,East,2026-08-16,6
+"gift, wrapped","Cable, USB-C",37.23,East,2026-09-17,23
+"He said ""ok""","Pad ""XL""",89.89,Okinawa,2026-10-18,47
+"line one
+line two",Mouse,22.09,Okinawa,2026-11-19,26
+plain,Keyboard,56.28,Okinawa,2026-12-20,0
+,"Cable, USB-C",7.95,East,2026-01-21,47
+"gift, wrapped","Pad ""XL""",60.50,  Okinawa ,2026-02-22,0
+"He said ""ok""",Mouse,11.19,West,2026-03-23,39
+"line one
+line two",Keyboard,2.19,Okinawa,2026-04-24,10
+plain,"Cable, USB-C",92.64,West,2026-05-25, 23 
+,"Pad ""XL""",85.93,East,2026-06-26,43
+"gift, wrapped",Mouse,65.31,West,2026-07-27,36
+"He said ""ok""",Keyboard,72.15,West,2026-08-28,38
+"line one
+line two","Cable, USB-C",21.47,  East ,2026-09-01,46
+plain,"Pad ""XL""",6.01,関西,2026-10-02,18
+,Mouse,26.43,Okinawa,2026-11-03,2
+"gift, wrapped",Keyboard,13.32,West,2026-12-04,22
+"He said ""ok""","Cable, USB-C",96.91,East,2026-01-05,9
+"line one
+line two","Pad ""XL""",54.43,West,2026-02-06,5
+plain,Mouse,6.82,West,2026-03-07,47
+,Keyboard,23.63,  関東 ,2026-04-08, 0 
+"gift, wrapped","Cable, USB-C",4.13,関東,2026-05-09,5
+"He said ""ok""","Pad ""XL""",88.15,Okinawa,2026-06-10,20
+"line one
+line two",Mouse,45.09,West,2026-07-11,2
+plain,Keyboard,33.17,Okinawa,2026-08-12,40
+,"Cable, USB-C",30.67,札幌,2026-09-13,6
+"gift, wrapped","Pad ""XL""",17.43,West,2026-10-14,41
+"He said ""ok""",Mouse,23.27,  札幌 ,2026-11-15,30
+"line one
+line two",Keyboard,98.55,West,2026-12-16,21
+plain,"Cable, USB-C",91.04,East,2026-01-17,36
+,"Pad ""XL""",72.03,札幌,2026-02-18,32
+"gift, wrapped",Mouse,86.78,East,2026-03-19, 41 
+"He said ""ok""",Keyboard,10.20,West,2026-04-20,23
+"line one
+line two","Cable, USB-C",23.38,Okinawa,2026-05-21,27
+plain,"Pad ""XL""",8.73,  札幌 ,2026-06-22,19
+,Mouse,7.80,West,2026-07-23,7
+"gift, wrapped",Keyboard,10.59,West,2026-08-24,9
+"He said ""ok""","Cable, USB-C",78.49,West,2026-09-25,16
+"line one
+line two","Pad ""XL""",23.93,関東,2026-10-26,5
+plain,Mouse,47.02,West,2026-11-27,32
+,Keyboard,48.19,East,2026-12-28,9
+"gift, wrapped","Cable, USB-C",42.44,  札幌 ,2026-01-01,14
+"He said ""ok""","Pad ""XL""",71.62,Okinawa,2026-02-02, 27 
+"line one
+line two",Mouse,6.39,関東,2026-03-03,15
+plain,Keyboard,26.07,Okinawa,2026-04-04,37
+,"Cable, USB-C",7.16,Okinawa,2026-05-05,41
+"gift, wrapped","Pad ""XL""",81.59,West,2026-06-06,42
+"He said ""ok""",Mouse,3.27,札幌,2026-07-07,41
+"line one
+line two",Keyboard,53.04,  札幌 ,2026-08-08,14
+plain,"Cable, USB-C",15.57,East,2026-09-09,35
+,"Pad ""XL""",10.13,Kyushu,2026-10-10,5
+"gift, wrapped",Mouse,16.14,関西,2026-11-11,12
+"He said ""ok""",Keyboard,49.24,East,2026-12-12,48
+"line one
+line two","Cable, USB-C",44.05,札幌,2026-01-13, 24 
+plain,"Pad ""XL""",99.40,Okinawa,2026-02-14,38
+,Mouse,55.81,  Okinawa ,2026-03-15,18
+"gift, wrapped",Keyboard,50.40,Okinawa,2026-04-16,19
+"He said ""ok""","Cable, USB-C",44.37,West,2026-05-17,37
+"line one
+line two","Pad ""XL""",70.63,West,2026-06-18,32
+plain,Mouse,13.34,East,2026-07-19,33
+,Keyboard,23.35,East,2026-08-20,26
+"gift, wrapped","Cable, USB-C",65.37,West,2026-09-21,24
+"He said ""ok""","Pad ""XL""",90.50,  Okinawa ,2026-10-22,13
+"line one
+line two",Mouse,30.02,Okinawa,2026-11-23,46
+plain,Keyboard,14.72,札幌,2026-12-24, 13 
+
+,"Cable, USB-C",22.13,West,2026-01-25,49
+"gift, wrapped","Pad ""XL""",67.80,West,2026-02-26,30
+"He said ""ok""",Mouse,59.81,East,2026-03-27,14
+"line one
+line two",Keyboard,72.03,札幌,2026-04-28,6
+plain,"Cable, USB-C",70.27,  札幌 ,2026-05-01,4
+,"Pad ""XL""",53.02,札幌,2026-06-02,4
+"gift, wrapped",Mouse,48.07,East,2026-07-03,14
+"He said ""ok""",Keyboard,33.53,関東,2026-08-04,11
+"line one
+line two","Cable, USB-C",72.34,札幌,2026-09-05,29
+plain,"Pad ""XL""",29.39,West,2026-10-06,27
+,Mouse,10.67,Kyushu,2026-11-07, 11 
+"gift, wrapped",Keyboard,26.04,  札幌 ,2026-12-08,25
+"He said ""ok""","Cable, USB-C",8.72,札幌,2026-01-09,49
+"line one
+line two","Pad ""XL""",6.03,East,2026-02-10,41
+plain,Mouse,92.24,West,2026-03-11,29
+,Keyboard,54.29,札幌,2026-04-12,42
+"gift, wrapped","Cable, USB-C",75.68,West,2026-05-13,7
+"He said ""ok""","Pad ""XL""",72.36,札幌,2026-06-14,26
+"line one
+line two",Mouse,84.61,  West ,2026-07-15,46
+plain,Keyboard,26.59,Kyushu,2026-08-16,12
+,"Cable, USB-C",31.94,関東,2026-09-17,7
+"gift, wrapped","Pad ""XL""",39.55,札幌,2026-10-18, 38 
+"He said ""ok""",Mouse,11.39,East,2026-11-19,25
+"line one
+line two",Keyboard,77.99,West,2026-12-20,41
+plain,"Cable, USB-C",88.27,札幌,2026-01-21,47
+,"Pad ""XL""",59.08,  East ,2026-02-22,30
+"gift, wrapped",Mouse,53.06,札幌,2026-03-23,26
+"He said ""ok""",Keyboard,75.79,East,2026-04-24,1
+"line one
+line two","Cable, USB-C",75.04,Okinawa,2026-05-25,44
+plain,"Pad ""XL""",55.82,札幌,2026-06-26,5
+,Mouse,32.88,Okinawa,2026-07-27,28
+"gift, wrapped",Keyboard,24.81,Okinawa,2026-08-28,31
+"He said ""ok""","Cable, USB-C",89.01,  West ,2026-09-01, 48 
+"line one
+line two","Pad ""XL""",97.71,West,2026-10-02,25
+plain,Mouse,29.33,札幌,2026-11-03,9
+,Keyboard,5.98,East,2026-12-04,28
+"gift, wrapped","Cable, USB-C",46.48,Okinawa,2026-01-05,9
+"He said ""ok""","Pad ""XL""",5.11,West,2026-02-06,35
+"line one
+line two",Mouse,95.43,East,2026-03-07,34
+plain,Keyboard,90.59,  札幌 ,2026-04-08,22
+,"Cable, USB-C",30.15,West,2026-05-09,20
+"gift, wrapped","Pad ""XL""",5.65,関東,2026-06-10,10
+"He said ""ok""",Mouse,82.31,East,2026-07-11,21
+"line one
+line two",Keyboard,76.78,East,2026-08-12, 39 
+plain,"Cable, USB-C",2.60,Okinawa,2026-09-13,4
+,"Pad ""XL""",27.09,East,2026-10-14,32
+"gift, wrapped",Mouse,66.40,  札幌 ,2026-11-15,39
+"He said ""ok""",Keyboard,9.58,East,2026-12-16,18
+"line one
+line two","Cable, USB-C",5.44,West,2026-01-17,13
+plain,"Pad ""XL""",74.76,札幌,2026-02-18,40
+,Mouse,22.22,札幌,2026-03-19,47
+"gift, wrapped",Keyboard,8.35,Okinawa,2026-04-20,14
+"He said ""ok""","Cable, USB-C",67.64,Okinawa,2026-05-21,47
+"line one
+line two","Pad ""XL""",85.00,  East ,2026-06-22,49
+plain,Mouse,78.03,Okinawa,2026-07-23, 49 
+,Keyboard,25.25,札幌,2026-08-24,19
+"gift, wrapped","Cable, USB-C",90.85,Okinawa,2026-09-25,30
+"He said ""ok""","Pad ""XL""",37.87,Okinawa,2026-10-26,35
+"line one
+line two",Mouse,54.88,West,2026-11-27,5
+plain,Keyboard,15.52,East,2026-12-28,43
+,"Cable, USB-C",13.50,  札幌 ,2026-01-01,30
+"gift, wrapped","Pad ""XL""",92.42,Okinawa,2026-02-02,46
+"He said ""ok""",Mouse,8.96,Kyushu,2026-03-03,10
+"line one
+line two",Keyboard,11.87,札幌,2026-04-04,47
+plain,"Cable, USB-C",69.18,East,2026-05-05,34
+,"Pad ""XL""",42.85,Okinawa,2026-06-06, 0 
+"gift, wrapped",Mouse,58.97,Okinawa,2026-07-07,49
+"He said ""ok""",Keyboard,77.87,  East ,2026-08-08,46
+"line one
+line two","Cable, USB-C",77.31,West,2026-09-09,45
+plain,"Pad ""XL""",99.06,札幌,2026-10-10,8
+,Mouse,26.61,West,2026-11-11,23
+"gift, wrapped",Keyboard,40.64,West,2026-12-12,6
+"He said ""ok""","Cable, USB-C",23.21,West,2026-01-13,34
+"line one
+line two","Pad ""XL""",44.66,East,2026-02-14,1
+plain,Mouse,62.73,  札幌 ,2026-03-15,35
+,Keyboard,68.54,Okinawa,2026-04-16,15
+"gift, wrapped","Cable, USB-C",84.74,East,2026-05-17, 10 
+"He said ""ok""","Pad ""XL""",38.57,East,2026-06-18,2
+"line one
+line two",Mouse,70.84,West,2026-07-19,34
+plain,Keyboard,98.84,West,2026-08-20,3
+,"Cable, USB-C",65.05,East,2026-09-21,22
+"gift, wrapped","Pad ""XL""",99.84,  Okinawa ,2026-10-22,34
+"He said ""ok""",Mouse,90.38,札幌,2026-11-23,26
+"line one
+line two",Keyboard,42.02,West,2026-12-24,8
+plain,"Cable, USB-C",44.19,West,2026-01-25,45
+,"Pad ""XL""",51.55,East,2026-02-26,36
+"gift, wrapped",Mouse,25.98,札幌,2026-03-27,42
+"He said ""ok""",Keyboard,36.05,East,2026-04-28, 36 
+"line one
+line two","Cable, USB-C",9.80,  札幌 ,2026-05-01,12
+plain,"Pad ""XL""",4.02,関東,2026-06-02,14
+,Mouse,0.64,West,2026-07-03,37
+"gift, wrapped",Keyboard,18.96,札幌,2026-08-04,38
+"He said ""ok""","Cable, USB-C",23.69,関西,2026-09-05,0
+"line one
+line two","Pad ""XL""",54.39,Okinawa,2026-10-06,22
+plain,Mouse,35.52,札幌,2026-11-07,27
+,Keyboard,22.84,  West ,2026-12-08,37
+"gift, wrapped","Cable, USB-C",78.17,West,2026-01-09,35
+"He said ""ok""","Pad ""XL""",39.10,Okinawa,2026-02-10,6
+"line one
+line two",Mouse,93.78,West,2026-03-11, 25 
+plain,Keyboard,64.68,West,2026-04-12,45
+,"Cable, USB-C",92.76,West,2026-05-13,3
+"gift, wrapped","Pad ""XL""",61.77,West,2026-06-14,37
+"He said ""ok""",Mouse,10.39,  札幌 ,2026-07-15,47
+"line one
+line two",Keyboard,64.52,Okinawa,2026-08-16,34
+plain,"Cable, USB-C",93.96,札幌,2026-09-17,48
+,"Pad ""XL""",45.70,West,2026-10-18,1
+"gift, wrapped",Mouse,93.60,East,2026-11-19,14
+"He said ""ok""",Keyboard,40.26,West,2026-12-20,13
+"line one
+line two","Cable, USB-C",57.01,West,2026-01-21,45
+plain,"Pad ""XL""",73.57,  Okinawa ,2026-02-22, 44 
+,Mouse,60.28,Okinawa,2026-03-23,6
+"gift, wrapped",Keyboard,43.69,West,2026-04-24,42
+"He said ""ok""","Cable, USB-C",44.48,関東,2026-05-25,18
+"line one
+line two","Pad ""XL""",70.42,West,2026-06-26,21
+plain,Mouse,33.78,札幌,2026-07-27,11
+,Keyboard,99.27,East,2026-08-28,27
+"gift, wrapped","Cable, USB-C",22.89,  West ,2026-09-01,2
+"He said ""ok""","Pad ""XL""",24.31,East,2026-10-02,8
+"line one
+line two",Mouse,94.93,札幌,2026-11-03,9
+plain,Keyboard,62.19,札幌,2026-12-04,33
+,"Cable, USB-C",54.35,East,2026-01-05, 13 
+"gift, wrapped","Pad ""XL""",58.87,Okinawa,2026-02-06,45
+"He said ""ok""",Mouse,98.07,Okinawa,2026-03-07,18
+"line one
+line two",Keyboard,8.74,  Okinawa ,2026-04-08,44
+plain,"Cable, USB-C",15.82,West,2026-05-09,8
+,"Pad ""XL""",34.54,関東,2026-06-10,16
+"gift, wrapped",Mouse,22.73,札幌,2026-07-11,6
+"He said ""ok""",Keyboard,7.82,West,2026-08-12,41
+"line one
+line two","Cable, USB-C",99.92,札幌,2026-09-13,41
+plain,"Pad ""XL""",28.99,札幌,2026-10-14,48
+,Mouse,77.11,  East ,2026-11-15,21
+"gift, wrapped",Keyboard,1.67,East,2026-12-16, 12 
+"He said ""ok""","Cable, USB-C",53.23,West,2026-01-17,19
+"line one
+line two","Pad ""XL""",16.11,関東,2026-02-18,8
+plain,Mouse,79.80,Okinawa,2026-03-19,4
+,Keyboard,94.05,West,2026-04-20,35
+"gift, wrapped","Cable, USB-C",58.80,West,2026-05-21,30
+"He said ""ok""","Pad ""XL""",88.43,  Okinawa ,2026-06-22,43
+"line one
+line two",Mouse,85.63,札幌,2026-07-23,3
+plain,Keyboard,47.14,関西,2026-08-24,9
+,"Cable, USB-C",79.54,Okinawa,2026-09-25,18
+"gift, wrapped","Pad ""XL""",64.13,East,2026-10-26,16
+"He said ""ok""",Mouse,89.01,札幌,2026-11-27, 38 
+"line one
+line two",Keyboard,84.36,West,2026-12-28,36
+plain,"Cable, USB-C",73.68,  札幌 ,2026-01-01,3
+,"Pad ""XL""",80.08,West,2026-02-02,24
+"gift, wrapped",Mouse,72.17,Okinawa,2026-03-03,2
+"He said ""ok""",Keyboard,83.63,East,2026-04-04,38
+"line one
+line two","Cable, USB-C",43.88,East,2026-05-05,49
+plain,"Pad ""XL""",46.98,Kyushu,2026-06-06,19
+,Mouse,62.17,Okinawa,2026-07-07,26
+"gift, wrapped",Keyboard,68.11,  West ,2026-08-08,0
+"He said ""ok""","Cable, USB-C",5.62,East,2026-09-09,41
+"line one
+line two","Pad ""XL""",37.04,札幌,2026-10-10, 13 
+plain,Mouse,69.87,East,2026-11-11,42
+,Keyboard,15.35,West,2026-12-12,28
+"gift, wrapped","Cable, USB-C",88.62,札幌,2026-01-13,6
+"He said ""ok""","Pad ""XL""",95.92,札幌,2026-02-14,29
+"line one
+line two",Mouse,18.33,  Okinawa ,2026-03-15,38
+plain,Keyboard,86.67,Okinawa,2026-04-16,6
+,"Cable, USB-C",52.76,East,2026-05-17,6
+"gift, wrapped","Pad ""XL""",5.69,West,2026-06-18,12
+"He said ""ok""",Mouse,34.53,札幌,2026-07-19,28
+"line one
+line two",Keyboard,10.67,関西,2026-08-20,11
+plain,"Cable, USB-C",17.05,札幌,2026-09-21, 26 
+,"Pad ""XL""",62.15,  East ,2026-10-22,7
+"gift, wrapped",Mouse,30.46,札幌,2026-11-23,48
+"He said ""ok""",Keyboard,5.72,East,2026-12-24,2
+"line one
+line two","Cable, USB-C",92.64,Okinawa,2026-01-25,0
+plain,"Pad ""XL""",1.64,West,2026-02-26,25
+,Mouse,7.46,Okinawa,2026-03-27,26
+"gift, wrapped",Keyboard,4.88,West,2026-04-28,15
+"He said ""ok""","Cable, USB-C",77.92,  Okinawa ,2026-05-01,22
+"line one
+line two","Pad ""XL""",27.13,East,2026-06-02,1
+plain,Mouse,73.86,Okinawa,2026-07-03,17
+,Keyboard,37.25,East,2026-08-04, 10 
+"gift, wrapped","Cable, USB-C",21.22,East,2026-09-05,37
+"He said ""ok""","Pad ""XL""",81.24,East,2026-10-06,8
+"line one
+line two",Mouse,22.26,West,2026-11-07,40
+plain,Keyboard,23.93,  関西 ,2026-12-08,5
+,"Cable, USB-C",27.87,West,2026-01-09,31
+"gift, wrapped","Pad ""XL""",25.39,West,2026-02-10,25
+"He said ""ok""",Mouse,55.87,East,2026-03-11,14
+"line one
+line two",Keyboard,60.55,West,2026-04-12,16
+plain,"Cable, USB-C",75.98,West,2026-05-13,34
+,"Pad ""XL""",15.04,Kyushu,2026-06-14,6
+"gift, wrapped",Mouse,23.26,  Okinawa ,2026-07-15, 28 
+"He said ""ok""",Keyboard,1.63,East,2026-08-16,8
+"line one
+line two","Cable, USB-C",88.82,札幌,2026-09-17,43
+plain,"Pad ""XL""",83.79,Okinawa,2026-10-18,29
+,Mouse,77.33,札幌,2026-11-19,21
+"gift, wrapped",Keyboard,66.30,West,2026-12-20,7
+"He said ""ok""","Cable, USB-C",20.55,関西,2026-01-21,16
+"line one
+line two","Pad ""XL""",73.14,  札幌 ,2026-02-22,45
+plain,Mouse,51.21,Okinawa,2026-03-23,21
+,Keyboard,80.41,札幌,2026-04-24,27
+"gift, wrapped","Cable, USB-C",78.90,West,2026-05-25,15
+"He said ""ok""","Pad ""XL""",2.85,Okinawa,2026-06-26, 30 
+"line one
+line two",Mouse,40.87,関東,2026-07-27,1
+plain,Keyboard,20.77,East,2026-08-28,36
+,"Cable, USB-C",51.75,  Okinawa ,2026-09-01,43
+"gift, wrapped","Pad ""XL""",52.07,West,2026-10-02,11
+"He said ""ok""",Mouse,41.03,East,2026-11-03,23
+"line one
+line two",Keyboard,79.41,Okinawa,2026-12-04,1
+plain,"Cable, USB-C",85.75,West,2026-01-05,20
+,"Pad ""XL""",13.46,Okinawa,2026-02-06,2
+"gift, wrapped",Mouse,23.05,関西,2026-03-07,7
+"He said ""ok""",Keyboard,37.35,  関東 ,2026-04-08,2
+"line one
+line two","Cable, USB-C",67.32,Okinawa,2026-05-09, 24 
+plain,"Pad ""XL""",63.92,West,2026-06-10,32
+,Mouse,86.62,Okinawa,2026-07-11,32
+"gift, wrapped",Keyboard,37.05,Okinawa,2026-08-12,38
+"He said ""ok""","Cable, USB-C",52.32,Okinawa,2026-09-13,3
+"line one
+line two","Pad ""XL""",22.40,East,2026-10-14,48
+plain,Mouse,28.71,  Okinawa ,2026-11-15,35
+,Keyboard,78.32,Okinawa,2026-12-16,29
+"gift, wrapped","Cable, USB-C",85.37,East,2026-01-17,14
+"He said ""ok""","Pad ""XL""",62.01,Okinawa,2026-02-18,41
+"line one
+line two",Mouse,22.82,Okinawa,2026-03-19,26
+plain,Keyboard,6.74,East,2026-04-20, 45 
+,"Cable, USB-C",52.75,札幌,2026-05-21,11
+"gift, wrapped","Pad ""XL""",80.21,  East ,2026-06-22,7
+"He said ""ok""",Mouse,85.08,West,2026-07-23,42
+"line one
+line two",Keyboard,29.71,East,2026-08-24,45
+plain,"Cable, USB-C",31.90,Okinawa,2026-09-25,34
+,"Pad ""XL""",17.50,関東,2026-10-26,4
+"gift, wrapped",Mouse,15.30,East,2026-11-27,11
+"He said ""ok""",Keyboard,74.50,West,2026-12-28,16
+"line one
+line two","Cable, USB-C",84.74,  East ,2026-01-01,26
+plain,"Pad ""XL""",84.88,West,2026-02-02,40
+,Mouse,93.94,East,2026-03-03, 16 
+"gift, wrapped",Keyboard,8.90,札幌,2026-04-04,18
+"He said ""ok""","Cable, USB-C",7.31,West,2026-05-05,26
+"line one
+line two","Pad ""XL""",65.59,札幌,2026-06-06,3
+plain,Mouse,76.50,West,2026-07-07,3
+,Keyboard,10.83,  Kyushu ,2026-08-08,1
+"gift, wrapped","Cable, USB-C",90.05,West,2026-09-09,47
+"He said ""ok""","Pad ""XL""",44.18,関東,2026-10-10,17
+"line one
+line two",Mouse,48.70,Okinawa,2026-11-11,38
+plain,Keyboard,46.91,East,2026-12-12,23
+,"Cable, USB-C",15.04,関東,2026-01-13,6
+"gift, wrapped","Pad ""XL""",18.69,East,2026-02-14, 2 
+"He said ""ok""",Mouse,38.12,  West ,2026-03-15,39
+"line one
+line two",Keyboard,71.78,Okinawa,2026-04-16,8
+plain,"Cable, USB-C",27.93,West,2026-05-17,16
+,"Pad ""XL""",36.70,札幌,2026-06-18,32
+"gift, wrapped",Mouse,74.29,Okinawa,2026-07-19,16
+"He said ""ok""",Keyboard,17.47,Okinawa,2026-08-20,39
+"line one
+line two","Cable, USB-C",92.24,札幌,2026-09-21,42
+plain,"Pad ""XL""",71.49,  West ,2026-10-22,47
+,Mouse,49.57,札幌,2026-11-23,18
+"gift, wrapped",Keyboard,63.62,West,2026-12-24,26
+"He said ""ok""","Cable, USB-C",60.26,West,2026-01-25, 11 
+"line one
+line two","Pad ""XL""",68.06,Okinawa,2026-02-26,32
+plain,Mouse,42.15,West,2026-03-27,49
+,Keyboard,89.04,West,2026-04-28,28
+"gift, wrapped","Cable, USB-C",62.52,  East ,2026-05-01,39
+"He said ""ok""","Pad ""XL""",10.87,Kyushu,2026-06-02,5
+"line one
+line two",Mouse,37.62,関東,2026-07-03,0
+plain,Keyboard,83.72,Okinawa,2026-08-04,12
+,"Cable, USB-C",95.10,Okinawa,2026-09-05,24
+"gift, wrapped","Pad ""XL""",92.11,West,2026-10-06,41
+"He said ""ok""",Mouse,60.59,Okinawa,2026-11-07,21
+"line one
+line two",Keyboard,71.97,  札幌 ,2026-12-08, 0 
+plain,"Cable, USB-C",51.14,East,2026-01-09,42
+,"Pad ""XL""",75.39,札幌,2026-02-10,37
+"gift, wrapped",Mouse,28.83,East,2026-03-11,40
+"He said ""ok""",Keyboard,65.52,East,2026-04-12,12
+"line one
+line two","Cable, USB-C",31.62,札幌,2026-05-13,27
+plain,"Pad ""XL""",94.10,札幌,2026-06-14,43
+,Mouse,60.79,  East ,2026-07-15,32
+"gift, wrapped",Keyboard,96.32,East,2026-08-16,0
+"He said ""ok""","Cable, USB-C",29.06,Okinawa,2026-09-17,25
+"line one
+line two","Pad ""XL""",89.90,East,2026-10-18,9
+plain,Mouse,43.61,札幌,2026-11-19, 27 
+,Keyboard,42.42,Okinawa,2026-12-20,24
+"gift, wrapped","Cable, USB-C",14.04,West,2026-01-21,23
+"He said ""ok""","Pad ""XL""",31.20,  Okinawa ,2026-02-22,19
+"line one
+line two",Mouse,62.79,札幌,2026-03-23,42
+plain,Keyboard,44.77,Kyushu,2026-04-24,6
+,"Cable, USB-C",93.84,East,2026-05-25,33
+"gift, wrapped","Pad ""XL""",4.06,West,2026-06-26,41
+"He said ""ok""",Mouse,48.88,Kyushu,2026-07-27,4
+"line one
+line two",Keyboard,85.30,Okinawa,2026-08-28,2
+plain,"Cable, USB-C",79.39,  Okinawa ,2026-09-01,44
+,"Pad ""XL""",87.98,札幌,2026-10-02, 17 
+"gift, wrapped",Mouse,14.20,札幌,2026-11-03,38
+"He said ""ok""",Keyboard,3.67,East,2026-12-04,11
+"line one
+line two","Cable, USB-C",70.24,Okinawa,2026-01-05,32
+plain,"Pad ""XL""",73.74,札幌,2026-02-06,49
+,Mouse,48.82,West,2026-03-07,43
+"gift, wrapped",Keyboard,32.14,  札幌 ,2026-04-08,32
+"He said ""ok""","Cable, USB-C",41.68,West,2026-05-09,40
+"line one
+line two","Pad ""XL""",3.06,Kyushu,2026-06-10,18
+plain,Mouse,44.77,関東,2026-07-11,6
+,Keyboard,28.44,West,2026-08-12,6
+"gift, wrapped","Cable, USB-C",98.92,West,2026-09-13, 31 
+"He said ""ok""","Pad ""XL""",49.89,Kyushu,2026-10-14,5
+"line one
+line two",Mouse,28.56,  West ,2026-11-15,0
+plain,Keyboard,1.98,札幌,2026-12-16,14
+,"Cable, USB-C",11.41,札幌,2026-01-17,49
+"gift, wrapped","Pad ""XL""",81.35,East,2026-02-18,43
+"He said ""ok""",Mouse,27.16,関東,2026-03-19,1
+"line one
+line two",Keyboard,15.60,関西,2026-04-20,5
+plain,"Cable, USB-C",48.06,East,2026-05-21,7
+,"Pad ""XL""",44.20,  Okinawa ,2026-06-22,37
+"gift, wrapped",Mouse,94.10,East,2026-07-23,9
+"He said ""ok""",Keyboard,95.83,Okinawa,2026-08-24, 44 
+"line one
+line two","Cable, USB-C",82.74,East,2026-09-25,17
+plain,"Pad ""XL""",27.98,West,2026-10-26,36
+,Mouse,42.31,Okinawa,2026-11-27,32
+"gift, wrapped",Keyboard,82.01,Okinawa,2026-12-28,49
+"He said ""ok""","Cable, USB-C",19.86,  West ,2026-01-01,24
+"line one
+line two","Pad ""XL""",22.92,札幌,2026-02-02,37
+plain,Mouse,78.22,West,2026-03-03,27
+,Keyboard,5.63,West,2026-04-04,4
+"gift, wrapped","Cable, USB-C",56.64,East,2026-05-05,25
+"He said ""ok""","Pad ""XL""",60.93,札幌,2026-06-06,9
+"line one
+line two",Mouse,71.26,West,2026-07-07, 12 
+plain,Keyboard,47.43,  West ,2026-08-08,28
+,"Cable, USB-C",98.83,West,2026-09-09,20
+"gift, wrapped","Pad ""XL""",5.79,札幌,2026-10-10,44
+"He said ""ok""",Mouse,45.85,Okinawa,2026-11-11,0
+"line one
+line two",Keyboard,73.16,札幌,2026-12-12,38
+plain,"Cable, USB-C",26.35,East,2026-01-13,29
+,"Pad ""XL""",78.49,札幌,2026-02-14,37
+"gift, wrapped",Mouse,16.70,  East ,2026-03-15,15
+"He said ""ok""",Keyboard,7.45,East,2026-04-16,30
+"line one
+line two","Cable, USB-C",81.23,East,2026-05-17,7
+plain,"Pad ""XL""",46.13,Okinawa,2026-06-18, 48 
+,Mouse,82.54,Okinawa,2026-07-19,16
+"gift, wrapped",Keyboard,26.33,札幌,2026-08-20,45
+"He said ""ok""","Cable, USB-C",44.79,Kyushu,2026-09-21,14
+"line one
+line two","Pad ""XL""",27.04,  Okinawa ,2026-10-22,30
+plain,Mouse,11.88,West,2026-11-23,18
+,Keyboard,35.03,East,2026-12-24,47
+"gift, wrapped","Cable, USB-C",3.70,関西,2026-01-25,19
+"He said ""ok""","Pad ""XL""",79.32,Okinawa,2026-02-26,9
+"line one
+line two",Mouse,27.89,Kyushu,2026-03-27,5
+plain,Keyboard,0.91,札幌,2026-04-28,18
+,"Cable, USB-C",12.66,  Okinawa ,2026-05-01, 10 
+"gift, wrapped","Pad ""XL""",55.85,札幌,2026-06-02,40
+"He said ""ok""",Mouse,71.45,West,2026-07-03,23
+"line one
+line two",Keyboard,88.26,West,2026-08-04,46
+plain,"Cable, USB-C",15.89,East,2026-09-05,1
+,"Pad ""XL""",38.23,Okinawa,2026-10-06,42
+"gift, wrapped",Mouse,5.60,East,2026-11-07,0
+"He said ""ok""",Keyboard,36.07,  West ,2026-12-08,45
+"line one
+line two","Cable, USB-C",39.03,West,2026-01-09,39
+plain,"Pad ""XL""",29.43,Okinawa,2026-02-10,20
+,Mouse,66.82,Okinawa,2026-03-11,40
+"gift, wrapped",Keyboard,85.94,East,2026-04-12, 48 
+"He said ""ok""","Cable, USB-C",45.37,East,2026-05-13,30
+"line one
+line two","Pad ""XL""",6.67,Okinawa,2026-06-14,19
+plain,Mouse,10.51,  East ,2026-07-15,1
+,Keyboard,59.20,East,2026-08-16,1
+"gift, wrapped","Cable, USB-C",52.69,札幌,2026-09-17,15
+"He said ""ok""","Pad ""XL""",97.17,West,2026-10-18,38
+"line one
+line two",Mouse,9.84,札幌,2026-11-19,38
+plain,Keyboard,13.15,札幌,2026-12-20,20
+,"Cable, USB-C",95.52,札幌,2026-01-21,30
+"gift, wrapped","Pad ""XL""",21.55,  札幌 ,2026-02-22,41
+"He said ""ok""",Mouse,38.79,Okinawa,2026-03-23, 41 
+"line one
+line two",Keyboard,5.94,Okinawa,2026-04-24,28
+plain,"Cable, USB-C",45.91,札幌,2026-05-25,38
+,"Pad ""XL""",32.16,West,2026-06-26,34
+"gift, wrapped",Mouse,49.23,Okinawa,2026-07-27,33
+"He said ""ok""",Keyboard,86.91,Okinawa,2026-08-28,4
+"line one
+line two","Cable, USB-C",1.94,  Okinawa ,2026-09-01,45
+plain,"Pad ""XL""",46.12,札幌,2026-10-02,2
+,Mouse,67.00,West,2026-11-03,45
+"gift, wrapped",Keyboard,55.54,East,2026-12-04,15
+"He said ""ok""","Cable, USB-C",20.11,Kyushu,2026-01-05,14
+"line one
+line two","Pad ""XL""",34.54,Kyushu,2026-02-06, 16 
+plain,Mouse,60.15,East,2026-03-07,20
+,Keyboard,70.37,  Okinawa ,2026-04-08,46
+"gift, wrapped","Cable, USB-C",19.33,札幌,2026-05-09,27
+"He said ""ok""","Pad ""XL""",92.04,Okinawa,2026-06-10,10
+"line one
+line two",Mouse,70.56,札幌,2026-07-11,12
+plain,Keyboard,65.71,Okinawa,2026-08-12,14
+,"Cable, USB-C",29.04,Kyushu,2026-09-13,11
+"gift, wrapped","Pad ""XL""",66.51,West,2026-10-14,24
+"He said ""ok""",Mouse,73.26,  札幌 ,2026-11-15,40
+"line one
+line two",Keyboard,6.64,East,2026-12-16,20
+plain,"Cable, USB-C",56.37,Okinawa,2026-01-17, 31 
+,"Pad ""XL""",27.69,Okinawa,2026-02-18,41
+"gift, wrapped",Mouse,68.05,East,2026-03-19,16
+"He said ""ok""",Keyboard,20.36,Okinawa,2026-04-20,19
+"line one
+line two","Cable, USB-C",16.24,West,2026-05-21,35
+plain,"Pad ""XL""",43.09,  札幌 ,2026-06-22,46
+,Mouse,21.60,関東,2026-07-23,13
+"gift, wrapped",Keyboard,29.04,関西,2026-08-24,11
+"He said ""ok""","Cable, USB-C",2.12,Okinawa,2026-09-25,38
+"line one
+line two","Pad ""XL""",10.91,Okinawa,2026-10-26,2
+plain,Mouse,80.37,Okinawa,2026-11-27,47
+,Keyboard,19.54,Okinawa,2026-12-28, 17 
+"gift, wrapped","Cable, USB-C",99.11,  West ,2026-01-01,33
+"He said ""ok""","Pad ""XL""",20.87,関西,2026-02-02,4
+"line one
+line two",Mouse,76.39,West,2026-03-03,29
+plain,Keyboard,33.24,West,2026-04-04,35
+
+,"Cable, USB-C",61.01,East,2026-05-05,29
+"gift, wrapped","Pad ""XL""",7.74,East,2026-06-06,36
+"He said ""ok""",Mouse,14.07,Okinawa,2026-07-07,29
+"line one
+line two",Keyboard,47.26,  West ,2026-08-08,31
+plain,"Cable, USB-C",39.76,Okinawa,2026-09-09,15
+,"Pad ""XL""",17.13,関東,2026-10-10,1
+"gift, wrapped",Mouse,60.45,札幌,2026-11-11, 46 
+"He said ""ok""",Keyboard,70.32,West,2026-12-12,34
+"line one
+line two","Cable, USB-C",13.74,West,2026-01-13,41
+plain,"Pad ""XL""",2.25,East,2026-02-14,4
+,Mouse,11.74,  札幌 ,2026-03-15,27
+"gift, wrapped",Keyboard,34.54,関西,2026-04-16,16
+"He said ""ok""","Cable, USB-C",41.01,Okinawa,2026-05-17,7
+"line one
+line two","Pad ""XL""",38.91,East,2026-06-18,30
+plain,Mouse,61.94,Okinawa,2026-07-19,17
+,Keyboard,0.88,札幌,2026-08-20,19
+"gift, wrapped","Cable, USB-C",54.07,West,2026-09-21,11
+"He said ""ok""","Pad ""XL""",69.68,  札幌 ,2026-10-22, 26 
+"line one
+line two",Mouse,98.33,Okinawa,2026-11-23,44
+plain,Keyboard,73.67,East,2026-12-24,47
+,"Cable, USB-C",98.61,Okinawa,2026-01-25,2
+"gift, wrapped","Pad ""XL""",20.91,Okinawa,2026-02-26,44
+"He said ""ok""",Mouse,56.21,札幌,2026-03-27,30
+"line one
+line two",Keyboard,15.67,Kyushu,2026-04-28,19
+plain,"Cable, USB-C",85.40,  East ,2026-05-01,19
+,"Pad ""XL""",16.11,Kyushu,2026-06-02,8
+"gift, wrapped",Mouse,66.59,West,2026-07-03,7
+"He said ""ok""",Keyboard,42.25,East,2026-08-04,25
+"line one
+line two","Cable, USB-C",67.54,East,2026-09-05, 25 
+plain,"Pad ""XL""",22.09,West,2026-10-06,10
+,Mouse,67.80,East,2026-11-07,28
+"gift, wrapped",Keyboard,44.86,  関東 ,2026-12-08,2
+"He said ""ok""","Cable, USB-C",72.41,Okinawa,2026-01-09,28
+"line one
+line two","Pad ""XL""",34.64,Kyushu,2026-02-10,6
+plain,Mouse,73.34,East,2026-03-11,28
+,Keyboard,49.11,札幌,2026-04-12,41
+"gift, wrapped","Cable, USB-C",16.72,Okinawa,2026-05-13,17
+"He said ""ok""","Pad ""XL""",21.82,札幌,2026-06-14,13
+"line one
+line two",Mouse,89.70,  East ,2026-07-15,33
+plain,Keyboard,56.65,Okinawa,2026-08-16, 4 
+,"Cable, USB-C",12.88,East,2026-09-17,46
+"gift, wrapped","Pad ""XL""",59.79,札幌,2026-10-18,42
+"He said ""ok""",Mouse,17.60,札幌,2026-11-19,47
+"line one
+line two",Keyboard,10.07,関西,2026-12-20,11
+plain,"Cable, USB-C",27.72,札幌,2026-01-21,25
+,"Pad ""XL""",19.67,  East ,2026-02-22,1
+"gift, wrapped",Mouse,64.98,札幌,2026-03-23,14
+"He said ""ok""",Keyboard,13.59,札幌,2026-04-24,12
+"line one
+line two","Cable, USB-C",88.16,札幌,2026-05-25,11
+plain,"Pad ""XL""",78.65,East,2026-06-26,7
+,Mouse,51.89,Okinawa,2026-07-27, 26 
+"gift, wrapped",Keyboard,66.55,East,2026-08-28,24
+"He said ""ok""","Cable, USB-C",41.40,  East ,2026-09-01,48
+"line one
+line two","Pad ""XL""",0.40,札幌,2026-10-02,22
+plain,Mouse,43.68,West,2026-11-03,27
+,Keyboard,73.40,West,2026-12-04,24
+"gift, wrapped","Cable, USB-C",44.43,Okinawa,2026-01-05,41
+"He said ""ok""","Pad ""XL""",81.42,札幌,2026-02-06,27
+"line one
+line two",Mouse,34.36,East,2026-03-07,42
+plain,Keyboard,42.87,  West ,2026-04-08,30
+,"Cable, USB-C",35.75,West,2026-05-09,9
+"gift, wrapped","Pad ""XL""",8.96,関西,2026-06-10, 10 
+"He said ""ok""",Mouse,76.68,West,2026-07-11,38
+"line one
+line two",Keyboard,90.81,札幌,2026-08-12,33
+plain,"Cable, USB-C",92.86,East,2026-09-13,39
+,"Pad ""XL""",23.03,関東,2026-10-14,13
+"gift, wrapped",Mouse,82.37,  札幌 ,2026-11-15,39
+"He said ""ok""",Keyboard,44.73,East,2026-12-16,3
+"line one
+line two","Cable, USB-C",52.44,East,2026-01-17,1
+plain,"Pad ""XL""",17.87,Okinawa,2026-02-18,43
+,Mouse,20.18,札幌,2026-03-19,3
+"gift, wrapped",Keyboard,58.65,Okinawa,2026-04-20,41
+"He said ""ok""","Cable, USB-C",68.82,Okinawa,2026-05-21, 47 
+"line one
+line two","Pad ""XL""",32.32,  Kyushu ,2026-06-22,15
+plain,Mouse,44.27,関東,2026-07-23,13
+,Keyboard,30.98,East,2026-08-24,33
+"gift, wrapped","Cable, USB-C",50.07,East,2026-09-25,0
+"He said ""ok""","Pad ""XL""",4.54,Okinawa,2026-10-26,46
+"line one
+line two",Mouse,67.93,Okinawa,2026-11-27,35
+plain,Keyboard,7.34,札幌,2026-12-28,44
+,"Cable, USB-C",21.60,  Kyushu ,2026-01-01,13
+"gift, wrapped","Pad ""XL""",36.96,West,2026-02-02,14
+"He said ""ok""",Mouse,24.67,West,2026-03-03,37
+"line one
+line two",Keyboard,60.94,East,2026-04-04, 14 
+plain,"Cable, USB-C",55.30,West,2026-05-05,25
+,"Pad ""XL""",17.46,West,2026-06-06,15
+"gift, wrapped",Mouse,58.60,札幌,2026-07-07,23
+"He said ""ok""",Keyboard,37.38,  East ,2026-08-08,14
+"line one
+line two","Cable, USB-C",39.86,East,2026-09-09,27
+plain,"Pad ""XL""",31.94,Kyushu,2026-10-10,7
+,Mouse,38.14,札幌,2026-11-11,25
+"gift, wrapped",Keyboard,22.85,West,2026-12-12,18
+"He said ""ok""","Cable, USB-C",59.93,Okinawa,2026-01-13,31
+"line one
+line two","Pad ""XL""",29.05,Kyushu,2026-02-14,1
+plain,Mouse,77.72,  Okinawa ,2026-03-15, 2 
+,Keyboard,90.18,札幌,2026-04-16,22
+"gift, wrapped","Cable, USB-C",73.97,Okinawa,2026-05-17,18
+"He said ""ok""","Pad ""XL""",47.65,West,2026-06-18,12
+"line one
+line two",Mouse,4.87,West,2026-07-19,1
+plain,Keyboard,9.03,札幌,2026-08-20,18
+,"Cable, USB-C",43.84,札幌,2026-09-21,43
+"gift, wrapped","Pad ""XL""",53.80,  札幌 ,2026-10-22,28
+"He said ""ok""",Mouse,50.20,Okinawa,2026-11-23,24
+"line one
+line two",Keyboard,56.54,East,2026-12-24,24
+plain,"Cable, USB-C",38.60,Okinawa,2026-01-25,23
+,"Pad ""XL""",67.16,West,2026-02-26, 21 
+"gift, wrapped",Mouse,43.98,関西,2026-03-27,3
+"He said ""ok""",Keyboard,19.47,East,2026-04-28,31
+"line one
+line two","Cable, USB-C",51.21,  Okinawa ,2026-05-01,23
+plain,"Pad ""XL""",46.89,Okinawa,2026-06-02,11
+,Mouse,97.12,Okinawa,2026-07-03,43
+"gift, wrapped",Keyboard,62.89,Okinawa,2026-08-04,24
+"He said ""ok""","Cable, USB-C",82.01,West,2026-09-05,36
+"line one
+line two","Pad ""XL""",36.04,West,2026-10-06,26
+plain,Mouse,3.03,West,2026-11-07,36
+,Keyboard,95.75,  East ,2026-12-08,17
+"gift, wrapped","Cable, USB-C",77.33,West,2026-01-09, 45 
+"He said ""ok""","Pad ""XL""",19.36,Okinawa,2026-02-10,25
+"line one
+line two",Mouse,25.81,West,2026-03-11,34
+plain,Keyboard,99.14,East,2026-04-12,14
+,"Cable, USB-C",32.44,Okinawa,2026-05-13,31
+"gift, wrapped","Pad ""XL""",55.82,West,2026-06-14,11
+"He said ""ok""",Mouse,34.53,  Okinawa ,2026-07-15,20
+"line one
+line two",Keyboard,48.58,関東,2026-08-16,3
+plain,"Cable, USB-C",73.18,West,2026-09-17,38
+,"Pad ""XL""",16.27,East,2026-10-18,9
+"gift, wrapped",Mouse,48.76,East,2026-11-19,3
+"He said ""ok""",Keyboard,97.18,札幌,2026-12-20, 17 
+"line one
+line two","Cable, USB-C",31.51,札幌,2026-01-21,33
+plain,"Pad ""XL""",44.95,  East ,2026-02-22,35
+,Mouse,37.53,East,2026-03-23,23
+"gift, wrapped",Keyboard,8.03,East,2026-04-24,49
+"He said ""ok""","Cable, USB-C",16.47,札幌,2026-05-25,3
+"line one
+line two","Pad ""XL""",42.87,East,2026-06-26,32
+plain,Mouse,81.88,East,2026-07-27,9
+,Keyboard,57.12,East,2026-08-28,10
+"gift, wrapped","Cable, USB-C",63.06,  札幌 ,2026-09-01,46
+"He said ""ok""","Pad ""XL""",21.65,Okinawa,2026-10-02,26
+"line one
+line two",Mouse,1.11,West,2026-11-03, 3 
+plain,Keyboard,50.90,East,2026-12-04,25
+,"Cable, USB-C",3.21,札幌,2026-01-05,42
+"gift, wrapped","Pad ""XL""",5.24,Okinawa,2026-02-06,45
+"He said ""ok""",Mouse,34.68,West,2026-03-07,9
+"line one
+line two",Keyboard,21.90,  Okinawa ,2026-04-08,23
+plain,"Cable, USB-C",98.03,Okinawa,2026-05-09,12
+,"Pad ""XL""",52.48,Okinawa,2026-06-10,31
+"gift, wrapped",Mouse,70.99,West,2026-07-11,23
+"He said ""ok""",Keyboard,26.01,Okinawa,2026-08-12,21
+"line one
+line two","Cable, USB-C",7.33,East,2026-09-13,34
+plain,"Pad ""XL""",61.77,札幌,2026-10-14, 35 
+,Mouse,31.30,  札幌 ,2026-11-15,2
+"gift, wrapped",Keyboard,11.09,Okinawa,2026-12-16,48
+"He said ""ok""","Cable, USB-C",84.90,East,2026-01-17,5
+"line one
+line two","Pad ""XL""",23.16,関東,2026-02-18,8
+plain,Mouse,82.38,Okinawa,2026-03-19,11
+,Keyboard,78.47,West,2026-04-20,32
+"gift, wrapped","Cable, USB-C",10.07,East,2026-05-21,34
+"He said ""ok""","Pad ""XL""",60.99,  East ,2026-06-22,27
+"line one
+line two",Mouse,75.82,West,2026-07-23,11
+plain,Keyboard,9.53,札幌,2026-08-24,42
+,"Cable, USB-C",24.25,Okinawa,2026-09-25, 49 
+"gift, wrapped","Pad ""XL""",17.83,West,2026-10-26,38
+"He said ""ok""",Mouse,22.81,関西,2026-11-27,3
+"line one
+line two",Keyboard,44.48,Kyushu,2026-12-28,18
+plain,"Cable, USB-C",21.19,  Okinawa ,2026-01-01,36
+,"Pad ""XL""",19.90,関東,2026-02-02,7
+"gift, wrapped",Mouse,88.18,West,2026-03-03,29
+"He said ""ok""",Keyboard,98.39,札幌,2026-04-04,15
+"line one
+line two","Cable, USB-C",80.25,Okinawa,2026-05-05,43
+plain,"Pad ""XL""",54.94,East,2026-06-06,13
+,Mouse,41.46,Okinawa,2026-07-07,37
+"gift, wrapped",Keyboard,93.05,  札幌 ,2026-08-08, 16 
+"He said ""ok""","Cable, USB-C",13.38,札幌,2026-09-09,30
+"line one
+line two","Pad ""XL""",38.20,Okinawa,2026-10-10,30
+plain,Mouse,73.01,East,2026-11-11,25
+,Keyboard,8.96,関東,2026-12-12,10
+"gift, wrapped","Cable, USB-C",43.62,札幌,2026-01-13,40
+"He said ""ok""","Pad ""XL""",12.31,札幌,2026-02-14,48
+"line one
+line two",Mouse,1.82,  Okinawa ,2026-03-15,32
+plain,Keyboard,17.89,Okinawa,2026-04-16,36
+,"Cable, USB-C",37.26,札幌,2026-05-17,13
+"gift, wrapped","Pad ""XL""",25.59,札幌,2026-06-18,40
+"He said ""ok""",Mouse,57.32,札幌,2026-07-19, 15 
+"line one
+line two",Keyboard,33.99,関東,2026-08-20,13
+plain,"Cable, USB-C",98.62,Okinawa,2026-09-21,4
+,"Pad ""XL""",31.92,  East ,2026-10-22,42
+"gift, wrapped",Mouse,66.50,Okinawa,2026-11-23,12
+"He said ""ok""",Keyboard,46.12,札幌,2026-12-24,48
+"line one
+line two","Cable, USB-C",80.00,West,2026-01-25,48
+plain,"Pad ""XL""",43.26,札幌,2026-02-26,23
+,Mouse,85.86,Okinawa,2026-03-27,2
+"gift, wrapped",Keyboard,70.27,West,2026-04-28,6
+"He said ""ok""","Cable, USB-C",42.33,  West ,2026-05-01,48
+"line one
+line two","Pad ""XL""",21.11,East,2026-06-02, 1 
+plain,Mouse,97.42,Okinawa,2026-07-03,36
+,Keyboard,70.90,West,2026-08-04,36
+"gift, wrapped","Cable, USB-C",12.47,札幌,2026-09-05,12
+"He said ""ok""","Pad ""XL""",39.51,East,2026-10-06,7
+"line one
+line two",Mouse,6.24,関東,2026-11-07,11
+plain,Keyboard,75.92,  East ,2026-12-08,15
+,"Cable, USB-C",60.12,札幌,2026-01-09,26
+"gift, wrapped","Pad ""XL""",43.00,札幌,2026-02-10,21
+"He said ""ok""",Mouse,10.47,East,2026-03-11,16
+"line one
+line two",Keyboard,75.54,East,2026-04-12,5
+plain,"Cable, USB-C",4.42,Kyushu,2026-05-13, 5 
+,"Pad ""XL""",4.96,East,2026-06-14,35
+"gift, wrapped",Mouse,37.79,  Okinawa ,2026-07-15,0
+"He said ""ok""",Keyboard,2.16,札幌,2026-08-16,37
+"line one
+line two","Cable, USB-C",58.94,West,2026-09-17,0
+plain,"Pad ""XL""",37.54,Okinawa,2026-10-18,40
+,Mouse,46.62,札幌,2026-11-19,46
+"gift, wrapped",Keyboard,99.94,札幌,2026-12-20,47
+"He said ""ok""","Cable, USB-C",47.37,関西,2026-01-21,2
+"line one
+line two","Pad ""XL""",2.96,  札幌 ,2026-02-22,48
+plain,Mouse,5.06,札幌,2026-03-23,10
+,Keyboard,27.06,Okinawa,2026-04-24, 49 
+"gift, wrapped","Cable, USB-C",64.68,East,2026-05-25,43
+"He said ""ok""","Pad ""XL""",15.67,関東,2026-06-26,19
+"line one
+line two",Mouse,2.32,West,2026-07-27,18
+plain,Keyboard,7.01,札幌,2026-08-28,38
+,"Cable, USB-C",57.97,  Okinawa ,2026-09-01,12
+"gift, wrapped","Pad ""XL""",88.32,札幌,2026-10-02,32
+"He said ""ok""",Mouse,40.83,Okinawa,2026-11-03,22
+"line one
+line two",Keyboard,34.66,札幌,2026-12-04,30
+plain,"Cable, USB-C",53.21,West,2026-01-05,8
+,"Pad ""XL""",16.19,Okinawa,2026-02-06,49
+"gift, wrapped",Mouse,62.92,札幌,2026-03-07, 26 
+"He said ""ok""",Keyboard,71.82,  札幌 ,2026-04-08,27
+"line one
+line two","Cable, USB-C",14.11,札幌,2026-05-09,3
+plain,"Pad ""XL""",95.01,Okinawa,2026-06-10,4
+,Mouse,52.39,Okinawa,2026-07-11,16
+"gift, wrapped",Keyboard,16.31,West,2026-08-12,2
+"He said ""ok""","Cable, USB-C",70.18,East,2026-09-13,29
+"line one
+line two","Pad ""XL""",1.57,Okinawa,2026-10-14,5
+plain,Mouse,30.91,  Okinawa ,2026-11-15,24
+,Keyboard,78.82,Okinawa,2026-12-16,5
+"gift, wrapped","Cable, USB-C",79.80,Okinawa,2026-01-17,11
+"He said ""ok""","Pad ""XL""",25.93,East,2026-02-18, 35 
+"line one
+line two",Mouse,61.89,West,2026-03-19,1
+plain,Keyboard,35.78,Okinawa,2026-04-20,34
+,"Cable, USB-C",42.74,East,2026-05-21,5
+"gift, wrapped","Pad ""XL""",3.32,  Okinawa ,2026-06-22,29
+"He said ""ok""",Mouse,9.90,West,2026-07-23,31
+"line one
+line two",Keyboard,76.85,West,2026-08-24,32
+plain,"Cable, USB-C",80.44,East,2026-09-25,28
+,"Pad ""XL""",67.56,Okinawa,2026-10-26,48
+"gift, wrapped",Mouse,89.02,East,2026-11-27,26
+"He said ""ok""",Keyboard,77.78,West,2026-12-28,3
+"line one
+line two","Cable, USB-C",96.33,  West ,2026-01-01, 42 
+plain,"Pad ""XL""",54.01,East,2026-02-02,43
+,Mouse,69.13,East,2026-03-03,3
+"gift, wrapped",Keyboard,5.34,札幌,2026-04-04,13
+"He said ""ok""","Cable, USB-C",97.23,札幌,2026-05-05,2
+"line one
+line two","Pad ""XL""",20.86,Okinawa,2026-06-06,42
+plain,Mouse,1.68,札幌,2026-07-07,5
+,Keyboard,16.14,  関東 ,2026-08-08,12
+"gift, wrapped","Cable, USB-C",26.61,East,2026-09-09,7
+"He said ""ok""","Pad ""XL""",24.30,East,2026-10-10,46
+"line one
+line two",Mouse,32.17,札幌,2026-11-11,24
+plain,Keyboard,59.29,Okinawa,2026-12-12, 31 
+,"Cable, USB-C",47.81,札幌,2026-01-13,18
+"gift, wrapped","Pad ""XL""",12.28,Okinawa,2026-02-14,35
+"He said ""ok""",Mouse,24.48,  East ,2026-03-15,31
+"line one
+line two",Keyboard,15.39,West,2026-04-16,41
+plain,"Cable, USB-C",55.83,East,2026-05-17,1
+,"Pad ""XL""",14.94,West,2026-06-18,24
+"gift, wrapped",Mouse,0.31,West,2026-07-19,8
+"He said ""ok""",Keyboard,37.25,East,2026-08-20,0
+"line one
+line two","Cable, USB-C",36.22,関西,2026-09-21,17
+plain,"Pad ""XL""",96.19,  札幌 ,2026-10-22,42
+,Mouse,51.64,札幌,2026-11-23, 25 
+"gift, wrapped",Keyboard,67.89,West,2026-12-24,40
+"He said ""ok""","Cable, USB-C",26.47,Okinawa,2026-01-25,16
+"line one
+line two","Pad ""XL""",94.10,札幌,2026-02-26,16
+plain,Mouse,36.94,Okinawa,2026-03-27,35
+,Keyboard,56.46,West,2026-04-28,33
+"gift, wrapped","Cable, USB-C",25.13,  West ,2026-05-01,31
+"He said ""ok""","Pad ""XL""",3.24,East,2026-06-02,11
+"line one
+line two",Mouse,0.22,East,2026-07-03,43
+plain,Keyboard,52.23,West,2026-08-04,5
+,"Cable, USB-C",93.57,札幌,2026-09-05,17
+"gift, wrapped","Pad ""XL""",30.13,札幌,2026-10-06, 2 
+"He said ""ok""",Mouse,35.07,札幌,2026-11-07,43
+"line one
+line two",Keyboard,95.35,  札幌 ,2026-12-08,3
+plain,"Cable, USB-C",2.46,East,2026-01-09,3
+,"Pad ""XL""",68.54,East,2026-02-10,39
+"gift, wrapped",Mouse,33.03,Okinawa,2026-03-11,46
+"He said ""ok""",Keyboard,94.76,Okinawa,2026-04-12,41
+"line one
+line two","Cable, USB-C",94.74,Okinawa,2026-05-13,37
+plain,"Pad ""XL""",68.70,Okinawa,2026-06-14,1
+,Mouse,62.90,  West ,2026-07-15,14
+"gift, wrapped",Keyboard,69.79,札幌,2026-08-16,6
+"He said ""ok""","Cable, USB-C",29.60,Kyushu,2026-09-17, 12 
+"line one
+line two","Pad ""XL""",57.16,札幌,2026-10-18,33
+plain,Mouse,46.97,West,2026-11-19,30
+,Keyboard,40.53,札幌,2026-12-20,20
+"gift, wrapped","Cable, USB-C",4.84,West,2026-01-21,37
+"He said ""ok""","Pad ""XL""",63.71,  札幌 ,2026-02-22,14
+"line one
+line two",Mouse,56.14,Okinawa,2026-03-23,10
+plain,Keyboard,46.80,West,2026-04-24,11
+,"Cable, USB-C",12.88,Okinawa,2026-05-25,42
+"gift, wrapped","Pad ""XL""",5.09,Okinawa,2026-06-26,6
+"He said ""ok""",Mouse,52.34,Okinawa,2026-07-27,48
+"line one
+line two",Keyboard,83.48,West,2026-08-28, 22 
+plain,"Cable, USB-C",94.60,  Okinawa ,2026-09-01,37
+,"Pad ""XL""",43.98,Kyushu,2026-10-02,3
+"gift, wrapped",Mouse,41.86,West,2026-11-03,8
+"He said ""ok""",Keyboard,63.38,West,2026-12-04,17
+"line one
+line two","Cable, USB-C",31.59,West,2026-01-05,7
+plain,"Pad ""XL""",36.24,East,2026-02-06,14
+,Mouse,64.93,East,2026-03-07,33
+"gift, wrapped",Keyboard,80.78,  East ,2026-04-08,42
+"He said ""ok""","Cable, USB-C",9.40,Okinawa,2026-05-09,17
+"line one
+line two","Pad ""XL""",10.81,Okinawa,2026-06-10,49
+plain,Mouse,3.18,East,2026-07-11, 10 
+,Keyboard,85.59,札幌,2026-08-12,32
+"gift, wrapped","Cable, USB-C",41.80,East,2026-09-13,6
+"He said ""ok""","Pad ""XL""",20.42,West,2026-10-14,17
+"line one
+line two",Mouse,81.99,  East ,2026-11-15,29
+plain,Keyboard,43.91,East,2026-12-16,36
+,"Cable, USB-C",4.42,関東,2026-01-17,5
+"gift, wrapped","Pad ""XL""",59.53,East,2026-02-18,23
+"He said ""ok""",Mouse,46.00,West,2026-03-19,39
+"line one
+line two",Keyboard,66.71,Okinawa,2026-04-20,49
+plain,"Cable, USB-C",94.54,West,2026-05-21,18
+,"Pad ""XL""",58.31,  West ,2026-06-22, 20 
+"gift, wrapped",Mouse,79.74,札幌,2026-07-23,37
+"He said ""ok""",Keyboard,76.83,East,2026-08-24,3
+"line one
+line two","Cable, USB-C",23.16,Kyushu,2026-09-25,8
+plain,"Pad ""XL""",43.19,East,2026-10-26,28
+,Mouse,78.16,West,2026-11-27,22
+"gift, wrapped",Keyboard,30.62,West,2026-12-28,31
+"He said ""ok""","Cable, USB-C",29.53,  East ,2026-01-01,27
+"line one
+line two","Pad ""XL""",18.15,Okinawa,2026-02-02,38
+plain,Mouse,33.97,Okinawa,2026-03-03,41
+,Keyboard,97.97,East,2026-04-04,46
+"gift, wrapped","Cable, USB-C",41.04,East,2026-05-05, 5 
+"He said ""ok""","Pad ""XL""",83.78,Okinawa,2026-06-06,4
+"line one
+line two",Mouse,71.57,East,2026-07-07,35
+plain,Keyboard,60.87,  札幌 ,2026-08-08,31
+,"Cable, USB-C",71.31,Okinawa,2026-09-09,6
+"gift, wrapped","Pad ""XL""",6.01,Kyushu,2026-10-10,18
+"He said ""ok""",Mouse,45.86,札幌,2026-11-11,22
+"line one
+line two",Keyboard,0.48,札幌,2026-12-12,25
+plain,"Cable, USB-C",66.00,East,2026-01-13,39
+,"Pad ""XL""",46.99,札幌,2026-02-14,30
+"gift, wrapped",Mouse,72.19,  Okinawa ,2026-03-15,42
+"He said ""ok""",Keyboard,57.75,Okinawa,2026-04-16, 6 
+"line one
+line two","Cable, USB-C",26.90,札幌,2026-05-17,2
+plain,"Pad ""XL""",89.91,East,2026-06-18,10
+,Mouse,65.70,West,2026-07-19,23
+"gift, wrapped",Keyboard,54.61,札幌,2026-08-20,13
+"He said ""ok""","Cable, USB-C",48.20,札幌,2026-09-21,0
+"line one
+line two","Pad ""XL""",73.84,  Okinawa ,2026-10-22,5
+plain,Mouse,25.67,札幌,2026-11-23,44
+,Keyboard,70.87,East,2026-12-24,28
+"gift, wrapped","Cable, USB-C",68.41,札幌,2026-01-25,35
+"He said ""ok""","Pad ""XL""",1.35,West,2026-02-26,14
+"line one
+line two",Mouse,12.45,関西,2026-03-27, 13 
+plain,Keyboard,15.77,札幌,2026-04-28,23
+,"Cable, USB-C",7.57,  East ,2026-05-01,7
+"gift, wrapped","Pad ""XL""",13.13,Okinawa,2026-06-02,3
+"He said ""ok""",Mouse,32.17,札幌,2026-07-03,31
+"line one
+line two",Keyboard,87.85,West,2026-08-04,32
+plain,"Cable, USB-C",56.52,West,2026-09-05,16
+,"Pad ""XL""",60.46,Okinawa,2026-10-06,15
+"gift, wrapped",Mouse,15.60,Kyushu,2026-11-07,5
+"He said ""ok""",Keyboard,0.49,  West ,2026-12-08,37
+"line one
+line two","Cable, USB-C",81.73,札幌,2026-01-09,41
+plain,"Pad ""XL""",32.79,札幌,2026-02-10, 7 
+,Mouse,3.70,Kyushu,2026-03-11,19
+"gift, wrapped",Keyboard,10.56,West,2026-04-12,16
+"He said ""ok""","Cable, USB-C",20.11,関西,2026-05-13,14
+"line one
+line two","Pad ""XL""",5.98,Okinawa,2026-06-14,38
+plain,Mouse,64.47,  West ,2026-07-15,39
+,Keyboard,99.79,Okinawa,2026-08-16,10
+"gift, wrapped","Cable, USB-C",44.30,札幌,2026-09-17,15
+"He said ""ok""","Pad ""XL""",9.05,Okinawa,2026-10-18,35
+"line one
+line two",Mouse,5.65,Kyushu,2026-11-19,10
+plain,Keyboard,91.26,札幌,2026-12-20,23
+,"Cable, USB-C",47.64,West,2026-01-21, 1 
+"gift, wrapped","Pad ""XL""",18.64,  関西 ,2026-02-22,0
+"He said ""ok""",Mouse,27.68,札幌,2026-03-23,43
+"line one
+line two",Keyboard,77.48,Okinawa,2026-04-24,32
+plain,"Cable, USB-C",40.86,関西,2026-05-25,8
+,"Pad ""XL""",64.41,札幌,2026-06-26,17
+"gift, wrapped",Mouse,91.12,Okinawa,2026-07-27,0
+"He said ""ok""",Keyboard,45.94,札幌,2026-08-28,45
+"line one
+line two","Cable, USB-C",6.86,  札幌 ,2026-09-01,16
+plain,"Pad ""XL""",3.13,East,2026-10-02,2
+,Mouse,70.57,札幌,2026-11-03,2
+"gift, wrapped",Keyboard,91.97,札幌,2026-12-04, 37 
+"He said ""ok""","Cable, USB-C",59.38,West,2026-01-05,15
+"line one
+line two","Pad ""XL""",28.26,East,2026-02-06,46
+plain,Mouse,79.41,East,2026-03-07,47
+,Keyboard,39.23,  札幌 ,2026-04-08,36
+"gift, wrapped","Cable, USB-C",71.77,East,2026-05-09,32
+"He said ""ok""","Pad ""XL""",79.37,Okinawa,2026-06-10,9
+"line one
+line two",Mouse,72.86,札幌,2026-07-11,16
+plain,Keyboard,91.11,West,2026-08-12,9
+
+,"Cable, USB-C",93.11,札幌,2026-09-13,23
+"gift, wrapped","Pad ""XL""",50.80,West,2026-10-14,3
+"He said ""ok""",Mouse,77.95,  East ,2026-11-15, 11 
+"line one
+line two",Keyboard,7.45,West,2026-12-16,1
+plain,"Cable, USB-C",85.90,Okinawa,2026-01-17,5
+,"Pad ""XL""",26.59,関西,2026-02-18,12
+"gift, wrapped",Mouse,44.66,West,2026-03-19,6
+"He said ""ok""",Keyboard,44.60,East,2026-04-20,49
+"line one
+line two","Cable, USB-C",29.83,Okinawa,2026-05-21,5
+plain,"Pad ""XL""",68.73,  Okinawa ,2026-06-22,15
+,Mouse,34.44,札幌,2026-07-23,36
+"gift, wrapped",Keyboard,47.92,East,2026-08-24,10
+"He said ""ok""","Cable, USB-C",60.38,札幌,2026-09-25,9
+"line one
+line two","Pad ""XL""",95.51,West,2026-10-26, 47 
+plain,Mouse,46.58,East,2026-11-27,49
+,Keyboard,45.77,関西,2026-12-28,0
+"gift, wrapped","Cable, USB-C",7.40,  札幌 ,2026-01-01,12
+"He said ""ok""","Pad ""XL""",39.43,Okinawa,2026-02-02,30
+"line one
+line two",Mouse,57.93,札幌,2026-03-03,13
+plain,Keyboard,20.87,関東,2026-04-04,4
+,"Cable, USB-C",19.90,関西,2026-05-05,7
+"gift, wrapped","Pad ""XL""",97.58,Okinawa,2026-06-06,43
+"He said ""ok""",Mouse,53.84,East,2026-07-07,18
+"line one
+line two",Keyboard,64.47,  札幌 ,2026-08-08,13
+plain,"Cable, USB-C",80.39,East,2026-09-09, 44 
+,"Pad ""XL""",27.55,West,2026-10-10,26
+"gift, wrapped",Mouse,41.77,札幌,2026-11-11,46
+"He said ""ok""",Keyboard,58.16,札幌,2026-12-12,45
+"line one
+line two","Cable, USB-C",90.99,East,2026-01-13,49
+plain,"Pad ""XL""",54.51,Okinawa,2026-02-14,28
+,Mouse,95.87,  East ,2026-03-15,47
+"gift, wrapped",Keyboard,97.76,Okinawa,2026-04-16,27
+"He said ""ok""","Cable, USB-C",44.24,Okinawa,2026-05-17,0
+"line one
+line two","Pad ""XL""",25.06,West,2026-06-18,23
+plain,Mouse,51.21,West,2026-07-19,28
+,Keyboard,62.45,East,2026-08-20, 22 
+"gift, wrapped","Cable, USB-C",31.68,East,2026-09-21,31
+"He said ""ok""","Pad ""XL""",86.09,  Okinawa ,2026-10-22,17
+"line one
+line two",Mouse,8.12,East,2026-11-23,28
+plain,Keyboard,78.34,札幌,2026-12-24,22
+,"Cable, USB-C",14.33,札幌,2026-01-25,23
+"gift, wrapped","Pad ""XL""",14.82,East,2026-02-26,31
+"He said ""ok""",Mouse,43.17,East,2026-03-27,32
+"line one
+line two",Keyboard,54.70,East,2026-04-28,28
+plain,"Cable, USB-C",26.08,  Okinawa ,2026-05-01,2
+,"Pad ""XL""",23.69,Kyushu,2026-06-02,0
+"gift, wrapped",Mouse,67.12,Okinawa,2026-07-03, 3 
+"He said ""ok""",Keyboard,87.84,札幌,2026-08-04,47
+"line one
+line two","Cable, USB-C",60.21,West,2026-09-05,29
+plain,"Pad ""XL""",52.33,札幌,2026-10-06,8
+,Mouse,88.00,札幌,2026-11-07,6
+"gift, wrapped",Keyboard,68.33,  East ,2026-12-08,15
+"He said ""ok""","Cable, USB-C",18.14,Okinawa,2026-01-09,22
+"line one
+line two","Pad ""XL""",93.08,札幌,2026-02-10,32
+plain,Mouse,89.33,East,2026-03-11,13
+,Keyboard,35.63,East,2026-04-12,14
+"gift, wrapped","Cable, USB-C",16.19,Okinawa,2026-05-13,41
+"He said ""ok""","Pad ""XL""",68.58,札幌,2026-06-14, 42 
+"line one
+line two",Mouse,29.99,  West ,2026-07-15,9
+plain,Keyboard,41.92,札幌,2026-08-16,17
+,"Cable, USB-C",93.95,札幌,2026-09-17,40
+"gift, wrapped","Pad ""XL""",54.09,Okinawa,2026-10-18,0
+"He said ""ok""",Mouse,50.35,札幌,2026-11-19,30
+"line one
+line two",Keyboard,27.89,関東,2026-12-20,5
+plain,"Cable, USB-C",28.23,Okinawa,2026-01-21,16
+,"Pad ""XL""",17.85,  Okinawa ,2026-02-22,27
+"gift, wrapped",Mouse,67.04,East,2026-03-23,1
+"He said ""ok""",Keyboard,74.30,East,2026-04-24,33
+"line one
+line two","Cable, USB-C",40.94,Okinawa,2026-05-25, 30 
+plain,"Pad ""XL""",17.64,関東,2026-06-26,6
+,Mouse,49.24,札幌,2026-07-27,43
+"gift, wrapped",Keyboard,78.88,Okinawa,2026-08-28,47
+"He said ""ok""","Cable, USB-C",84.51,  East ,2026-09-01,30
+"line one
+line two","Pad ""XL""",17.90,West,2026-10-02,3
+plain,Mouse,95.59,Okinawa,2026-11-03,37
+,Keyboard,63.10,East,2026-12-04,7
+"gift, wrapped","Cable, USB-C",14.03,West,2026-01-05,26
+"He said ""ok""","Pad ""XL""",25.06,East,2026-02-06,49
+"line one
+line two",Mouse,50.24,Okinawa,2026-03-07,39
+plain,Keyboard,50.02,  East ,2026-04-08, 19 
+,"Cable, USB-C",90.45,札幌,2026-05-09,30
+"gift, wrapped","Pad ""XL""",7.52,関東,2026-06-10,11
+"He said ""ok""",Mouse,95.93,East,2026-07-11,0
+"line one
+line two",Keyboard,5.16,札幌,2026-08-12,16
+plain,"Cable, USB-C",31.22,札幌,2026-09-13,17
+,"Pad ""XL""",89.31,East,2026-10-14,48
+"gift, wrapped",Mouse,75.11,  札幌 ,2026-11-15,34
+"He said ""ok""",Keyboard,49.90,West,2026-12-16,19
+"line one
+line two","Cable, USB-C",28.73,札幌,2026-01-17,12
+plain,"Pad ""XL""",46.97,札幌,2026-02-18,1
+,Mouse,38.44,札幌,2026-03-19, 26 
+"gift, wrapped",Keyboard,48.84,Okinawa,2026-04-20,2
+"He said ""ok""","Cable, USB-C",38.55,札幌,2026-05-21,27
+"line one
+line two","Pad ""XL""",16.06,  East ,2026-06-22,3
+plain,Mouse,37.25,札幌,2026-07-23,12
+,Keyboard,10.13,関東,2026-08-24,5
+"gift, wrapped","Cable, USB-C",34.88,East,2026-09-25,29
+"He said ""ok""","Pad ""XL""",1.61,Okinawa,2026-10-26,25
+"line one
+line two",Mouse,72.36,札幌,2026-11-27,9
+plain,Keyboard,29.31,札幌,2026-12-28,37
+,"Cable, USB-C",10.82,  札幌 ,2026-01-01,39
+"gift, wrapped","Pad ""XL""",43.44,Okinawa,2026-02-02, 40 
+"He said ""ok""",Mouse,5.32,Okinawa,2026-03-03,5
+"line one
+line two",Keyboard,91.37,East,2026-04-04,44
+plain,"Cable, USB-C",7.54,East,2026-05-05,45
+,"Pad ""XL""",64.34,West,2026-06-06,41
+"gift, wrapped",Mouse,12.90,札幌,2026-07-07,3
+"He said ""ok""",Keyboard,62.23,  East ,2026-08-08,43
+"line one
+line two","Cable, USB-C",99.80,札幌,2026-09-09,18
+plain,"Pad ""XL""",10.07,関東,2026-10-10,11
+,Mouse,96.48,East,2026-11-11,18
+"gift, wrapped",Keyboard,67.43,West,2026-12-12,12
+"He said ""ok""","Cable, USB-C",89.45,East,2026-01-13, 31 
+"line one
+line two","Pad ""XL""",64.99,札幌,2026-02-14,35
+plain,Mouse,13.22,  Okinawa ,2026-03-15,7
+,Keyboard,97.53,East,2026-04-16,10
+"gift, wrapped","Cable, USB-C",48.18,East,2026-05-17,43
+"He said ""ok""","Pad ""XL""",49.45,West,2026-06-18,13
+"line one
+line two",Mouse,69.67,札幌,2026-07-19,43
+plain,Keyboard,14.05,West,2026-08-20,45
+,"Cable, USB-C",77.36,West,2026-09-21,20
+"gift, wrapped","Pad ""XL""",79.16,  Okinawa ,2026-10-22,43
+"He said ""ok""",Mouse,47.16,札幌,2026-11-23,48
+"line one
+line two",Keyboard,67.12,札幌,2026-12-24, 29 
+plain,"Cable, USB-C",56.81,Okinawa,2026-01-25,29
+,"Pad ""XL""",16.27,札幌,2026-02-26,24
+"gift, wrapped",Mouse,31.97,Okinawa,2026-03-27,7
+"He said ""ok""",Keyboard,96.19,West,2026-04-28,25
+"line one
+line two","Cable, USB-C",99.18,  札幌 ,2026-05-01,30
+plain,"Pad ""XL""",47.06,East,2026-06-02,39
+,Mouse,44.52,West,2026-07-03,19
+"gift, wrapped",Keyboard,66.04,West,2026-08-04,22
+"He said ""ok""","Cable, USB-C",65.90,East,2026-09-05,9
+"line one
+line two","Pad ""XL""",72.93,West,2026-10-06,40
+plain,Mouse,58.87,札幌,2026-11-07, 31 
+,Keyboard,41.82,  札幌 ,2026-12-08,49
+"gift, wrapped","Cable, USB-C",7.23,Okinawa,2026-01-09,18
+"He said ""ok""","Pad ""XL""",86.80,West,2026-02-10,8
+"line one
+line two",Mouse,78.01,札幌,2026-03-11,31
+plain,Keyboard,8.45,West,2026-04-12,49
+,"Cable, USB-C",71.62,Okinawa,2026-05-13,33
+"gift, wrapped","Pad ""XL""",66.06,West,2026-06-14,29
+"He said ""ok""",Mouse,49.92,  East ,2026-07-15,37
+"line one
+line two",Keyboard,76.53,East,2026-08-16,46
+plain,"Cable, USB-C",37.90,Okinawa,2026-09-17,22
+,"Pad ""XL""",3.18,Okinawa,2026-10-18, 2 
+"gift, wrapped",Mouse,79.56,East,2026-11-19,35
+"He said ""ok""",Keyboard,94.70,East,2026-12-20,37
+"line one
+line two","Cable, USB-C",25.43,Okinawa,2026-01-21,36
+plain,"Pad ""XL""",1.66,  East ,2026-02-22,24
+,Mouse,22.13,West,2026-03-23,44
+"gift, wrapped",Keyboard,17.87,East,2026-04-24,42
+"He said ""ok""","Cable, USB-C",94.37,East,2026-05-25,49
+"line one
+line two","Pad ""XL""",60.38,札幌,2026-06-26,21
+plain,Mouse,43.98,West,2026-07-27,32
+,Keyboard,86.96,Okinawa,2026-08-28,43
+"gift, wrapped","Cable, USB-C",23.33,  West ,2026-09-01, 28 
+"He said ""ok""","Pad ""XL""",84.62,West,2026-10-02,27
+"line one
+line two",Mouse,2.82,West,2026-11-03,33
+plain,Keyboard,17.65,札幌,2026-12-04,32
+,"Cable, USB-C",66.18,札幌,2026-01-05,38
+"gift, wrapped","Pad ""XL""",98.35,East,2026-02-06,37
+"He said ""ok""",Mouse,68.67,札幌,2026-03-07,18
+"line one
+line two",Keyboard,89.73,  West ,2026-04-08,40
+plain,"Cable, USB-C",5.39,West,2026-05-09,1
+,"Pad ""XL""",47.97,East,2026-06-10,30
+"gift, wrapped",Mouse,81.70,Okinawa,2026-07-11,34
+"He said ""ok""",Keyboard,32.83,East,2026-08-12, 37 
+"line one
+line two","Cable, USB-C",77.84,札幌,2026-09-13,45
+plain,"Pad ""XL""",36.84,East,2026-10-14,1
+,Mouse,13.95,  札幌 ,2026-11-15,29
+"gift, wrapped",Keyboard,61.37,West,2026-12-16,25
+"He said ""ok""","Cable, USB-C",19.39,East,2026-01-17,8
+"line one
+line two","Pad ""XL""",63.65,West,2026-02-18,39
+plain,Mouse,26.45,Kyushu,2026-03-19,8
+,Keyboard,13.08,Kyushu,2026-04-20,3
+"gift, wrapped","Cable, USB-C",41.20,Okinawa,2026-05-21,15
+"He said ""ok""","Pad ""XL""",7.33,  West ,2026-06-22,43
+"line one
+line two",Mouse,65.01,Okinawa,2026-07-23, 14 
+plain,Keyboard,60.45,札幌,2026-08-24,11
+,"Cable, USB-C",81.60,East,2026-09-25,38
+"gift, wrapped","Pad ""XL""",87.10,East,2026-10-26,8
+"He said ""ok""",Mouse,96.71,East,2026-11-27,45
+"line one
+line two",Keyboard,77.08,East,2026-12-28,7
+plain,"Cable, USB-C",33.99,  関西 ,2026-01-01,13
+,"Pad ""XL""",16.86,Okinawa,2026-02-02,37
+"gift, wrapped",Mouse,70.54,Okinawa,2026-03-03,24
+"He said ""ok""",Keyboard,10.95,札幌,2026-04-04,49
+"line one
+line two","Cable, USB-C",70.65,East,2026-05-05,20
+plain,"Pad ""XL""",36.04,West,2026-06-06, 31 
+,Mouse,98.41,East,2026-07-07,7
+"gift, wrapped",Keyboard,12.82,  East ,2026-08-08,48
+"He said ""ok""","Cable, USB-C",13.23,Okinawa,2026-09-09,23
+"line one
+line two","Pad ""XL""",40.86,Kyushu,2026-10-10,8
+plain,Mouse,38.91,West,2026-11-11,48
+,Keyboard,68.25,札幌,2026-12-12,35
+"gift, wrapped","Cable, USB-C",47.48,East,2026-01-13,44
+"He said ""ok""","Pad ""XL""",92.62,East,2026-02-14,45
+"line one
+line two",Mouse,66.30,  East ,2026-03-15,18
+plain,Keyboard,82.77,Okinawa,2026-04-16,11
+,"Cable, USB-C",5.32,Okinawa,2026-05-17, 44 
+"gift, wrapped","Pad ""XL""",37.87,Okinawa,2026-06-18,19
+"He said ""ok""",Mouse,20.55,Kyushu,2026-07-19,16
+"line one
+line two",Keyboard,60.26,札幌,2026-08-20,7
+plain,"Cable, USB-C",95.16,札幌,2026-09-21,44
+,"Pad ""XL""",41.41,  West ,2026-10-22,20
+"gift, wrapped",Mouse,45.59,West,2026-11-23,34
+"He said ""ok""",Keyboard,83.51,札幌,2026-12-24,0
+"line one
+line two","Cable, USB-C",78.37,West,2026-01-25,9
+plain,"Pad ""XL""",73.87,札幌,2026-02-26,32
+,Mouse,66.26,East,2026-03-27,42
+"gift, wrapped",Keyboard,37.25,札幌,2026-04-28, 12 
+"He said ""ok""","Cable, USB-C",91.58,  Okinawa ,2026-05-01,0
+"line one
+line two","Pad ""XL""",80.32,札幌,2026-06-02,14
+plain,Mouse,69.41,West,2026-07-03,7
+,Keyboard,19.32,West,2026-08-04,47
+"gift, wrapped","Cable, USB-C",52.63,札幌,2026-09-05,38
+"He said ""ok""","Pad ""XL""",22.19,Okinawa,2026-10-06,36
+"line one
+line two",Mouse,1.74,関西,2026-11-07,8
+plain,Keyboard,52.73,  Okinawa ,2026-12-08,23
+,"Cable, USB-C",94.04,札幌,2026-01-09,19
+"gift, wrapped","Pad ""XL""",21.30,East,2026-02-10,43
+"He said ""ok""",Mouse,70.51,札幌,2026-03-11, 14 
+"line one
+line two",Keyboard,3.44,West,2026-04-12,42
+plain,"Cable, USB-C",61.75,East,2026-05-13,6
+,"Pad ""XL""",41.21,札幌,2026-06-14,34
+"gift, wrapped",Mouse,70.65,  札幌 ,2026-07-15,3
+"He said ""ok""",Keyboard,17.50,Kyushu,2026-08-16,4
+"line one
+line two","Cable, USB-C",66.20,札幌,2026-09-17,30
+plain,"Pad ""XL""",36.38,関西,2026-10-18,5
+,Mouse,14.58,West,2026-11-19,20
+"gift, wrapped",Keyboard,45.10,East,2026-12-20,48
+"He said ""ok""","Cable, USB-C",68.75,Okinawa,2026-01-21,16
+"line one
+line two","Pad ""XL""",77.19,  Okinawa ,2026-02-22, 42 
+plain,Mouse,68.50,West,2026-03-23,23
+,Keyboard,68.98,Okinawa,2026-04-24,13
+"gift, wrapped","Cable, USB-C",93.81,East,2026-05-25,2
+"He said ""ok""","Pad ""XL""",25.79,East,2026-06-26,31
+"line one
+line two",Mouse,6.39,Kyushu,2026-07-27,15
+plain,Keyboard,5.26,Kyushu,2026-08-28,3
+,"Cable, USB-C",3.70,  関東 ,2026-09-01,19
+"gift, wrapped","Pad ""XL""",9.47,East,2026-10-02,8
+"He said ""ok""",Mouse,81.10,Okinawa,2026-11-03,31
+"line one
+line two",Keyboard,16.57,Kyushu,2026-12-04,13
+plain,"Cable, USB-C",80.40,Okinawa,2026-01-05, 32 
+,"Pad ""XL""",37.06,Okinawa,2026-02-06,32
+"gift, wrapped",Mouse,45.03,West,2026-03-07,21
+"He said ""ok""",Keyboard,3.41,  East ,2026-04-08,11
+"line one
+line two","Cable, USB-C",68.64,West,2026-05-09,8
+plain,"Pad ""XL""",45.00,札幌,2026-06-10,38
+,Mouse,33.56,Okinawa,2026-07-11,29
+"gift, wrapped",Keyboard,1.66,Okinawa,2026-08-12,33
+"He said ""ok""","Cable, USB-C",17.46,West,2026-09-13,0
+"line one
+line two","Pad ""XL""",30.71,札幌,2026-10-14,14
+plain,Mouse,22.93,  West ,2026-11-15,36
+,Keyboard,82.30,East,2026-12-16, 9 
+"gift, wrapped","Cable, USB-C",11.41,West,2026-01-17,3
+"He said ""ok""","Pad ""XL""",27.32,West,2026-02-18,22
+"line one
+line two",Mouse,15.04,関西,2026-03-19,6
+plain,Keyboard,35.01,Okinawa,2026-04-20,39
+,"Cable, USB-C",98.81,札幌,2026-05-21,13
+"gift, wrapped","Pad ""XL""",98.40,  East ,2026-06-22,27
+"He said ""ok""",Mouse,30.59,Okinawa,2026-07-23,49
+"line one
+line two",Keyboard,29.51,West,2026-08-24,47
+plain,"Cable, USB-C",59.71,West,2026-09-25,34
+,"Pad ""XL""",44.18,Kyushu,2026-10-26,17
+"gift, wrapped",Mouse,10.67,札幌,2026-11-27, 20 
+"He said ""ok""",Keyboard,21.46,West,2026-12-28,38
+"line one
+line two","Cable, USB-C",63.39,  札幌 ,2026-01-01,25
+plain,"Pad ""XL""",91.49,Okinawa,2026-02-02,16
+,Mouse,21.57,Okinawa,2026-03-03,45
+"gift, wrapped",Keyboard,20.17,East,2026-04-04,29
+"He said ""ok""","Cable, USB-C",49.66,Okinawa,2026-05-05,38
+"line one
+line two","Pad ""XL""",9.15,札幌,2026-06-06,25
+plain,Mouse,67.82,札幌,2026-07-07,2
+,Keyboard,48.27,  関東 ,2026-08-08,1
+"gift, wrapped","Cable, USB-C",3.70,West,2026-09-09,3
+"He said ""ok""","Pad ""XL""",94.43,West,2026-10-10, 21 
+"line one
+line two",Mouse,41.16,札幌,2026-11-11,2
+plain,Keyboard,34.64,関西,2026-12-12,6
+,"Cable, USB-C",63.84,West,2026-01-13,11
+"gift, wrapped","Pad ""XL""",54.94,East,2026-02-14,27
+"He said ""ok""",Mouse,41.96,  関東 ,2026-03-15,5
+"line one
+line two",Keyboard,48.27,Kyushu,2026-04-16,1
+plain,"Cable, USB-C",66.17,East,2026-05-17,13
+,"Pad ""XL""",0.91,West,2026-06-18,47
+"gift, wrapped",Mouse,49.92,West,2026-07-19,29
+"He said ""ok""",Keyboard,95.67,札幌,2026-08-20,28
+"line one
+line two","Cable, USB-C",33.08,Okinawa,2026-09-21, 36 
+plain,"Pad ""XL""",33.51,  札幌 ,2026-10-22,21
+,Mouse,75.38,West,2026-11-23,41
+"gift, wrapped",Keyboard,41.85,関西,2026-12-24,0
+"He said ""ok""","Cable, USB-C",94.53,札幌,2026-01-25,11
+"line one
+line two","Pad ""XL""",99.10,Okinawa,2026-02-26,2
+plain,Mouse,49.19,Okinawa,2026-03-27,14
+,Keyboard,41.58,Okinawa,2026-04-28,13
+"gift, wrapped","Cable, USB-C",11.60,  Okinawa ,2026-05-01,26
+"He said ""ok""","Pad ""XL""",65.21,Okinawa,2026-06-02,10
+"line one
+line two",Mouse,90.74,West,2026-07-03,26
+plain,Keyboard,24.89,East,2026-08-04, 49 
+,"Cable, USB-C",34.78,札幌,2026-09-05,14
+"gift, wrapped","Pad ""XL""",3.17,Okinawa,2026-10-06,42
+"He said ""ok""",Mouse,39.75,関東,2026-11-07,9
+"line one
+line two",Keyboard,2.04,  West ,2026-12-08,43
+plain,"Cable, USB-C",34.64,関東,2026-01-09,6
+,"Pad ""XL""",94.75,West,2026-02-10,10
+"gift, wrapped",Mouse,89.66,札幌,2026-03-11,49
+"He said ""ok""",Keyboard,5.65,関西,2026-04-12,10
+"line one
+line two","Cable, USB-C",29.39,East,2026-05-13,28
+plain,"Pad ""XL""",28.70,Okinawa,2026-06-14,8
+,Mouse,82.95,  East ,2026-07-15, 15 
+"gift, wrapped",Keyboard,93.22,Okinawa,2026-08-16,47
+"He said ""ok""","Cable, USB-C",35.50,East,2026-09-17,2
+"line one
+line two","Pad ""XL""",7.33,Okinawa,2026-10-18,5
+plain,Mouse,48.71,West,2026-11-19,16
+,Keyboard,32.68,札幌,2026-12-20,10
+"gift, wrapped","Cable, USB-C",11.70,Okinawa,2026-01-21,15
+"He said ""ok""","Pad ""XL""",61.49,  West ,2026-02-22,26
+"line one
+line two",Mouse,88.84,札幌,2026-03-23,35
+plain,Keyboard,18.45,札幌,2026-04-24,31
+,"Cable, USB-C",57.96,Okinawa,2026-05-25,7
+"gift, wrapped","Pad ""XL""",91.02,札幌,2026-06-26, 32 
+"He said ""ok""",Mouse,79.94,Okinawa,2026-07-27,36
+"line one
+line two",Keyboard,22.62,East,2026-08-28,12
+plain,"Cable, USB-C",62.05,  Okinawa ,2026-09-01,21
+,"Pad ""XL""",13.37,札幌,2026-10-02,37
+"gift, wrapped",Mouse,54.95,West,2026-11-03,12
+"He said ""ok""",Keyboard,79.50,West,2026-12-04,17
+"line one
+line two","Cable, USB-C",29.60,関東,2026-01-05,12
+plain,"Pad ""XL""",14.72,West,2026-02-06,24
+,Mouse,33.47,札幌,2026-03-07,40
+"gift, wrapped",Keyboard,49.77,  West ,2026-04-08,47
+"He said ""ok""","Cable, USB-C",91.87,札幌,2026-05-09, 30 
+"line one
+line two","Pad ""XL""",48.10,Okinawa,2026-06-10,38
+plain,Mouse,29.53,Okinawa,2026-07-11,4
+,Keyboard,64.60,札幌,2026-08-12,40
+"gift, wrapped","Cable, USB-C",83.89,West,2026-09-13,37
+"He said ""ok""","Pad ""XL""",67.04,West,2026-10-14,31
+"line one
+line two",Mouse,60.28,  Okinawa ,2026-11-15,30
+plain,Keyboard,48.39,札幌,2026-12-16,5
+,"Cable, USB-C",17.82,Okinawa,2026-01-17,2
+"gift, wrapped","Pad ""XL""",59.62,West,2026-02-18,28
+"He said ""ok""",Mouse,68.79,East,2026-03-19,36
+"line one
+line two",Keyboard,57.27,Okinawa,2026-04-20, 45 
+plain,"Cable, USB-C",86.31,札幌,2026-05-21,35
+,"Pad ""XL""",42.35,  Okinawa ,2026-06-22,38
+"gift, wrapped",Mouse,3.97,Okinawa,2026-07-23,35
+"He said ""ok""",Keyboard,44.79,関西,2026-08-24,14
+"line one
+line two","Cable, USB-C",52.09,West,2026-09-25,44
+plain,"Pad ""XL""",94.77,East,2026-10-26,37
+,Mouse,43.12,札幌,2026-11-27,46
+"gift, wrapped",Keyboard,27.04,札幌,2026-12-28,33
+"He said ""ok""","Cable, USB-C",15.37,  East ,2026-01-01,2
+"line one
+line two","Pad ""XL""",89.53,Okinawa,2026-02-02,13
+plain,Mouse,42.40,札幌,2026-03-03, 16 
+,Keyboard,40.02,Okinawa,2026-04-04,36
+"gift, wrapped","Cable, USB-C",95.03,East,2026-05-05,6
+"He said ""ok""","Pad ""XL""",55.36,East,2026-06-06,14
+"line one
+line two",Mouse,13.42,Okinawa,2026-07-07,36
+plain,Keyboard,30.94,  West ,2026-08-08,15
+,"Cable, USB-C",12.65,関東,2026-09-09,16
+"gift, wrapped","Pad ""XL""",5.98,West,2026-10-10,1
+"He said ""ok""",Mouse,2.35,札幌,2026-11-11,21
+"line one
+line two",Keyboard,97.33,Okinawa,2026-12-12,25
+plain,"Cable, USB-C",52.73,East,2026-01-13,10
+,"Pad ""XL""",54.38,Okinawa,2026-02-14, 39 
+"gift, wrapped",Mouse,19.96,  Okinawa ,2026-03-15,10
+"He said ""ok""",Keyboard,1.74,Kyushu,2026-04-16,8
+"line one
+line two","Cable, USB-C",85.34,West,2026-05-17,45
+plain,"Pad ""XL""",70.69,West,2026-06-18,32
+,Mouse,26.99,札幌,2026-07-19,33
+"gift, wrapped",Keyboard,27.17,West,2026-08-20,7
+"He said ""ok""","Cable, USB-C",9.07,関西,2026-09-21,11
+"line one
+line two","Pad ""XL""",58.50,  West ,2026-10-22,3
+plain,Mouse,53.95,Okinawa,2026-11-23,7
+,Keyboard,10.33,East,2026-12-24,31
+"gift, wrapped","Cable, USB-C",23.23,札幌,2026-01-25, 46 
+"He said ""ok""","Pad ""XL""",26.94,Okinawa,2026-02-26,47
+"line one
+line two",Mouse,94.81,Okinawa,2026-03-27,37
+plain,Keyboard,90.45,札幌,2026-04-28,44
+,"Cable, USB-C",16.79,  East ,2026-05-01,12
+"gift, wrapped","Pad ""XL""",73.23,East,2026-06-02,22
+"He said ""ok""",Mouse,16.57,関西,2026-07-03,13
+"line one
+line two",Keyboard,79.45,Okinawa,2026-08-04,6
+plain,"Cable, USB-C",55.19,Okinawa,2026-09-05,29
+,"Pad ""XL""",33.84,Okinawa,2026-10-06,23
+"gift, wrapped",Mouse,77.40,East,2026-11-07,36
+"He said ""ok""",Keyboard,23.16,  East ,2026-12-08, 13 
+"line one
+line two","Cable, USB-C",33.52,West,2026-01-09,49
+plain,"Pad ""XL""",57.90,Okinawa,2026-02-10,5
+,Mouse,36.01,Okinawa,2026-03-11,47
+"gift, wrapped",Keyboard,13.14,East,2026-04-12,39
+"He said ""ok""","Cable, USB-C",6.88,East,2026-05-13,39
+"line one
+line two","Pad ""XL""",72.74,West,2026-06-14,40
+plain,Mouse,57.76,  札幌 ,2026-07-15,21
+,Keyboard,39.87,East,2026-08-16,12
+"gift, wrapped","Cable, USB-C",7.79,札幌,2026-09-17,8
+"He said ""ok""","Pad ""XL""",15.19,Okinawa,2026-10-18,22
+"line one
+line two",Mouse,35.74,札幌,2026-11-19, 33 
+plain,Keyboard,80.69,Okinawa,2026-12-20,32
+
+,"Cable, USB-C",56.19,East,2026-01-21,2
+"gift, wrapped","Pad ""XL""",29.24,  East ,2026-02-22,6
+"He said ""ok""",Mouse,41.37,Okinawa,2026-03-23,13
+"line one
+line two",Keyboard,99.97,East,2026-04-24,7
+plain,"Cable, USB-C",67.89,札幌,2026-05-25,17
+,"Pad ""XL""",85.07,Okinawa,2026-06-26,11
+"gift, wrapped",Mouse,59.49,West,2026-07-27,42
+"He said ""ok""",Keyboard,70.64,East,2026-08-28,25
+"line one
+line two","Cable, USB-C",83.81,  East ,2026-09-01,34
+plain,"Pad ""XL""",96.85,Okinawa,2026-10-02, 31 
+,Mouse,54.20,East,2026-11-03,22
+"gift, wrapped",Keyboard,19.94,West,2026-12-04,16
+"He said ""ok""","Cable, USB-C",30.26,West,2026-01-05,39
+"line one
+line two","Pad ""XL""",33.03,Okinawa,2026-02-06,26
+plain,Mouse,37.35,関西,2026-03-07,2
+,Keyboard,67.41,  Okinawa ,2026-04-08,46
+"gift, wrapped","Cable, USB-C",80.39,Okinawa,2026-05-09,14
+"He said ""ok""","Pad ""XL""",0.70,Okinawa,2026-06-10,1
+"line one
+line two",Mouse,47.37,関東,2026-07-11,2
+plain,Keyboard,38.69,East,2026-08-12,29
+,"Cable, USB-C",10.83,関東,2026-09-13, 1 
+"gift, wrapped","Pad ""XL""",44.12,West,2026-10-14,12
+"He said ""ok""",Mouse,13.60,  札幌 ,2026-11-15,26
+"line one
+line two",Keyboard,3.26,West,2026-12-16,46
+plain,"Cable, USB-C",12.45,関東,2026-01-17,13
+,"Pad ""XL""",29.08,West,2026-02-18,46
+"gift, wrapped",Mouse,79.45,West,2026-03-19,24
+"He said ""ok""",Keyboard,27.02,West,2026-04-20,37
+"line one
+line two","Cable, USB-C",0.70,East,2026-05-21,6
+plain,"Pad ""XL""",59.25,  West ,2026-06-22,13
+,Mouse,93.65,札幌,2026-07-23,9
+"gift, wrapped",Keyboard,76.40,East,2026-08-24, 2 
+"He said ""ok""","Cable, USB-C",92.25,West,2026-09-25,33
+"line one
+line two","Pad ""XL""",14.93,East,2026-10-26,39
+plain,Mouse,21.39,Okinawa,2026-11-27,29
+,Keyboard,43.92,Kyushu,2026-12-28,15
+"gift, wrapped","Cable, USB-C",32.59,  Okinawa ,2026-01-01,34
+"He said ""ok""","Pad ""XL""",30.94,East,2026-02-02,13
+"line one
+line two",Mouse,47.26,West,2026-03-03,2
+plain,Keyboard,6.24,札幌,2026-04-04,22
+,"Cable, USB-C",1.92,West,2026-05-05,20
+"gift, wrapped","Pad ""XL""",96.35,East,2026-06-06,37
+"He said ""ok""",Mouse,30.60,Okinawa,2026-07-07, 3 
+"line one
+line two",Keyboard,67.71,  West ,2026-08-08,39
+plain,"Cable, USB-C",45.71,West,2026-09-09,0
+,"Pad ""XL""",10.07,Kyushu,2026-10-10,11
+"gift, wrapped",Mouse,89.06,West,2026-11-11,49
+"He said ""ok""",Keyboard,16.58,East,2026-12-12,26
+"line one
+line two","Cable, USB-C",37.62,関西,2026-01-13,0
+plain,"Pad ""XL""",59.32,Okinawa,2026-02-14,41
+,Mouse,50.02,  West ,2026-03-15,4
+"gift, wrapped",Keyboard,60.48,札幌,2026-04-16,28
+"He said ""ok""","Cable, USB-C",47.76,East,2026-05-17,46
+"line one
+line two","Pad ""XL""",39.89,札幌,2026-06-18, 22 
+plain,Mouse,62.91,Okinawa,2026-07-19,40
+,Keyboard,14.27,Okinawa,2026-08-20,11
+"gift, wrapped","Cable, USB-C",78.85,East,2026-09-21,0
+"He said ""ok""","Pad ""XL""",30.93,  Okinawa ,2026-10-22,14
+"line one
+line two",Mouse,26.95,East,2026-11-23,30
+plain,Keyboard,8.33,Okinawa,2026-12-24,13
+,"Cable, USB-C",48.33,Okinawa,2026-01-25,38
+"gift, wrapped","Pad ""XL""",98.77,West,2026-02-26,30
+"He said ""ok""",Mouse,55.50,East,2026-03-27,25
+"line one
+line two",Keyboard,9.34,札幌,2026-04-28,26
+plain,"Cable, USB-C",13.08,  関東 ,2026-05-01, 3 
+,"Pad ""XL""",46.05,West,2026-06-02,35
+"gift, wrapped",Mouse,55.19,札幌,2026-07-03,39
+"He said ""ok""",Keyboard,19.50,Okinawa,2026-08-04,8
+"line one
+line two","Cable, USB-C",72.67,Okinawa,2026-09-05,41
+plain,"Pad ""XL""",24.30,Okinawa,2026-10-06,44
+,Mouse,8.80,West,2026-11-07,0
+"gift, wrapped",Keyboard,21.20,  East ,2026-12-08,28
+"He said ""ok""","Cable, USB-C",8.54,札幌,2026-01-09,16
+"line one
+line two","Pad ""XL""",74.85,Okinawa,2026-02-10,13
+plain,Mouse,33.53,札幌,2026-03-11,49
+,Keyboard,88.90,Okinawa,2026-04-12, 18 
+"gift, wrapped","Cable, USB-C",94.76,札幌,2026-05-13,9
+"He said ""ok""","Pad ""XL""",90.29,West,2026-06-14,17
+"line one
+line two",Mouse,99.81,  East ,2026-07-15,31
+plain,Keyboard,41.85,Kyushu,2026-08-16,0
+,"Cable, USB-C",49.29,関東,2026-09-17,0
+"gift, wrapped","Pad ""XL""",36.15,East,2026-10-18,48
+"He said ""ok""",Mouse,26.19,Okinawa,2026-11-19,1
+"line one
+line two",Keyboard,81.45,East,2026-12-20,38
+plain,"Cable, USB-C",67.24,Okinawa,2026-01-21,38
+,"Pad ""XL""",53.40,  Okinawa ,2026-02-22,38
+"gift, wrapped",Mouse,14.65,East,2026-03-23, 4 
+"He said ""ok""",Keyboard,18.64,Kyushu,2026-04-24,0
+"line one
+line two","Cable, USB-C",47.38,札幌,2026-05-25,43
+plain,"Pad ""XL""",69.94,Okinawa,2026-06-26,47
+,Mouse,87.18,札幌,2026-07-27,3
+"gift, wrapped",Keyboard,85.57,Okinawa,2026-08-28,21
+"He said ""ok""","Cable, USB-C",77.71,  Okinawa ,2026-09-01,49
+"line one
+line two","Pad ""XL""",53.73,West,2026-10-02,2
+plain,Mouse,27.68,札幌,2026-11-03,42
+,Keyboard,86.48,札幌,2026-12-04,4
+"gift, wrapped","Cable, USB-C",17.50,関西,2026-01-05,4
+"He said ""ok""","Pad ""XL""",7.75,Okinawa,2026-02-06, 16 
+"line one
+line two",Mouse,75.59,札幌,2026-03-07,5
+plain,Keyboard,29.60,  関西 ,2026-04-08,12
+,"Cable, USB-C",40.37,札幌,2026-05-09,4
+"gift, wrapped","Pad ""XL""",27.16,Kyushu,2026-06-10,1
+"He said ""ok""",Mouse,87.52,East,2026-07-11,15
+"line one
+line two",Keyboard,32.42,Okinawa,2026-08-12,10
+plain,"Cable, USB-C",41.96,関西,2026-09-13,5
+,"Pad ""XL""",28.98,Okinawa,2026-10-14,0
+"gift, wrapped",Mouse,98.88,  Okinawa ,2026-11-15,0
+"He said ""ok""",Keyboard,0.21,Okinawa,2026-12-16,47
+"line one
+line two","Cable, USB-C",79.39,札幌,2026-01-17, 34 
+plain,"Pad ""XL""",26.90,East,2026-02-18,6
+,Mouse,23.02,Okinawa,2026-03-19,13
+"gift, wrapped",Keyboard,59.82,East,2026-04-20,38
+"He said ""ok""","Cable, USB-C",22.76,Okinawa,2026-05-21,1
+"line one
+line two","Pad ""XL""",96.36,  West ,2026-06-22,49
+plain,Mouse,95.62,West,2026-07-23,9
+,Keyboard,20.47,札幌,2026-08-24,41
+"gift, wrapped","Cable, USB-C",49.84,East,2026-09-25,44
+"He said ""ok""","Pad ""XL""",49.25,札幌,2026-10-26,30
+"line one
+line two",Mouse,33.58,札幌,2026-11-27,32
+plain,Keyboard,56.88,Okinawa,2026-12-28, 47 
+,"Cable, USB-C",29.79,  Okinawa ,2026-01-01,15
+"gift, wrapped","Pad ""XL""",42.43,West,2026-02-02,1
+"He said ""ok""",Mouse,52.60,札幌,2026-03-03,2
+"line one
+line two",Keyboard,70.48,West,2026-04-04,42
+plain,"Cable, USB-C",37.22,札幌,2026-05-05,29
+,"Pad ""XL""",40.14,Okinawa,2026-06-06,31
+"gift, wrapped",Mouse,77.43,East,2026-07-07,31
+"He said ""ok""",Keyboard,12.97,  Okinawa ,2026-08-08,47
+"line one
+line two","Cable, USB-C",4.56,East,2026-09-09,39
+plain,"Pad ""XL""",13.04,札幌,2026-10-10,6
+,Mouse,28.06,East,2026-11-11, 18 
+"gift, wrapped",Keyboard,6.51,East,2026-12-12,11
+"He said ""ok""","Cable, USB-C",38.59,関東,2026-01-13,3
+"line one
+line two","Pad ""XL""",84.78,札幌,2026-02-14,38
+plain,Mouse,43.36,  札幌 ,2026-03-15,46
+,Keyboard,23.93,East,2026-04-16,12
+"gift, wrapped","Cable, USB-C",22.81,Kyushu,2026-05-17,3
+"He said ""ok""","Pad ""XL""",71.57,札幌,2026-06-18,1
+"line one
+line two",Mouse,70.39,East,2026-07-19,41
+plain,Keyboard,2.94,East,2026-08-20,30
+,"Cable, USB-C",69.30,札幌,2026-09-21,4
+"gift, wrapped","Pad ""XL""",14.91,  East ,2026-10-22, 21 
+"He said ""ok""",Mouse,44.68,札幌,2026-11-23,34
+"line one
+line two",Keyboard,75.92,East,2026-12-24,35
+plain,"Cable, USB-C",97.16,West,2026-01-25,35
+,"Pad ""XL""",90.97,札幌,2026-02-26,47
+"gift, wrapped",Mouse,0.41,札幌,2026-03-27,35
+"He said ""ok""",Keyboard,10.73,East,2026-04-28,42
+"line one
+line two","Cable, USB-C",86.59,  West ,2026-05-01,28
+plain,"Pad ""XL""",75.16,Okinawa,2026-06-02,38
+,Mouse,16.50,札幌,2026-07-03,2
+"gift, wrapped",Keyboard,60.98,札幌,2026-08-04,26
+"He said ""ok""","Cable, USB-C",44.98,East,2026-09-05, 18 
+"line one
+line two","Pad ""XL""",56.53,West,2026-10-06,18
+plain,Mouse,70.31,West,2026-11-07,18
+,Keyboard,18.00,  West ,2026-12-08,18
+"gift, wrapped","Cable, USB-C",76.39,West,2026-01-09,8
+"He said ""ok""","Pad ""XL""",79.02,West,2026-02-10,29
+"line one
+line two",Mouse,80.92,札幌,2026-03-11,43
+plain,Keyboard,85.82,East,2026-04-12,30
+,"Cable, USB-C",1.51,East,2026-05-13,34
+"gift, wrapped","Pad ""XL""",37.70,West,2026-06-14,9
+"He said ""ok""",Mouse,41.19,  Okinawa ,2026-07-15,4
+"line one
+line two",Keyboard,82.42,札幌,2026-08-16, 28 
+plain,"Cable, USB-C",50.86,East,2026-09-17,35
+,"Pad ""XL""",38.92,Okinawa,2026-10-18,32
+"gift, wrapped",Mouse,36.94,West,2026-11-19,25
+"He said ""ok""",Keyboard,6.39,関西,2026-12-20,15
+"line one
+line two","Cable, USB-C",88.54,札幌,2026-01-21,7
+plain,"Pad ""XL""",76.15,  Okinawa ,2026-02-22,36
+,Mouse,28.52,札幌,2026-03-23,36
+"gift, wrapped",Keyboard,67.87,East,2026-04-24,27
+"He said ""ok""","Cable, USB-C",82.00,West,2026-05-25,14
+"line one
+line two","Pad ""XL""",87.90,Okinawa,2026-06-26,16
+plain,Mouse,1.40,East,2026-07-27, 21 
+,Keyboard,35.40,Okinawa,2026-08-28,21
+"gift, wrapped","Cable, USB-C",49.81,  West ,2026-09-01,0
+"He said ""ok""","Pad ""XL""",76.49,West,2026-10-02,32
+"line one
+line two",Mouse,72.89,West,2026-11-03,9
+plain,Keyboard,42.26,East,2026-12-04,45
+,"Cable, USB-C",70.57,札幌,2026-01-05,25
+"gift, wrapped","Pad ""XL""",49.71,East,2026-02-06,29
+"He said ""ok""",Mouse,28.38,Okinawa,2026-03-07,5
+"line one
+line two",Keyboard,14.13,  Okinawa ,2026-04-08,38
+plain,"Cable, USB-C",73.76,West,2026-05-09,16
+,"Pad ""XL""",14.08,East,2026-06-10, 13 
+"gift, wrapped",Mouse,92.91,East,2026-07-11,3
+"He said ""ok""",Keyboard,5.89,West,2026-08-12,41
+"line one
+line two","Cable, USB-C",5.85,Okinawa,2026-09-13,11
+plain,"Pad ""XL""",29.82,West,2026-10-14,39
+,Mouse,12.45,  札幌 ,2026-11-15,44
+"gift, wrapped",Keyboard,49.47,札幌,2026-12-16,29
+"He said ""ok""","Cable, USB-C",46.00,札幌,2026-01-17,47
+"line one
+line two","Pad ""XL""",3.06,West,2026-02-18,16
+plain,Mouse,29.05,関西,2026-03-19,1
+,Keyboard,37.26,Okinawa,2026-04-20,32
+"gift, wrapped","Cable, USB-C",85.18,札幌,2026-05-21, 18 
+"He said ""ok""","Pad ""XL""",46.28,  West ,2026-06-22,17
+"line one
+line two",Mouse,63.10,札幌,2026-07-23,37
+plain,Keyboard,88.96,East,2026-08-24,20
+,"Cable, USB-C",59.48,West,2026-09-25,46
+"gift, wrapped","Pad ""XL""",11.23,East,2026-10-26,21
+"He said ""ok""",Mouse,55.43,札幌,2026-11-27,17
+"line one
+line two",Keyboard,9.19,West,2026-12-28,21
+plain,"Cable, USB-C",49.91,  West ,2026-01-01,30
+,"Pad ""XL""",21.75,札幌,2026-02-02,47
+"gift, wrapped",Mouse,68.32,East,2026-03-03,27
+"He said ""ok""",Keyboard,44.02,East,2026-04-04, 16 
+"line one
+line two","Cable, USB-C",84.89,West,2026-05-05,49
+plain,"Pad ""XL""",22.99,札幌,2026-06-06,20
+,Mouse,45.60,Okinawa,2026-07-07,0
+"gift, wrapped",Keyboard,35.73,  West ,2026-08-08,21
+"He said ""ok""","Cable, USB-C",51.11,Okinawa,2026-09-09,8
+"line one
+line two","Pad ""XL""",34.17,East,2026-10-10,30
+plain,Mouse,73.35,East,2026-11-11,43
+,Keyboard,92.75,Okinawa,2026-12-12,16
+"gift, wrapped","Cable, USB-C",50.39,Okinawa,2026-01-13,16
+"He said ""ok""","Pad ""XL""",6.06,West,2026-02-14,14
+"line one
+line two",Mouse,23.03,  Kyushu ,2026-03-15, 13 
+plain,Keyboard,88.35,Okinawa,2026-04-16,2
+,"Cable, USB-C",96.19,Okinawa,2026-05-17,26
+"gift, wrapped","Pad ""XL""",44.86,関西,2026-06-18,2
+"He said ""ok""",Mouse,66.45,West,2026-07-19,1
+"line one
+line two",Keyboard,59.90,札幌,2026-08-20,4
+plain,"Cable, USB-C",88.97,札幌,2026-09-21,19
+,"Pad ""XL""",31.50,  札幌 ,2026-10-22,34
+"gift, wrapped",Mouse,91.64,West,2026-11-23,18
+"He said ""ok""",Keyboard,39.85,Okinawa,2026-12-24,35
+"line one
+line two","Cable, USB-C",79.25,West,2026-01-25,35
+plain,"Pad ""XL""",55.69,West,2026-02-26, 21 
+,Mouse,98.72,Okinawa,2026-03-27,46
+"gift, wrapped",Keyboard,61.70,Okinawa,2026-04-28,34
+"He said ""ok""","Cable, USB-C",36.93,  札幌 ,2026-05-01,45
+"line one
+line two","Pad ""XL""",76.95,East,2026-06-02,22
+plain,Mouse,72.21,Okinawa,2026-07-03,13
+,Keyboard,4.42,札幌,2026-08-04,10
+"gift, wrapped","Cable, USB-C",44.63,West,2026-09-05,45
+"He said ""ok""","Pad ""XL""",84.29,札幌,2026-10-06,40
+"line one
+line two",Mouse,1.74,関東,2026-11-07,8
+plain,Keyboard,43.86,  札幌 ,2026-12-08,7
+,"Cable, USB-C",93.16,Okinawa,2026-01-09, 33 
+"gift, wrapped","Pad ""XL""",72.64,West,2026-02-10,7
+"He said ""ok""",Mouse,68.99,West,2026-03-11,15
+"line one
+line two",Keyboard,78.70,East,2026-04-12,48
+plain,"Cable, USB-C",0.25,West,2026-05-13,22
+,"Pad ""XL""",83.83,札幌,2026-06-14,37
+"gift, wrapped",Mouse,89.14,  札幌 ,2026-07-15,27
+"He said ""ok""",Keyboard,13.45,札幌,2026-08-16,17
+"line one
+line two","Cable, USB-C",47.13,West,2026-09-17,26
+plain,"Pad ""XL""",59.83,Okinawa,2026-10-18,9
+,Mouse,73.24,Okinawa,2026-11-19,46
+"gift, wrapped",Keyboard,61.63,East,2026-12-20, 7 
+"He said ""ok""","Cable, USB-C",39.50,札幌,2026-01-21,7
+"line one
+line two","Pad ""XL""",85.01,  West ,2026-02-22,4
+plain,Mouse,68.56,Okinawa,2026-03-23,23
+,Keyboard,29.38,札幌,2026-04-24,40
+"gift, wrapped","Cable, USB-C",30.21,East,2026-05-25,31
+"He said ""ok""","Pad ""XL""",49.64,East,2026-06-26,34
+"line one
+line two",Mouse,46.79,East,2026-07-27,38
+plain,Keyboard,87.43,West,2026-08-28,3
+,"Cable, USB-C",63.80,  札幌 ,2026-09-01,10
+"gift, wrapped","Pad ""XL""",38.83,Okinawa,2026-10-02,30
+"He said ""ok""",Mouse,61.28,East,2026-11-03, 9 
+"line one
+line two",Keyboard,76.83,West,2026-12-04,9
+plain,"Cable, USB-C",1.37,札幌,2026-01-05,38
+,"Pad ""XL""",92.04,Okinawa,2026-02-06,42
+"gift, wrapped",Mouse,94.98,West,2026-03-07,45
+"He said ""ok""",Keyboard,37.11,  East ,2026-04-08,38
+"line one
+line two","Cable, USB-C",89.82,札幌,2026-05-09,22
+plain,"Pad ""XL""",97.27,札幌,2026-06-10,11
+,Mouse,49.74,West,2026-07-11,36
+"gift, wrapped",Keyboard,90.58,札幌,2026-08-12,31
+"He said ""ok""","Cable, USB-C",59.54,East,2026-09-13,17
+"line one
+line two","Pad ""XL""",38.73,Kyushu,2026-10-14, 18 
+plain,Mouse,12.95,  Okinawa ,2026-11-15,30
+,Keyboard,29.01,札幌,2026-12-16,14
+"gift, wrapped","Cable, USB-C",48.45,East,2026-01-17,1
+"He said ""ok""","Pad ""XL""",48.72,札幌,2026-02-18,25
+"line one
+line two",Mouse,45.93,West,2026-03-19,1
+plain,Keyboard,73.30,Okinawa,2026-04-20,18
+,"Cable, USB-C",13.22,East,2026-05-21,23
+"gift, wrapped","Pad ""XL""",44.53,  札幌 ,2026-06-22,9
+"He said ""ok""",Mouse,33.95,West,2026-07-23,25
+"line one
+line two",Keyboard,38.59,関西,2026-08-24,3
+plain,"Cable, USB-C",91.40,Okinawa,2026-09-25, 5 
+,"Pad ""XL""",68.16,札幌,2026-10-26,8
+"gift, wrapped",Mouse,51.26,West,2026-11-27,4
+"He said ""ok""",Keyboard,45.39,札幌,2026-12-28,10
+"line one
+line two","Cable, USB-C",34.16,  Okinawa ,2026-01-01,17
+plain,"Pad ""XL""",16.55,Okinawa,2026-02-02,43
+,Mouse,61.04,Okinawa,2026-03-03,43
+"gift, wrapped",Keyboard,83.17,West,2026-04-04,34
+"He said ""ok""","Cable, USB-C",48.36,札幌,2026-05-05,29
+"line one
+line two","Pad ""XL""",14.60,Okinawa,2026-06-06,6
+plain,Mouse,54.01,East,2026-07-07,7
+,Keyboard,34.33,  West ,2026-08-08, 27 
+"gift, wrapped","Cable, USB-C",26.44,East,2026-09-09,21
+"He said ""ok""","Pad ""XL""",3.39,札幌,2026-10-10,19
+"line one
+line two",Mouse,93.53,East,2026-11-11,1
+plain,Keyboard,13.78,Okinawa,2026-12-12,36
+,"Cable, USB-C",0.85,West,2026-01-13,26
+"gift, wrapped","Pad ""XL""",95.05,札幌,2026-02-14,45
+"He said ""ok""",Mouse,1.55,  関東 ,2026-03-15,12
+"line one
+line two",Keyboard,21.41,Okinawa,2026-04-16,49
+plain,"Cable, USB-C",78.53,札幌,2026-05-17,28
+,"Pad ""XL""",93.81,札幌,2026-06-18,36
+"gift, wrapped",Mouse,74.90,札幌,2026-07-19, 48 
+"He said ""ok""",Keyboard,26.96,Okinawa,2026-08-20,10
+"line one
+line two","Cable, USB-C",10.47,West,2026-09-21,4
+plain,"Pad ""XL""",58.77,  Okinawa ,2026-10-22,4
+,Mouse,36.61,札幌,2026-11-23,37
+"gift, wrapped",Keyboard,83.72,札幌,2026-12-24,44
+"He said ""ok""","Cable, USB-C",79.34,札幌,2026-01-25,7
+"line one
+line two","Pad ""XL""",61.77,East,2026-02-26,1
+plain,Mouse,52.88,札幌,2026-03-27,45
+,Keyboard,97.02,West,2026-04-28,33
+"gift, wrapped","Cable, USB-C",48.37,  Okinawa ,2026-05-01,33
+"He said ""ok""","Pad ""XL""",78.09,West,2026-06-02, 15 
+"line one
+line two",Mouse,87.51,West,2026-07-03,11
+plain,Keyboard,19.08,West,2026-08-04,18
+,"Cable, USB-C",65.80,札幌,2026-09-05,12
+"gift, wrapped","Pad ""XL""",86.36,札幌,2026-10-06,3
+"He said ""ok""",Mouse,11.04,East,2026-11-07,48
+"line one
+line two",Keyboard,79.77,  Okinawa ,2026-12-08,26
+plain,"Cable, USB-C",51.06,札幌,2026-01-09,7
+,"Pad ""XL""",64.34,Okinawa,2026-02-10,9
+"gift, wrapped",Mouse,23.03,関西,2026-03-11,13
+"He said ""ok""",Keyboard,16.22,Okinawa,2026-04-12,47
+"line one
+line two","Cable, USB-C",61.09,East,2026-05-13, 2 
+plain,"Pad ""XL""",24.13,札幌,2026-06-14,48
+,Mouse,53.15,  West ,2026-07-15,28
+"gift, wrapped",Keyboard,95.97,Okinawa,2026-08-16,28
+"He said ""ok""","Cable, USB-C",68.95,札幌,2026-09-17,12
+"line one
+line two","Pad ""XL""",47.36,East,2026-10-18,35
+plain,Mouse,71.43,West,2026-11-19,41
+,Keyboard,20.24,札幌,2026-12-20,14
+"gift, wrapped","Cable, USB-C",17.61,East,2026-01-21,33
+"He said ""ok""","Pad ""XL""",31.34,  East ,2026-02-22,19
+"line one
+line two",Mouse,99.25,West,2026-03-23,39
+plain,Keyboard,92.58,East,2026-04-24, 8 
+,"Cable, USB-C",38.59,Kyushu,2026-05-25,3
+"gift, wrapped","Pad ""XL""",92.36,West,2026-06-26,36
+"He said ""ok""",Mouse,19.25,West,2026-07-27,45
+"line one
+line two",Keyboard,31.91,East,2026-08-28,34
+plain,"Cable, USB-C",12.01,  East ,2026-09-01,29
+,"Pad ""XL""",16.18,West,2026-10-02,42
+"gift, wrapped",Mouse,43.92,関西,2026-11-03,15
+"He said ""ok""",Keyboard,9.69,East,2026-12-04,26
+"line one
+line two","Cable, USB-C",13.98,札幌,2026-01-05,40
+plain,"Pad ""XL""",40.06,札幌,2026-02-06,17
+,Mouse,94.98,Okinawa,2026-03-07, 40 
+"gift, wrapped",Keyboard,4.18,  East ,2026-04-08,28
+"He said ""ok""","Cable, USB-C",32.12,East,2026-05-09,8
+"line one
+line two","Pad ""XL""",53.17,Okinawa,2026-06-10,0
+plain,Mouse,63.77,West,2026-07-11,16
+,Keyboard,15.61,East,2026-08-12,16
+"gift, wrapped","Cable, USB-C",76.61,West,2026-09-13,43
+"He said ""ok""","Pad ""XL""",30.73,East,2026-10-14,38
+"line one
+line two",Mouse,22.45,  East ,2026-11-15,42
+plain,Keyboard,42.09,Okinawa,2026-12-16,23
+,"Cable, USB-C",74.92,East,2026-01-17,16
+"gift, wrapped","Pad ""XL""",52.51,West,2026-02-18, 1 
+"He said ""ok""",Mouse,91.02,East,2026-03-19,13
+"line one
+line two",Keyboard,65.15,Okinawa,2026-04-20,36
+plain,"Cable, USB-C",42.03,札幌,2026-05-21,43
+,"Pad ""XL""",96.83,  札幌 ,2026-06-22,33
+"gift, wrapped",Mouse,26.81,West,2026-07-23,23
+"He said ""ok""",Keyboard,50.70,West,2026-08-24,37
+"line one
+line two","Cable, USB-C",30.27,札幌,2026-09-25,20
+plain,"Pad ""XL""",57.53,East,2026-10-26,44
+,Mouse,17.55,Okinawa,2026-11-27,18
+"gift, wrapped",Keyboard,57.33,West,2026-12-28,7
+"He said ""ok""","Cable, USB-C",77.14,  Okinawa ,2026-01-01, 31 
+"line one
+line two","Pad ""XL""",6.23,East,2026-02-02,26
+plain,Mouse,38.97,West,2026-03-03,15
+,Keyboard,24.48,札幌,2026-04-04,29
+"gift, wrapped","Cable, USB-C",50.24,札幌,2026-05-05,22
+"He said ""ok""","Pad ""XL""",78.79,Okinawa,2026-06-06,39
+"line one
+line two",Mouse,62.02,East,2026-07-07,47
+plain,Keyboard,43.55,  Okinawa ,2026-08-08,7
+,"Cable, USB-C",75.34,札幌,2026-09-09,18
+"gift, wrapped","Pad ""XL""",6.24,関西,2026-10-10,11
+"He said ""ok""",Mouse,2.22,札幌,2026-11-11,5
+"line one
+line two",Keyboard,72.28,札幌,2026-12-12, 2 
+plain,"Cable, USB-C",4.46,West,2026-01-13,24
+,"Pad ""XL""",68.06,East,2026-02-14,8
+"gift, wrapped",Mouse,75.87,  West ,2026-03-15,0
+"He said ""ok""",Keyboard,83.02,Okinawa,2026-04-16,28
+"line one
+line two","Cable, USB-C",38.58,East,2026-05-17,0
+plain,"Pad ""XL""",42.45,Okinawa,2026-06-18,28
+,Mouse,12.84,Okinawa,2026-07-19,35
+"gift, wrapped",Keyboard,36.81,札幌,2026-08-20,1
+"He said ""ok""","Cable, USB-C",55.33,West,2026-09-21,12
+"line one
+line two","Pad ""XL""",60.55,  Okinawa ,2026-10-22,6
+plain,Mouse,64.92,East,2026-11-23, 15 
+,Keyboard,94.04,West,2026-12-24,1
+"gift, wrapped","Cable, USB-C",68.57,Okinawa,2026-01-25,17
+"He said ""ok""","Pad ""XL""",36.66,札幌,2026-02-26,37
+"line one
+line two",Mouse,69.71,West,2026-03-27,40
+plain,Keyboard,7.31,East,2026-04-28,46
+
+,"Cable, USB-C",53.47,  Okinawa ,2026-05-01,10
+"gift, wrapped","Pad ""XL""",24.36,Okinawa,2026-06-02,34
+"He said ""ok""",Mouse,24.28,Kyushu,2026-07-03,16
+"line one
+line two",Keyboard,70.66,East,2026-08-04,21
+plain,"Cable, USB-C",41.85,関東,2026-09-05,0
+,"Pad ""XL""",27.07,Okinawa,2026-10-06, 30 
+"gift, wrapped",Mouse,50.30,札幌,2026-11-07,45
+"He said ""ok""",Keyboard,90.55,  East ,2026-12-08,35
+"line one
+line two","Cable, USB-C",66.24,West,2026-01-09,48
+plain,"Pad ""XL""",97.64,West,2026-02-10,44
+,Mouse,84.82,Okinawa,2026-03-11,43
+"gift, wrapped",Keyboard,84.73,West,2026-04-12,17
+"He said ""ok""","Cable, USB-C",38.37,Okinawa,2026-05-13,28
+"line one
+line two","Pad ""XL""",40.68,West,2026-06-14,22
+plain,Mouse,44.19,  East ,2026-07-15,0
+,Keyboard,84.86,Okinawa,2026-08-16,23
+"gift, wrapped","Cable, USB-C",19.04,West,2026-09-17, 48 
+"He said ""ok""","Pad ""XL""",46.99,West,2026-10-18,2
+"line one
+line two",Mouse,59.72,Okinawa,2026-11-19,48
+plain,Keyboard,80.29,札幌,2026-12-20,44
+,"Cable, USB-C",47.14,Kyushu,2026-01-21,9
+"gift, wrapped","Pad ""XL""",66.00,  West ,2026-02-22,34
+"He said ""ok""",Mouse,70.36,Okinawa,2026-03-23,39
+"line one
+line two",Keyboard,67.71,Okinawa,2026-04-24,40
+plain,"Cable, USB-C",43.26,East,2026-05-25,1
+,"Pad ""XL""",32.91,East,2026-06-26,27
+"gift, wrapped",Mouse,26.45,関西,2026-07-27,8
+"He said ""ok""",Keyboard,14.60,Okinawa,2026-08-28, 2 
+"line one
+line two","Cable, USB-C",94.27,  East ,2026-09-01,0
+plain,"Pad ""XL""",91.54,East,2026-10-02,32
+,Mouse,52.38,Okinawa,2026-11-03,22
+"gift, wrapped",Keyboard,28.68,札幌,2026-12-04,7
+"He said ""ok""","Cable, USB-C",57.06,West,2026-01-05,32
+"line one
+line two","Pad ""XL""",23.57,East,2026-02-06,46
+plain,Mouse,43.98,関東,2026-03-07,3
+,Keyboard,72.84,  Okinawa ,2026-04-08,30
+"gift, wrapped","Cable, USB-C",30.14,Okinawa,2026-05-09,21
+"He said ""ok""","Pad ""XL""",10.87,関西,2026-06-10,5
+"line one
+line two",Mouse,73.99,East,2026-07-11, 40 
+plain,Keyboard,24.19,West,2026-08-12,21
+,"Cable, USB-C",29.87,札幌,2026-09-13,39
+"gift, wrapped","Pad ""XL""",89.00,札幌,2026-10-14,39
+"He said ""ok""",Mouse,18.58,  West ,2026-11-15,1
+"line one
+line two",Keyboard,69.42,札幌,2026-12-16,24
+plain,"Cable, USB-C",44.35,West,2026-01-17,43
+,"Pad ""XL""",1.22,West,2026-02-18,8
+"gift, wrapped",Mouse,92.90,札幌,2026-03-19,44
+"He said ""ok""",Keyboard,99.42,East,2026-04-20,25
+"line one
+line two","Cable, USB-C",88.45,East,2026-05-21,43
+plain,"Pad ""XL""",29.62,  Okinawa ,2026-06-22, 15 
+,Mouse,32.89,Okinawa,2026-07-23,48
+"gift, wrapped",Keyboard,68.83,East,2026-08-24,43
+"He said ""ok""","Cable, USB-C",28.42,関西,2026-09-25,10
+"line one
+line two","Pad ""XL""",29.71,札幌,2026-10-26,5
+plain,Mouse,70.33,West,2026-11-27,40
+,Keyboard,58.51,札幌,2026-12-28,35
+"gift, wrapped","Cable, USB-C",71.20,  札幌 ,2026-01-01,20
+"He said ""ok""","Pad ""XL""",26.43,West,2026-02-02,37
+"line one
+line two",Mouse,77.84,West,2026-03-03,2
+plain,Keyboard,88.04,West,2026-04-04,46
+,"Cable, USB-C",5.19,札幌,2026-05-05, 38 
+"gift, wrapped","Pad ""XL""",25.47,Okinawa,2026-06-06,7
+"He said ""ok""",Mouse,93.21,East,2026-07-07,13
+"line one
+line two",Keyboard,54.16,  West ,2026-08-08,49
+plain,"Cable, USB-C",66.62,East,2026-09-09,47
+,"Pad ""XL""",62.63,West,2026-10-10,18
+"gift, wrapped",Mouse,55.30,Okinawa,2026-11-11,33
+"He said ""ok""",Keyboard,37.23,East,2026-12-12,18
+"line one
+line two","Cable, USB-C",73.46,West,2026-01-13,41
+plain,"Pad ""XL""",82.05,札幌,2026-02-14,37
+,Mouse,69.09,  札幌 ,2026-03-15,35
+"gift, wrapped",Keyboard,2.20,East,2026-04-16, 16 
+"He said ""ok""","Cable, USB-C",58.49,Okinawa,2026-05-17,13
+"line one
+line two","Pad ""XL""",86.22,East,2026-06-18,6
+plain,Mouse,58.87,West,2026-07-19,15
+,Keyboard,14.72,札幌,2026-08-20,7
+"gift, wrapped","Cable, USB-C",23.36,East,2026-09-21,0
+"He said ""ok""","Pad ""XL""",28.24,  West ,2026-10-22,16
+"line one
+line two",Mouse,67.72,Okinawa,2026-11-23,30
+plain,Keyboard,84.94,East,2026-12-24,43
+,"Cable, USB-C",1.79,札幌,2026-01-25,20
+"gift, wrapped","Pad ""XL""",67.62,West,2026-02-26,48
+"He said ""ok""",Mouse,40.87,Okinawa,2026-03-27, 10 
+"line one
+line two",Keyboard,27.74,Okinawa,2026-04-28,31
+plain,"Cable, USB-C",61.99,  札幌 ,2026-05-01,6
+,"Pad ""XL""",13.22,East,2026-06-02,31
+"gift, wrapped",Mouse,12.69,West,2026-07-03,38
+"He said ""ok""",Keyboard,30.55,East,2026-08-04,10
+"line one
+line two","Cable, USB-C",16.56,札幌,2026-09-05,3
+plain,"Pad ""XL""",2.70,West,2026-10-06,44
+,Mouse,13.90,West,2026-11-07,4
+"gift, wrapped",Keyboard,60.47,  札幌 ,2026-12-08,4
+"He said ""ok""","Cable, USB-C",88.71,Okinawa,2026-01-09,31
+"line one
+line two","Pad ""XL""",5.56,札幌,2026-02-10, 37 
+plain,Mouse,74.36,Okinawa,2026-03-11,11
+,Keyboard,36.35,West,2026-04-12,21
+"gift, wrapped","Cable, USB-C",45.42,札幌,2026-05-13,23
+"He said ""ok""","Pad ""XL""",15.60,関東,2026-06-14,5
+"line one
+line two",Mouse,24.36,  Okinawa ,2026-07-15,15
+plain,Keyboard,70.46,Okinawa,2026-08-16,48
+,"Cable, USB-C",35.53,札幌,2026-09-17,37
+"gift, wrapped","Pad ""XL""",39.19,札幌,2026-10-18,17
+"He said ""ok""",Mouse,92.38,Okinawa,2026-11-19,22
+"line one
+line two",Keyboard,3.08,Okinawa,2026-12-20,31
+plain,"Cable, USB-C",50.63,札幌,2026-01-21, 35 
+,"Pad ""XL""",48.14,  Kyushu ,2026-02-22,9
+"gift, wrapped",Mouse,49.29,関西,2026-03-23,0
+"He said ""ok""",Keyboard,62.31,West,2026-04-24,32
+"line one
+line two","Cable, USB-C",99.59,Okinawa,2026-05-25,38
+plain,"Pad ""XL""",8.20,Okinawa,2026-06-26,49
+,Mouse,16.92,札幌,2026-07-27,17
+"gift, wrapped",Keyboard,29.19,関西,2026-08-28,12
+"He said ""ok""","Cable, USB-C",58.01,  East ,2026-09-01,33
+"line one
+line two","Pad ""XL""",47.37,Kyushu,2026-10-02,2
+plain,Mouse,80.12,West,2026-11-03,2
+,Keyboard,47.68,札幌,2026-12-04, 33 
+"gift, wrapped","Cable, USB-C",46.14,West,2026-01-05,49
+"He said ""ok""","Pad ""XL""",4.95,East,2026-02-06,38
+"line one
+line two",Mouse,30.52,West,2026-03-07,37
+plain,Keyboard,61.82,  Okinawa ,2026-04-08,4
+,"Cable, USB-C",23.63,Kyushu,2026-05-09,0
+"gift, wrapped","Pad ""XL""",78.55,札幌,2026-06-10,26
+"He said ""ok""",Mouse,83.02,Okinawa,2026-07-11,36
+"line one
+line two",Keyboard,33.94,West,2026-08-12,12
+plain,"Cable, USB-C",92.94,Okinawa,2026-09-13,46
+,"Pad ""XL""",19.12,East,2026-10-14,15
+"gift, wrapped",Mouse,79.10,  Okinawa ,2026-11-15, 0 
+"He said ""ok""",Keyboard,58.65,札幌,2026-12-16,10
+"line one
+line two","Cable, USB-C",53.92,West,2026-01-17,11
+plain,"Pad ""XL""",35.30,札幌,2026-02-18,13
+,Mouse,22.13,Okinawa,2026-03-19,46
+"gift, wrapped",Keyboard,4.13,関西,2026-04-20,5
+"He said ""ok""","Cable, USB-C",34.07,Okinawa,2026-05-21,43
+"line one
+line two","Pad ""XL""",62.82,  East ,2026-06-22,23
+plain,Mouse,61.56,札幌,2026-07-23,2
+,Keyboard,7.65,West,2026-08-24,28
+"gift, wrapped","Cable, USB-C",2.49,関東,2026-09-25,3
+"He said ""ok""","Pad ""XL""",6.85,East,2026-10-26, 29 
+"line one
+line two",Mouse,88.45,Okinawa,2026-11-27,0
+plain,Keyboard,97.65,札幌,2026-12-28,10
+,"Cable, USB-C",16.11,  関西 ,2026-01-01,8
+"gift, wrapped","Pad ""XL""",58.81,Okinawa,2026-02-02,43
+"He said ""ok""",Mouse,45.00,East,2026-03-03,15
+"line one
+line two",Keyboard,91.54,East,2026-04-04,11
+plain,"Cable, USB-C",94.26,East,2026-05-05,4
+,"Pad ""XL""",3.45,West,2026-06-06,3
+"gift, wrapped",Mouse,39.16,Okinawa,2026-07-07,25
+"He said ""ok""",Keyboard,58.12,  札幌 ,2026-08-08,19
+"line one
+line two","Cable, USB-C",94.00,札幌,2026-09-09, 6 
+plain,"Pad ""XL""",59.11,Okinawa,2026-10-10,49
+,Mouse,8.62,West,2026-11-11,8
+"gift, wrapped",Keyboard,33.94,札幌,2026-12-12,22
+"He said ""ok""","Cable, USB-C",68.95,East,2026-01-13,43
+"line one
+line two","Pad ""XL""",50.70,East,2026-02-14,21
+plain,Mouse,34.04,  West ,2026-03-15,43
+,Keyboard,43.87,West,2026-04-16,30
+"gift, wrapped","Cable, USB-C",43.15,札幌,2026-05-17,47
+"He said ""ok""","Pad ""XL""",18.01,Okinawa,2026-06-18,26
+"line one
+line two",Mouse,64.80,West,2026-07-19,19
+plain,Keyboard,98.13,East,2026-08-20, 33 
+,"Cable, USB-C",25.71,East,2026-09-21,39
+"gift, wrapped","Pad ""XL""",8.21,  West ,2026-10-22,47
+"He said ""ok""",Mouse,12.65,Kyushu,2026-11-23,16
+"line one
+line two",Keyboard,43.50,West,2026-12-24,20
+plain,"Cable, USB-C",37.55,Okinawa,2026-01-25,39
+,"Pad ""XL""",26.72,Okinawa,2026-02-26,0
+"gift, wrapped",Mouse,91.30,West,2026-03-27,36
+"He said ""ok""",Keyboard,48.44,札幌,2026-04-28,33
+"line one
+line two","Cable, USB-C",78.35,  East ,2026-05-01,1
+plain,"Pad ""XL""",9.07,Kyushu,2026-06-02,11
+,Mouse,99.56,Okinawa,2026-07-03, 8 
+"gift, wrapped",Keyboard,30.99,Okinawa,2026-08-04,47
+"He said ""ok""","Cable, USB-C",54.84,East,2026-09-05,31
+"line one
+line two","Pad ""XL""",86.28,Okinawa,2026-10-06,32
+plain,Mouse,90.02,札幌,2026-11-07,38
+,Keyboard,40.08,  札幌 ,2026-12-08,16
+"gift, wrapped","Cable, USB-C",62.62,East,2026-01-09,43
+"He said ""ok""","Pad ""XL""",91.30,札幌,2026-02-10,36
+"line one
+line two",Mouse,0.21,札幌,2026-03-11,19
+plain,Keyboard,89.87,East,2026-04-12,40
+,"Cable, USB-C",90.17,札幌,2026-05-13,36
+"gift, wrapped","Pad ""XL""",13.84,West,2026-06-14, 48 
+"He said ""ok""",Mouse,7.31,  West ,2026-07-15,9
+"line one
+line two",Keyboard,95.57,West,2026-08-16,8
+plain,"Cable, USB-C",64.04,West,2026-09-17,25
+,"Pad ""XL""",95.92,East,2026-10-18,49
+"gift, wrapped",Mouse,19.25,East,2026-11-19,15
+"He said ""ok""",Keyboard,63.16,Okinawa,2026-12-20,8
+"line one
+line two","Cable, USB-C",37.45,Okinawa,2026-01-21,14
+plain,"Pad ""XL""",38.69,  West ,2026-02-22,17
+,Mouse,73.17,Okinawa,2026-03-23,17
+"gift, wrapped",Keyboard,87.46,札幌,2026-04-24,36
+"He said ""ok""","Cable, USB-C",40.37,East,2026-05-25, 23 
+"line one
+line two","Pad ""XL""",53.32,Okinawa,2026-06-26,44
+plain,Mouse,80.11,Okinawa,2026-07-27,44
+,Keyboard,93.06,Okinawa,2026-08-28,1
+"gift, wrapped","Cable, USB-C",39.34,  Okinawa ,2026-09-01,25
+"He said ""ok""","Pad ""XL""",2.66,West,2026-10-02,10
+"line one
+line two",Mouse,48.30,札幌,2026-11-03,46
+plain,Keyboard,92.51,West,2026-12-04,47
+,"Cable, USB-C",42.59,East,2026-01-05,26
+"gift, wrapped","Pad ""XL""",23.78,West,2026-02-06,4
+"He said ""ok""",Mouse,83.19,札幌,2026-03-07,14
+"line one
+line two",Keyboard,88.54,  West ,2026-04-08, 42 
+plain,"Cable, USB-C",89.79,札幌,2026-05-09,49
+,"Pad ""XL""",50.76,West,2026-06-10,8
+"gift, wrapped",Mouse,51.60,East,2026-07-11,40
+"He said ""ok""",Keyboard,76.79,East,2026-08-12,26
+"line one
+line two","Cable, USB-C",5.73,East,2026-09-13,0
+plain,"Pad ""XL""",22.20,Kyushu,2026-10-14,19
+,Mouse,41.70,  札幌 ,2026-11-15,49
+"gift, wrapped",Keyboard,2.72,East,2026-12-16,21
+"He said ""ok""","Cable, USB-C",64.66,Okinawa,2026-01-17,25
+"line one
+line two","Pad ""XL""",24.26,West,2026-02-18,3
+plain,Mouse,81.97,West,2026-03-19, 6 
+,Keyboard,54.85,West,2026-04-20,33
+"gift, wrapped","Cable, USB-C",84.40,West,2026-05-21,30
+"He said ""ok""","Pad ""XL""",97.63,  East ,2026-06-22,9
+"line one
+line two",Mouse,71.41,Okinawa,2026-07-23,25
+plain,Keyboard,75.83,札幌,2026-08-24,25
+,"Cable, USB-C",15.68,札幌,2026-09-25,14
+"gift, wrapped","Pad ""XL""",55.06,Okinawa,2026-10-26,37
+"He said ""ok""",Mouse,34.22,East,2026-11-27,15
+"line one
+line two",Keyboard,62.28,札幌,2026-12-28,43
+plain,"Cable, USB-C",92.07,  Okinawa ,2026-01-01,32
+,"Pad ""XL""",10.51,East,2026-02-02, 41 
+"gift, wrapped",Mouse,21.21,East,2026-03-03,48
+"He said ""ok""",Keyboard,92.68,Okinawa,2026-04-04,42
+"line one
+line two","Cable, USB-C",76.27,East,2026-05-05,45
+plain,"Pad ""XL""",44.86,Kyushu,2026-06-06,2
+,Mouse,39.91,札幌,2026-07-07,20
+"gift, wrapped",Keyboard,16.61,  関西 ,2026-08-08,2
+"He said ""ok""","Cable, USB-C",21.79,関東,2026-09-09,14
+"line one
+line two","Pad ""XL""",19.25,East,2026-10-10,24
+plain,Mouse,32.99,West,2026-11-11,37
+,Keyboard,6.04,Okinawa,2026-12-12,18
+"gift, wrapped","Cable, USB-C",47.34,West,2026-01-13, 48 
+"He said ""ok""","Pad ""XL""",11.66,Okinawa,2026-02-14,31
+"line one
+line two",Mouse,73.61,  札幌 ,2026-03-15,2
+plain,Keyboard,95.32,West,2026-04-16,5
+,"Cable, USB-C",46.43,札幌,2026-05-17,31
+"gift, wrapped","Pad ""XL""",34.41,East,2026-06-18,21
+"He said ""ok""",Mouse,62.56,West,2026-07-19,13
+"line one
+line two",Keyboard,90.05,札幌,2026-08-20,17
+plain,"Cable, USB-C",2.60,West,2026-09-21,37
+,"Pad ""XL""",44.48,  関西 ,2026-10-22,18
+"gift, wrapped",Mouse,21.77,West,2026-11-23,3
+"He said ""ok""",Keyboard,27.42,札幌,2026-12-24, 49 
+"line one
+line two","Cable, USB-C",72.54,West,2026-01-25,46
+plain,"Pad ""XL""",50.47,East,2026-02-26,9
+,Mouse,18.35,Okinawa,2026-03-27,31
+"gift, wrapped",Keyboard,64.52,Okinawa,2026-04-28,20
+"He said ""ok""","Cable, USB-C",67.37,  West ,2026-05-01,28
+"line one
+line two","Pad ""XL""",17.20,West,2026-06-02,31
+plain,Mouse,49.53,West,2026-07-03,30
+,Keyboard,17.63,East,2026-08-04,31
+"gift, wrapped","Cable, USB-C",87.55,East,2026-09-05,31
+"He said ""ok""","Pad ""XL""",7.76,West,2026-10-06,19
+"line one
+line two",Mouse,62.36,札幌,2026-11-07, 7 
+plain,Keyboard,86.75,  Okinawa ,2026-12-08,38
+,"Cable, USB-C",99.55,West,2026-01-09,10
+"gift, wrapped","Pad ""XL""",9.65,East,2026-02-10,0
+"He said ""ok""",Mouse,87.90,East,2026-03-11,39
+"line one
+line two",Keyboard,49.85,East,2026-04-12,36
+plain,"Cable, USB-C",35.57,East,2026-05-13,10
+,"Pad ""XL""",26.68,West,2026-06-14,16
+"gift, wrapped",Mouse,71.47,  Okinawa ,2026-07-15,47
+"He said ""ok""",Keyboard,18.05,札幌,2026-08-16,27
+"line one
+line two","Cable, USB-C",87.04,Okinawa,2026-09-17,22
+plain,"Pad ""XL""",59.72,札幌,2026-10-18, 11 
+,Mouse,25.17,Okinawa,2026-11-19,16
+"gift, wrapped",Keyboard,21.63,Okinawa,2026-12-20,38
+"He said ""ok""","Cable, USB-C",91.93,札幌,2026-01-21,18
+"line one
+line two","Pad ""XL""",27.22,  Okinawa ,2026-02-22,29
+plain,Mouse,5.90,East,2026-03-23,24
+,Keyboard,91.44,West,2026-04-24,39
+"gift, wrapped","Cable, USB-C",3.35,West,2026-05-25,37
+"He said ""ok""","Pad ""XL""",38.64,Okinawa,2026-06-26,14
+"line one
+line two",Mouse,81.44,Okinawa,2026-07-27,34
+plain,Keyboard,21.44,West,2026-08-28,36
+,"Cable, USB-C",20.87,  Kyushu ,2026-09-01, 4 
+"gift, wrapped","Pad ""XL""",12.13,札幌,2026-10-02,2
+"He said ""ok""",Mouse,7.32,Okinawa,2026-11-03,6
+"line one
+line two",Keyboard,94.13,Okinawa,2026-12-04,49
+plain,"Cable, USB-C",64.52,Okinawa,2026-01-05,42
+,"Pad ""XL""",23.93,Kyushu,2026-02-06,5
+"gift, wrapped",Mouse,4.04,East,2026-03-07,34
+"He said ""ok""",Keyboard,91.86,  West ,2026-04-08,15
+"line one
+line two","Cable, USB-C",13.63,Okinawa,2026-05-09,9
+plain,"Pad ""XL""",17.13,関西,2026-06-10,1
+,Mouse,3.67,Okinawa,2026-07-11,39
+"gift, wrapped",Keyboard,26.45,関東,2026-08-12, 8 
+"He said ""ok""","Cable, USB-C",6.24,Kyushu,2026-09-13,11
+"line one
+line two","Pad ""XL""",11.34,West,2026-10-14,4
+plain,Mouse,69.79,  West ,2026-11-15,36
+,Keyboard,20.27,West,2026-12-16,42
+"gift, wrapped","Cable, USB-C",62.95,West,2026-01-17,11
+"He said ""ok""","Pad ""XL""",46.58,East,2026-02-18,26
+"line one
+line two",Mouse,76.54,Okinawa,2026-03-19,28
+plain,Keyboard,27.47,East,2026-04-20,3
+,"Cable, USB-C",30.77,Okinawa,2026-05-21,3
+"gift, wrapped","Pad ""XL""",37.28,  East ,2026-06-22,24
+"He said ""ok""",Mouse,33.84,Okinawa,2026-07-23, 46 
+"line one
+line two",Keyboard,13.84,East,2026-08-24,15
+plain,"Cable, USB-C",1.55,関西,2026-09-25,12
+,"Pad ""XL""",94.97,Okinawa,2026-10-26,32
+"gift, wrapped",Mouse,46.02,East,2026-11-27,8
+"He said ""ok""",Keyboard,18.57,West,2026-12-28,16
+"line one
+line two","Cable, USB-C",41.05,  札幌 ,2026-01-01,47
+plain,"Pad ""XL""",34.30,West,2026-02-02,16
+,Mouse,79.98,West,2026-03-03,1
+"gift, wrapped",Keyboard,16.93,East,2026-04-04,26
+"He said ""ok""","Cable, USB-C",62.49,Okinawa,2026-05-05,25
+"line one
+line two","Pad ""XL""",55.88,West,2026-06-06, 45 
+plain,Mouse,98.50,East,2026-07-07,0
+,Keyboard,59.23,  East ,2026-08-08,48
+"gift, wrapped","Cable, USB-C",64.50,Okinawa,2026-09-09,32
+"He said ""ok""","Pad ""XL""",85.04,Okinawa,2026-10-10,6
+"line one
+line two",Mouse,21.41,Okinawa,2026-11-11,48
+plain,Keyboard,3.07,札幌,2026-12-12,18
+,"Cable, USB-C",74.64,East,2026-01-13,41
+"gift, wrapped","Pad ""XL""",60.86,Okinawa,2026-02-14,0
+"He said ""ok""",Mouse,55.00,  East ,2026-03-15,8
+"line one
+line two",Keyboard,63.21,Okinawa,2026-04-16,5
+plain,"Cable, USB-C",0.92,Okinawa,2026-05-17, 2 
+,"Pad ""XL""",46.39,West,2026-06-18,48
+"gift, wrapped",Mouse,4.76,札幌,2026-07-19,38
+"He said ""ok""",Keyboard,72.75,East,2026-08-20,7
+"line one
+line two","Cable, USB-C",83.11,Okinawa,2026-09-21,38
+plain,"Pad ""XL""",27.08,  West ,2026-10-22,47
+,Mouse,83.45,East,2026-11-23,22
+"gift, wrapped",Keyboard,70.56,West,2026-12-24,40
+"He said ""ok""","Cable, USB-C",5.28,札幌,2026-01-25,22
+"line one
+line two","Pad ""XL""",27.89,関西,2026-02-26,5
+plain,Mouse,74.21,Okinawa,2026-03-27,45
+,Keyboard,42.24,札幌,2026-04-28, 26 
+"gift, wrapped","Cable, USB-C",22.05,  East ,2026-05-01,49
+"He said ""ok""","Pad ""XL""",34.86,East,2026-06-02,14
+"line one
+line two",Mouse,71.43,West,2026-07-03,29
+plain,Keyboard,0.20,West,2026-08-04,8
+,"Cable, USB-C",33.27,West,2026-09-05,14
+"gift, wrapped","Pad ""XL""",27.43,West,2026-10-06,2
+"He said ""ok""",Mouse,82.65,Okinawa,2026-11-07,7
+"line one
+line two",Keyboard,59.25,  Okinawa ,2026-12-08,22
+plain,"Cable, USB-C",16.61,Kyushu,2026-01-09,2
+,"Pad ""XL""",21.01,Okinawa,2026-02-10,33
+"gift, wrapped",Mouse,81.75,East,2026-03-11, 34 
+"He said ""ok""",Keyboard,4.02,Kyushu,2026-04-12,14
+"line one
+line two","Cable, USB-C",11.78,Okinawa,2026-05-13,16
+plain,"Pad ""XL""",78.30,East,2026-06-14,30
+,Mouse,72.80,  East ,2026-07-15,31
+"gift, wrapped",Keyboard,99.37,Okinawa,2026-08-16,29
+"He said ""ok""","Cable, USB-C",12.25,East,2026-09-17,32
+"line one
+line two","Pad ""XL""",10.94,札幌,2026-10-18,13
+plain,Mouse,35.35,Kyushu,2026-11-19,1
+,Keyboard,16.57,関東,2026-12-20,13
+"gift, wrapped","Cable, USB-C",45.55,札幌,2026-01-21,18
+"He said ""ok""","Pad ""XL""",77.21,  West ,2026-02-22, 7 
+"line one
+line two",Mouse,74.39,East,2026-03-23,36
+plain,Keyboard,40.68,East,2026-04-24,22
+,"Cable, USB-C",14.17,Okinawa,2026-05-25,15
+"gift, wrapped","Pad ""XL""",28.42,Kyushu,2026-06-26,10
+"He said ""ok""",Mouse,47.04,Okinawa,2026-07-27,4
+"line one
+line two",Keyboard,99.11,Okinawa,2026-08-28,29
+plain,"Cable, USB-C",96.48,  East ,2026-09-01,45
+,"Pad ""XL""",49.90,Okinawa,2026-10-02,38
+"gift, wrapped",Mouse,4.78,Okinawa,2026-11-03,24
+"He said ""ok""",Keyboard,70.07,Okinawa,2026-12-04,42
+"line one
+line two","Cable, USB-C",47.92,West,2026-01-05, 47 
+plain,"Pad ""XL""",46.96,East,2026-02-06,19
+,Mouse,4.13,Kyushu,2026-03-07,5
+"gift, wrapped",Keyboard,54.04,  East ,2026-04-08,15
+"He said ""ok""","Cable, USB-C",34.86,East,2026-05-09,23
+"line one
+line two","Pad ""XL""",69.64,West,2026-06-10,22
+plain,Mouse,94.24,West,2026-07-11,29
+,Keyboard,97.17,East,2026-08-12,32
+"gift, wrapped","Cable, USB-C",97.00,West,2026-09-13,36
+"He said ""ok""","Pad ""XL""",20.30,札幌,2026-10-14,36
+"line one
+line two",Mouse,81.30,  East ,2026-11-15,33
+plain,Keyboard,94.84,West,2026-12-16, 22 
+,"Cable, USB-C",90.95,札幌,2026-01-17,23
+"gift, wrapped","Pad ""XL""",90.80,West,2026-02-18,33
+"He said ""ok""",Mouse,84.57,West,2026-03-19,42
+"line one
+line two",Keyboard,59.47,West,2026-04-20,31
+plain,"Cable, USB-C",37.98,札幌,2026-05-21,9
+,"Pad ""XL""",18.01,  Kyushu ,2026-06-22,15
+"gift, wrapped",Mouse,40.65,West,2026-07-23,5
+"He said ""ok""",Keyboard,99.92,East,2026-08-24,32
+"line one
+line two","Cable, USB-C",37.97,Okinawa,2026-09-25,19
+plain,"Pad ""XL""",63.69,Okinawa,2026-10-26,47
+,Mouse,14.54,West,2026-11-27, 26 
+"gift, wrapped",Keyboard,25.53,札幌,2026-12-28,9
+"He said ""ok""","Cable, USB-C",3.64,  関西 ,2026-01-01,17
+"line one
+line two","Pad ""XL""",35.55,Okinawa,2026-02-02,45
+plain,Mouse,39.68,Okinawa,2026-03-03,3
+,Keyboard,72.10,Okinawa,2026-04-04,21
+"gift, wrapped","Cable, USB-C",42.04,East,2026-05-05,18
+"He said ""ok""","Pad ""XL""",44.42,Okinawa,2026-06-06,6
+"line one
+line two",Mouse,4.95,札幌,2026-07-07,27
+plain,Keyboard,89.88,  Okinawa ,2026-08-08,47

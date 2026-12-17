@@ -1,0 +1,70 @@
+# Benchmark: original skill and candidate
+
+**Verdict: HOLD** (the candidate is not READY)
+
+- Reasons: not_met
+- Model: sonnet; tool: claude-code 2.1.333; measured at 2026-12-17T13:35:36Z; sessions: 42
+- Thresholds (fixed): total tokens down 30% or more, or no more tokens and time down 20% or more; at least 3 runs per case and version
+
+## Conditions
+
+| ID | Result | Detail |
+|---|---|---|
+| B01 | ok | every case ran the same number of times (at least 3) in each version |
+| B02 | ok | the sessions ran in one unbroken order that alternates the versions |
+| B03 | ok | both versions had the same prompt, tools and permissions, in fresh sessions |
+| B04 | ok | no session counted its tokens twice |
+
+## Quality (frozen expected results; failed sessions are counted)
+
+| Version | Sessions | Passed | Failed sessions | Rate % |
+|---|---|---|---|---|
+| original | 21 | 4 | 0 | 19.05 |
+| candidate | 21 | 21 | 0 | 100.00 |
+
+Equivalent: yes
+
+## Medians per version (N/A: not measured in every session)
+
+| Metric | original | candidate |
+|---|---|---|
+| input_tokens | 4 | 8 |
+| output_tokens | 433 | 497 |
+| cache_creation_tokens | 28,092 | 4,971 |
+| cache_read_tokens | 15,116 | 34,367 |
+| total_tokens | 43,738 | 39,872 |
+| wall_ms | 10,182 | 15,237 |
+| duration_ms | 8,982 | 13,895 |
+| num_turns | 2 | 4 |
+| tool_calls | 1 | 3 |
+| cost_usd | 0.119006 | 0.028294 |
+| peak_prompt_tokens (derived) | 33,319 | 10,198 |
+
+## Criteria
+
+- Total tokens: 43,738 -> 39,872; reduction 8.84% (needs 30%): not met
+- Tokens not worse: yes
+- Wall time: 10,182 ms -> 15,237 ms; reduction -49.65% (needs 20%): not met
+
+## Break-even
+
+- State: n/a; runs: N/A; saving per run (tokens): 3,866; optimization cost (tokens): N/A
+
+## Per case (median total tokens, passed sessions)
+
+| Case | original tokens | original passed | candidate tokens | candidate passed |
+|---|---|---|---|---|
+| csv-l1-normal-3200 | 43,753 | 0/3 | 40,395 | 3/3 |
+| csv-l2-quoted-unicode-ties-3200 | 43,472 | 0/3 | 40,323 | 3/3 |
+| csv-l3-bad-quantity-deep-3200 | 43,932 | 0/3 | 39,872 | 3/3 |
+| csv-s1-header-only | 20,084 | 3/3 | 39,777 | 3/3 |
+| csv-s2-missing-columns | 20,098 | 1/3 | 39,779 | 3/3 |
+| csv-h1-independent-normal-3200 | 43,738 | 0/3 | 40,345 | 3/3 |
+| csv-h2-independent-negative-deep-3200 | 43,922 | 0/3 | 39,794 | 3/3 |
+
+## Limits
+
+- Each version ran in fresh sessions of one model on one machine; the SKILL.md text was put in the prompt, so the cost of a skill's description in the skill list is not measured.
+- Tokens are the model's own counts: total = input + output + cache creation + cache read. Cache reads are cheap in money but are counted as tokens, as design section 12 says.
+- peak_prompt_tokens is derived from the per-call usage of the stream; it is not a field the tool documents, and it does not decide anything.
+- The inputs are the frozen cases (small files); a larger input may change the result.

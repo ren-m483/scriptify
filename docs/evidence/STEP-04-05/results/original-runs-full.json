@@ -1,0 +1,123 @@
+{
+ "runs": [
+  {
+   "case_id": "csv-l1-normal-3200",
+   "input_sha256": "sha256:bfcac1a23210e279ef2b27d556f99365f4ed8184434827a65360c03c0e24f3b5",
+   "output_text": "I can't give you the result JSON. The file has 3,202 lines and my Read call returned only lines 1\u20131013. I have no tool here that can run code, and adding up about 3,200 decimal products by hand would not be reliable. Any totals I gave you would be guesses, so I'm not giving any.\n\nThe first 1,013 lines look valid. They have all five required columns, and I saw no blank regions or invalid quantities or prices. I haven't checked lines 1,014\u20133,202.\n\nTo finish this, I'd need a code-execution tool, such as Bash, to compute the sums exactly. With one, I would read the rest of the file and return the `ok` JSON.",
+   "is_error": false,
+   "cost_usd": 0.1259505,
+   "duration_ms": 10841,
+   "wall_ms": 13579,
+   "num_turns": 2,
+   "exit_code": 0,
+   "tokens": {
+    "input_tokens": 4,
+    "output_tokens": 622,
+    "cache_creation_input_tokens": 29694,
+    "cache_read_input_tokens": 9465
+   }
+  },
+  {
+   "case_id": "csv-l2-quoted-unicode-ties-3200",
+   "input_sha256": "sha256:3f1c1b63d9b66b22f149fc3eb9399784d3f7286230055bfc92bf24e8bdf1c911",
+   "output_text": "I can't give you the result JSON. The file has 3,849 lines, and the Read tool returned only the first 843 of them. The remaining pages would cost roughly 400k more tokens, which is well beyond the $0.30 budget. I have no tool here to run the aggregation. Totals worked out by hand across thousands of quoted, multi-line records would be wrong, and I won't make up a result.\n\nTo get the real output, you could do one of these:\n- Run the skill with a code-execution tool, such as Python's `csv` and `decimal` modules.\n- Raise the budget so I can read the whole file in pages.",
+   "is_error": false,
+   "cost_usd": 0.1158197,
+   "duration_ms": 8361,
+   "wall_ms": 10029,
+   "num_turns": 2,
+   "exit_code": 0,
+   "tokens": {
+    "input_tokens": 4,
+    "output_tokens": 467,
+    "cache_creation_input_tokens": 27503,
+    "cache_read_input_tokens": 11297
+   }
+  },
+  {
+   "case_id": "csv-l3-bad-quantity-deep-3200",
+   "input_sha256": "sha256:01250f44f5e3fa4bacdcf95511d092c3af5e756bc96cd64a162b4558fcc98a95",
+   "output_text": "",
+   "is_error": true,
+   "cost_usd": 0.3287181,
+   "duration_ms": 10664,
+   "wall_ms": 11944,
+   "num_turns": 4,
+   "exit_code": 1,
+   "tokens": {
+    "input_tokens": 6,
+    "output_tokens": 716,
+    "cache_creation_input_tokens": 52664,
+    "cache_read_input_tokens": 42771
+   }
+  },
+  {
+   "case_id": "csv-s1-header-only",
+   "input_sha256": "sha256:4df6d0042bbcfb61417616ed25bd482530037565a79abd2fe0412d95829c690e",
+   "output_text": "{\"status\":\"ok\",\"row_count\":0,\"total_quantity\":0,\"total_revenue\":\"0.00\",\"regions\":[]}",
+   "is_error": false,
+   "cost_usd": 0.020271699999999997,
+   "duration_ms": 4321,
+   "wall_ms": 5816,
+   "num_turns": 2,
+   "exit_code": 0,
+   "tokens": {
+    "input_tokens": 4,
+    "output_tokens": 134,
+    "cache_creation_input_tokens": 4449,
+    "cache_read_input_tokens": 11277
+   }
+  },
+  {
+   "case_id": "csv-s2-missing-columns",
+   "input_sha256": "sha256:6fb934ad94c8f7c984545506d174d5c9cdacb1082c5ae8ed5b7e9c0b2d7c1200",
+   "output_text": "{\"status\": \"error\", \"error\": {\"code\": \"missing_column\", \"columns\": [\"region\", \"unit_price\"]}}",
+   "is_error": false,
+   "cost_usd": 0.0203801,
+   "duration_ms": 4962,
+   "wall_ms": 6472,
+   "num_turns": 2,
+   "exit_code": 0,
+   "tokens": {
+    "input_tokens": 4,
+    "output_tokens": 132,
+    "cache_creation_input_tokens": 4481,
+    "cache_read_input_tokens": 11281
+   }
+  },
+  {
+   "case_id": "csv-h1-independent-normal-3200",
+   "input_sha256": "sha256:915553aca708bb69fae7308479909c1a6e2af89100d1ebcaf4369dbbd4e948ec",
+   "output_text": "I can't give you the result JSON for this file. I only have the Read tool, with no way to run code, and the file has 3,202 lines. The first read returned only lines 1\u2013928. The summary needs exact decimal sums for 3,200 rows, and adding those up by hand would almost certainly give wrong totals. I won't guess at numbers.\n\nTo get a correct result, either:\n- give me a tool that can run code (for example Bash with Python), or\n- run the skill's steps with a short script and send me the output to check.",
+   "is_error": false,
+   "cost_usd": 0.1186867,
+   "duration_ms": 10316,
+   "wall_ms": 11659,
+   "num_turns": 2,
+   "exit_code": 0,
+   "tokens": {
+    "input_tokens": 4,
+    "output_tokens": 653,
+    "cache_creation_input_tokens": 27755,
+    "cache_read_input_tokens": 11287
+   }
+  },
+  {
+   "case_id": "csv-h2-independent-negative-deep-3200",
+   "input_sha256": "sha256:9d3cabe1287fbc130447e678115b01a3697f5d1b32cba5c9369eb3e0448cdf42",
+   "output_text": "",
+   "is_error": true,
+   "cost_usd": 0.3349625,
+   "duration_ms": 10120,
+   "wall_ms": 11408,
+   "num_turns": 4,
+   "exit_code": 1,
+   "tokens": {
+    "input_tokens": 6,
+    "output_tokens": 697,
+    "cache_creation_input_tokens": 52754,
+    "cache_read_input_tokens": 42825
+   }
+  }
+ ]
+}

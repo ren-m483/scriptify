@@ -1,0 +1,1 @@
+{"status": "error", "error": {"code": "missing_column", "columns": ["region", "unit_price"]}}

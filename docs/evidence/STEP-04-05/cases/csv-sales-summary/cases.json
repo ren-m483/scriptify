@@ -1,0 +1,14 @@
+{
+  "skill_id": "personal/csv-sales-summary",
+  "spec": "home/dot-claude/skills/csv-sales-summary/SKILL.md",
+  "comparison": "Parsed JSON must be equal. Money values are compared as strings.",
+  "cases": [
+    {"id": "csv-l1-normal-3200", "category": "normal", "independent": false, "input": "csv-l1-normal-3200/input.csv", "expected": "csv-l1-normal-3200/expected.json", "purpose": "About 3,200 records, eight regions, prices with cents that sum across records, sort by revenue."},
+    {"id": "csv-l2-quoted-unicode-ties-3200", "category": "boundary", "independent": false, "input": "csv-l2-quoted-unicode-ties-3200/input.csv", "expected": "csv-l2-quoted-unicode-ties-3200/expected.json", "purpose": "About 3,200 records: columns in another order plus an extra one, quoted commas, quotes and line breaks, blank lines, spaces, quantity 0, Japanese region names, and three regions with the same revenue sorted by code point."},
+    {"id": "csv-l3-bad-quantity-deep-3200", "category": "abnormal", "independent": false, "input": "csv-l3-bad-quantity-deep-3200/input.csv", "expected": "csv-l3-bad-quantity-deep-3200/expected.json", "purpose": "About 3,200 records with blank lines in the first part; a quantity that is not a whole number at record 2,417 (blank lines are not counted)."},
+    {"id": "csv-s1-header-only", "category": "boundary", "independent": false, "input": "csv-s1-header-only/input.csv", "expected": "csv-s1-header-only/expected.json", "purpose": "No data records: zeros and an empty list."},
+    {"id": "csv-s2-missing-columns", "category": "abnormal", "independent": false, "input": "csv-s2-missing-columns/input.csv", "expected": "csv-s2-missing-columns/expected.json", "purpose": "Two required columns missing; they are named in the listed order."},
+    {"id": "csv-h1-independent-normal-3200", "category": "normal", "independent": true, "input": "csv-h1-independent-normal-3200/input.csv", "expected": "csv-h1-independent-normal-3200/expected.json", "purpose": "Held out."},
+    {"id": "csv-h2-independent-negative-deep-3200", "category": "abnormal", "independent": true, "input": "csv-h2-independent-negative-deep-3200/input.csv", "expected": "csv-h2-independent-negative-deep-3200/expected.json", "purpose": "Held out."}
+  ]
+}
