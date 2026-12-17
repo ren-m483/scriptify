@@ -1,0 +1,10 @@
+$ scriptfy convert run personal:a92facc4692d/csv-sales-summary --frozen <tmp>/plan-bb879a3af949b923.json --cases-root <tmp>/cases-root --personal-root <tmp>/skills --project-root <tmp>/project --plugin-root <tmp>/example-plugin --state-dir <tmp>/state
+
+Scriptfy convert run
+
+Stopped (candidate_not_ready): the candidate has 5 problem(s)
+Nothing was run on this computer and the approval was not used.
+
+Run `scriptfy convert check`, fix what it lists, then `convert seal`.
+
+[exit code 4]

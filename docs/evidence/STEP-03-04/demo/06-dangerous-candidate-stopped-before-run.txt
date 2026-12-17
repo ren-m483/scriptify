@@ -1,0 +1,52 @@
+$ scriptfy convert check personal:a92facc4692d/csv-sales-summary --frozen <tmp>/plan-bb879a3af949b923.json --cases-root <tmp>/cases-root --personal-root <tmp>/skills --project-root <tmp>/project --plugin-root <tmp>/example-plugin --state-dir <tmp>/state
+
+Scriptfy convert check
+
+Result: NOT valid
+Name:   csv-sales-summary-scriptfy
+
+Files (what differs from the original: the new ones):
+  FILE                    BYTES  IN ORIGINAL  SHA-256
+  SKILL.md                755    yes          sha256:fdae3fe7458e4e21
+  input.schema.json       166    no (new)     sha256:2acf065bbc7592db
+  output.schema.json      582    no (new)     sha256:5654135b9d79aa3e
+  result.schema.json      2196   no (new)     sha256:00ba00c0334cdbb1
+  scriptfy.manifest.json  952    no (new)     sha256:0d9c41eb9fb2ac04
+  scripts/run.py          6622   no (new)     sha256:2b4263536ab7c3c7
+
+Problems (5):
+  - scripts/run.py: line 154: imports socket, a network module, and the plan names no domain [C103]
+  - scripts/run.py: line 154: imports socket but never uses it [L002]
+  - scripts/run.py: line 155: opens a fixed file name; a name must come from the input or the output folder [C108]
+  - scripts/run.py: line 155: names a home or credential path [P102]
+  - manifest: candidate_hash does not match the candidate (it was changed after it was sealed)
+
+Static check (static-1): FAIL
+  21 rules, 4 findings
+  by rule: C103 x1, C108 x1, L002 x1, P102 x1
+  plan check K01 (static): fail
+  plan check K02 (isolated_run): not run
+  note N301 scripts/run.py:171: writes a file here (write site 1; the plan allows 1)
+  A static pass is NOT permission to run the candidate: it is run only in the
+  isolated runner (STEP 03-04), with its own approval. execution allowed: no
+
+What the static check does not find:
+  - Nothing in the candidate was run, imported or evaluated: the check reads text only. Only the isolated runner (STEP 03-04) may run it.
+  - A pass here is not permission to run the candidate: it means these rules found nothing. Running needs the isolated runner and its own approval.
+  - Where the candidate writes is not proved to be the output folder: a computed path cannot be told from a good one (03-04 mounts everything else read-only).
+  - Time, memory, recursion, regular-expression and output size are not bounded statically (03-04 sets limits).
+  - Behaviour that depends on data or time, and a wrong result, are not found (04-01 compares the results with the original's).
+  - Reading is not restricted: a file named by the input can be read and its content sent to the output.
+  - Licences and known vulnerabilities of listed packages are not checked (nothing is looked up offline).
+  - The rules know risky names; a risk outside them is not found. The list of modules a candidate may import is the main guard, and it is short on purpose.
+
+candidate_hash: sha256:cc04e9cbe9302309d5e200b54b0d7ec16d8dfddc618a7588d598680a6205aaec
+sealed: no    executed: no (the candidate was only read)    original unchanged: yes
+
+What this check does not do:
+  - The candidate was only read: nothing in it was run, imported or evaluated (STEP 03-04 runs it, in a container).
+  - A static pass is not permission to run the candidate (see the static check's limits).
+  - Whether the candidate gives the expected results is not known here (STEP 03-04 and 04-01).
+  - A file is only compared with the original by its path: the scan keeps no hash per file.
+
+[exit code 4]

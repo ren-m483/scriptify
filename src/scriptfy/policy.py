@@ -30,9 +30,12 @@ REQUIRED_RIGHTS = {
     "analyze": ("local_analysis",),
     "plan": ("local_analysis", "local_modify"),
     "convert": ("local_modify",),
+    "validate": ("local_modify",),
 }
-CONVERSION_OPERATIONS = frozenset({"convert"})
-ALWAYS_APPROVED = frozenset({"plan", "convert"})  # even for the user's own skills (design §15)
+CONVERSION_OPERATIONS = frozenset({"convert", "validate"})
+ALWAYS_APPROVED = frozenset(
+    {"plan", "convert", "validate"}
+)  # even for the user's own skills (design §15)
 PREVIEWED = ("analyze", "plan")
 NOT_COLLECTED = ["git_remote", "installed_plugin_metadata"]
 
@@ -325,6 +328,10 @@ PRODUCT = {
         "an empty staging folder in Scriptfy's own state folder, where Claude writes a "
         "candidate (nothing is run, and no skill folder is written or changed)"
     ),
+    "validate": (
+        "a run of the sealed candidate with that exact hash, inside a container only, on the "
+        "plan's test cases (no skill folder is written or changed)"
+    ),
 }
 DATA_HANDLING = {
     "analyze": (
@@ -339,5 +346,10 @@ DATA_HANDLING = {
         "the frozen plan and the case files it lists (never the held-out ones) are read from "
         "your disk and shown to Claude, the AI that runs Scriptfy, to write a candidate; "
         "Scriptfy sends nothing anywhere itself and runs nothing"
+    ),
+    "validate": (
+        "the candidate and the plan's synthetic test cases are copied into a container that has "
+        "no network, a read-only root and only an empty output folder; nothing of your home, "
+        "your variables or your credentials is passed in, and nothing is sent anywhere"
     ),
 }

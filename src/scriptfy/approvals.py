@@ -26,8 +26,10 @@ from scriptfy.declarations import HASH, TRUSTED, Store, StoreError, record_hash 
 STORE_FILE = "approvals.json"
 LOCK_FILE = "approvals.lock"
 METHOD = declarations.METHOD
-OPERATIONS = ("analyze", "plan", "convert")
-GRANTABLE = ("analyze", "plan", "convert")  # convert: from STEP 03-02 (staging a candidate)
+OPERATIONS = ("analyze", "plan", "convert", "validate")
+# convert: from STEP 03-02 (staging a candidate); validate: from STEP 03-04 (running a sealed
+# candidate in the isolated runner, bound to its hash)
+GRANTABLE = ("analyze", "plan", "convert", "validate")
 MAX_TTL = timedelta(hours=24)
 DEFAULT_TTL = timedelta(minutes=60)
 TIME = re.compile(r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$")

@@ -45,6 +45,9 @@ select = ["E", "F", "W", "I", "B", "UP", "S", "SIM", "PTH"]
 testpaths = ["tests"]
 addopts = ["-ra", "--strict-markers", "--strict-config"]
 xfail_strict = true
+markers = [
+    "docker: runs containers (needs Docker Desktop running and the pinned image); skipped, with the reason shown, when it is not",
+]
 # tests/fixtures holds synthetic skills, some deliberately malicious. Never collect
 # (import) anything from it. The other entries are pytest's defaults.
 norecursedirs = ["fixtures", "*.egg", ".*", "_darcs", "build", "CVS", "dist", "node_modules", "venv", "{arch}"]

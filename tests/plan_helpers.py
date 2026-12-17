@@ -80,7 +80,13 @@ class Env:
         return rec
 
     def grant(
-        self, plan_hash: str | None, *, minutes: int = 60, ago: int = 0, operation: str = "plan"
+        self,
+        plan_hash: str | None,
+        *,
+        minutes: int = 60,
+        ago: int = 0,
+        operation: str = "plan",
+        candidate_hash: str | None = None,
     ) -> dict:
         """Record an approval the way ``approve`` does (the terminal dialog is tested apart)."""
         rec = self.record()
@@ -91,7 +97,7 @@ class Env:
             operation=operation,
             source_hash=rec["source_hash"],
             plan_hash=plan_hash,
-            candidate_hash=None,
+            candidate_hash=candidate_hash,
             basis_hash=rec["basis_hash"],
             expires_at=now + timedelta(minutes=minutes),
             now=now,

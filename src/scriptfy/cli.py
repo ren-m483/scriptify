@@ -38,14 +38,17 @@ from scriptfy import (
     analyze,
     approvals,
     approve,
+    casecheck,
     classification,
     declarations,
     declare,
     inventory,
+    isolated_run,
     plan,
     policy,
     provenance,
     reporting,
+    runner,
     staging,
 )
 
@@ -55,6 +58,7 @@ EXIT_REFUSED = 3
 EXIT_FAILED = 4
 EXIT_STORE = 5
 EXIT_CHANGED = 6
+EXIT_RUN_FAILED = 7  # a run could not be made (not the candidate's fault)
 EXIT_UNSUPPORTED = 8
 STDOUT_LIMIT_BYTES = 16 * 1024  # design N05, ADR 0002 §6
 
@@ -250,8 +254,14 @@ def build_parser() -> argparse.ArgumentParser:
     app.add_argument(
         "--plan",
         metavar="PLAN",
-        help="with --operation plan or convert: the plan.json this approval is for "
+        help="with --operation plan, convert or validate: the plan.json this approval is for "
         "(it is tied to its hash)",
+    )
+    app.add_argument(
+        "--candidate-hash",
+        metavar="HASH",
+        help="with --operation validate: the sha256:<hex> that `convert seal` printed; the "
+        "approval holds only for a candidate with exactly this hash",
     )
     app.add_argument(
         "--expires-in",
@@ -326,12 +336,14 @@ def build_parser() -> argparse.ArgumentParser:
     plan_verify.add_argument("frozen", metavar="FROZEN", help="a frozen plan file")
     conv = commands.add_parser(
         "convert",
-        help="stage, check and seal a candidate skill (nothing is run)",
+        help="stage, check and seal a candidate skill, and run it only in a container",
         description=(
             "`prepare` (with your approval of the frozen plan) makes an empty staging folder "
             "and tells Claude what to write there; `check` reads the candidate and lists "
-            "every problem; `seal` records the candidate's hash once it passes. A candidate is "
-            "only read, never run: running it comes later, in a container."
+            "every problem; `seal` records the candidate's hash once it passes. These only "
+            "read the candidate. `env` checks that a container run is possible and isolated; "
+            "`run` (with your `validate` approval of the sealed candidate) runs it on the "
+            "plan's cases inside a container, never on this computer."
         ),
     )
     conv_commands = conv.add_subparsers(dest="convert_command", metavar="ACTION", required=True)
@@ -353,6 +365,30 @@ def build_parser() -> argparse.ArgumentParser:
         conv_commands.add_parser(
             name, parents=[target, cases, roots, state], help=text, description=text
         )
+    conv_commands.add_parser(
+        "env",
+        parents=[state, shown],
+        help="check that a container run is possible and isolated (exit 0 ready, 5 blocked)",
+        description=(
+            "Check Docker, the pinned image and, in a real container run the way a candidate "
+            "is run, the isolation itself. Needs no approval and runs no candidate. It never "
+            "starts Docker; if it is not usable the answer is BLOCKED, never a run on this "
+            "computer."
+        ),
+    )
+    conv_commands.add_parser(
+        "run",
+        parents=[target, cases, roots, state],
+        help="run the sealed candidate on the plan's cases in a container (uses `validate`)",
+        description=(
+            "Run the sealed candidate once on each frozen case, including the independent "
+            "ones, only inside a container: no network, read-only input, one output folder, "
+            "time/memory/process/output limits. Needs your `validate` approval for this "
+            "exact candidate. Exit codes: 0 all cases pass, 3 refused, 4 the candidate is not "
+            "ready or failed a case, 5 no isolated environment, 6 something changed, 7 a run "
+            "could not be made, 8 not supported."
+        ),
+    )
     commands.add_parser(
         "status",
         parents=[roots],
@@ -894,6 +930,7 @@ def run_approve(args: argparse.Namespace) -> int:
         _state_dir(args),
         args.format == "json",
         plan_path=args.plan,
+        candidate_hash=args.candidate_hash,
     )
 
 
@@ -1178,10 +1215,168 @@ def run_convert_check(args: argparse.Namespace, loaded, seal: bool) -> int:
     return EXIT_OK if body["valid"] else EXIT_FAILED
 
 
+def run_convert_env(args: argparse.Namespace) -> int:
+    """``convert env``: is a container run possible and isolated? (read-only, no approval)"""
+    state_dir = _state_dir(args)
+    env = runner.docker_env()
+    runner.cleanup_stale(env)
+    found = runner.check_environment(env, state_dir / "runs")
+    body = {"command": "env", **found, "limits": list(runner.LIMITS_TEXT)}
+    text = _plan_text(args, body, reporting.convert_env_table)
+    if not _fits(text):
+        return _too_large("convert env", "the answer is larger than 16 KiB.")
+    sys.stdout.write(text)
+    return EXIT_OK if found["ready"] else EXIT_STORE
+
+
+def _stop(args, record: dict, code: str, message: str, exit_code: int, **more) -> int:
+    body = {
+        "command": "run",
+        "stopped": {"code": code, "message": message},
+        "plan_hash": record["plan_hash"],
+        "approval": {"consumed": False},
+        "executed": False,
+        "host_execution": False,
+        "next_steps": [],
+    } | more
+    text = _convert_text(args, body, reporting.convert_run_table)
+    if not _fits(text):
+        return _too_large("convert run", "the answer is larger than 16 KiB.")
+    sys.stdout.write(text)
+    return exit_code
+
+
+def _validate_steps(args, record: dict, candidate: str) -> list[str]:
+    return [
+        "Next, at your own terminal (it cannot be piped or scripted):",
+        f"  scriptfy approve {args.skill_id} --operation validate --plan <the plan.json> "
+        f"--candidate-hash {candidate}",
+        "then run `convert run` again.",
+    ]
+
+
+def _run_report(args, body: dict) -> str | None:
+    """The text of a run, with the least useful details dropped until it fits 16 KiB."""
+    for drop in (None, "stderr", "failures"):
+        if drop == "stderr":
+            for case in body["cases"]:
+                case["stderr"] = ""
+        if drop == "failures":
+            for case in body["cases"]:
+                case["failures"] = case["failures"][:1]
+        text = _convert_text(args, body, reporting.convert_run_table)
+        if _fits(text):
+            return text
+    return None
+
+
+def run_convert_run(args: argparse.Namespace, loaded) -> int:  # noqa: PLR0911, PLR0912
+    record, report, state_dir, skill = loaded
+    document, digest = record["plan"], record["plan_hash"]
+    reasons = casecheck.unsupported(document)
+    if reasons:
+        return _stop(args, record, "plan_unsupported", "; ".join(reasons[:3]), EXIT_UNSUPPORTED)
+    folder = staging.staging_dir(state_dir, digest, document["deploy"]["alias"])
+    if not folder.is_dir() or folder.is_symlink():
+        print(
+            "scriptfy convert run: error: there is no staging folder for this plan; "
+            "run `scriptfy convert prepare` first.",
+            file=sys.stderr,
+        )
+        return EXIT_INPUT_ERROR
+    inspected = staging.inspect(folder, record, skill["files"] or [])
+    if inspected["problems_total"] or not inspected["sealed"]:
+        why = (
+            f"the candidate has {inspected['problems_total']} problem(s)"
+            if inspected["problems_total"]
+            else "the candidate is not sealed"
+        )
+        return _stop(
+            args, record, "candidate_not_ready", why, EXIT_FAILED,
+            next_steps=["Run `scriptfy convert check`, fix what it lists, then `convert seal`."],
+        )  # fmt: skip
+    candidate = inspected["candidate_hash"]
+    now = datetime.now(UTC)
+    declared, given = declarations.read(state_dir), approvals.read(state_dir)
+    (rec,) = policy.build(report, declared, given, now, {args.skill_id})["skills"]
+    decision = policy.authorize(
+        rec, "validate", given, now, plan_hash=digest, candidate_hash=candidate
+    )
+    if not decision["allowed"]:
+        return _stop(
+            args, record, decision["reason"], policy.REFUSALS[decision["reason"]], EXIT_REFUSED,
+            candidate_hash=candidate,
+            next_steps=_validate_steps(args, record, candidate)
+            if decision["reason"] in _VALIDATE_FIXES
+            else [],
+        )  # fmt: skip
+    try:
+        files, manifest = isolated_run.read_candidate(folder, inspected)
+        cases = isolated_run.load_cases(record, args.cases_root)
+    except isolated_run.CandidateError as exc:
+        return _stop(args, record, "changed", f"{exc}; nothing was run", EXIT_CHANGED)
+    env = runner.docker_env()
+    runs = state_dir / "runs"
+    runner.cleanup_stale(env)
+    found = runner.check_environment(env, runs)
+    if not found["ready"]:
+        return _stop(
+            args, record, "environment_blocked", "; ".join(found["blocked"]), EXIT_STORE,
+            environment=found,
+            next_steps=["Run `scriptfy convert env`; Scriptfy never starts Docker for you."],
+        )  # fmt: skip
+    try:  # the approval is used up only now: the environment and the candidate are ready
+        outcome = policy.consume(
+            state_dir, rec, "validate", now, plan_hash=digest, candidate_hash=candidate
+        )
+    except approvals.StoreError as exc:
+        print(
+            f"scriptfy convert run: error: the approval could not be used up ({exc.reason}).",
+            file=sys.stderr,
+        )
+        return EXIT_STORE
+    if not outcome["allowed"] or not outcome["consumed"]:
+        reason = outcome["reason"] if not outcome["allowed"] else "approval_used"
+        return _stop(args, record, reason, policy.REFUSALS[reason], EXIT_REFUSED)
+    results = isolated_run.run_all(record, cases, files, manifest, base_dir=runs, env=env)
+    k02 = isolated_run.summary(results, len(cases))
+    body = {
+        "command": "run",
+        "plan_hash": digest,
+        "candidate_hash": candidate,
+        "alias": document["deploy"]["alias"],
+        "approval": {"consumed": True},
+        "cases": results,
+        "k02": k02,
+        "passed": k02["result"] == "pass",
+        "executed": True,
+        "host_execution": False,
+        "environment": {"image": runner.IMAGE, "docker": found["docker"]},
+        "limits": list(runner.LIMITS_TEXT),
+    }
+    text = _run_report(args, body)
+    if text is None:
+        return _too_large("convert run", "the answer is larger than 16 KiB.")
+    sys.stdout.write(text)
+    if k02["result"] == "pass":
+        return EXIT_OK
+    return EXIT_RUN_FAILED if k02["result"] == "not_run" else EXIT_FAILED
+
+
+_VALIDATE_FIXES = frozenset(
+    {"no_approval", "approval_for_other_operation", "approval_expired", "approval_used",
+     "candidate_changed", "plan_changed", "source_changed", "policy_changed"}
+)  # fmt: skip
+
+
 def run_convert(args: argparse.Namespace) -> int:
+    if args.convert_command == "env":
+        return run_convert_env(args)
     loaded = _convert_load(args, args.convert_command)
     if isinstance(loaded, int):
         return loaded
     if args.convert_command == "prepare":
         return run_convert_prepare(args, loaded)
+    if args.convert_command == "run":
+        return run_convert_run(args, loaded)
     return run_convert_check(args, loaded, args.convert_command == "seal")

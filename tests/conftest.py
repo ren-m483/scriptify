@@ -18,3 +18,28 @@ def isolated_home(tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.
     monkeypatch.setenv("HOME", str(home))
     monkeypatch.setenv("XDG_STATE_HOME", str(home / ".local" / "state"))
     return home
+
+
+# --- container tests (STEP 03-04)
+
+
+def pytest_collection_modifyitems(config, items):
+    """Skip the ``docker`` tests, saying why, when no container can be run."""
+    from tests import docker_helpers
+
+    if any("docker" in item.keywords for item in items) and not docker_helpers.docker_available():
+        skip = pytest.mark.skip(reason=docker_helpers.SKIP_REASON)
+        for item in items:
+            if "docker" in item.keywords:
+                item.add_marker(skip)
+
+
+@pytest.fixture(autouse=True)
+def docker_socket(request, monkeypatch: pytest.MonkeyPatch):
+    """Point the docker client of a ``docker`` test at the daemon (the temporary HOME hides it)."""
+    if "docker" in request.keywords:
+        from tests import docker_helpers
+
+        host = docker_helpers.docker_host()
+        if host:
+            monkeypatch.setenv("DOCKER_HOST", host)

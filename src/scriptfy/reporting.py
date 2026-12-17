@@ -798,3 +798,111 @@ def convert_seal_table(result: dict) -> str:
     else:
         lines.append("Already sealed with this hash: nothing was changed.")
     return "\n".join(lines + _candidate_lines(result)) + "\n"
+
+
+# --- the isolated runner (STEP 03-04)
+
+
+def convert_env_table(result: dict) -> str:
+    """The table printed by ``scriptfy convert env``."""
+    lines = ["Scriptfy convert env", ""]
+    if result["ready"]:
+        lines.append("Result: READY. A candidate can be run in an isolated container.")
+    else:
+        lines.append("Result: BLOCKED. Nothing can be run (exit code 5).")
+    lines.append(f"Image:  {escape(result['image'])}")
+    if result["docker"]:
+        lines.append(f"Docker: server {escape(result['docker']['server'])}")
+    lines += ["", "Checks:"]
+    lines += [
+        f"  {'ok  ' if item['ok'] else 'FAIL'} {escape(item['name'])}: {escape(item['detail'])}"
+        for item in result["checks"]
+    ]
+    probe = result.get("probe")
+    if probe:
+        lines += [
+            "",
+            "Measured inside a real container, run the way a candidate is run:",
+            f"  user {probe['uid']}:{probe['gid']}, capabilities {probe['cap_eff']}, "
+            f"no new privileges {probe['no_new_privs']}",
+            "  root, /work and /in cannot be written; /out and a small /tmp can; /tmp cannot "
+            "run programs",
+            f"  no network (connect error {probe['connect_errno']}, names do not resolve); "
+            f"memory limit {probe['memory_max']} bytes, process limit {probe['pids_max']}",
+            "  none of the host's paths is visible; the environment holds only fixed values",
+        ]
+    for reason in result["blocked"]:
+        lines.append(f"Blocked: {escape(reason)}")
+    if not result["ready"]:
+        lines += [
+            "",
+            "Scriptfy never runs a candidate on this computer outside a container, and never",
+            "starts Docker for you. Fix the cause above (for example start Docker Desktop),",
+            "then run this again.",
+        ]
+    lines += ["", "Limits of this check:"]
+    lines += [f"  - {escape(item)}" for item in result["limits"]]
+    return "\n".join(lines) + "\n"
+
+
+def convert_run_table(result: dict) -> str:
+    """The table printed by ``scriptfy convert run``: the cases, K02, or why nothing was run."""
+    lines = ["Scriptfy convert run", ""]
+    stopped = result.get("stopped")
+    if stopped:
+        lines += [
+            f"Stopped ({stopped['code']}): {escape(stopped['message'])}",
+            "Nothing was run on this computer"
+            + (
+                " and the approval was not used."
+                if not result.get("approval", {}).get("consumed")
+                else "."
+            ),
+        ]
+        lines += [""] + [escape(step) for step in result.get("next_steps", [])]
+        if result.get("environment"):
+            lines += ["", "Environment check:"]
+            lines += [
+                f"  {'ok  ' if c['ok'] else 'FAIL'} {escape(c['name'])}: {escape(c['detail'])}"
+                for c in result["environment"]["checks"]
+            ]
+        return "\n".join(lines) + "\n"
+    k02 = result["k02"]
+    state = {"pass": "PASS", "fail": "FAIL", "not_run": "NOT RUN"}[k02["result"]]
+    lines.append(
+        f"Result: {state}: {k02['cases_passed']} of {k02['cases_total']} cases passed "
+        f"(check K02, {escape(k02['stage'])})"
+    )
+    lines += [
+        f"Name:   {escape(result['alias'])}",
+        f"Candidate: {result['candidate_hash']}",
+        "Run only inside a container (no network, read-only input, one output folder). "
+        "host execution: no",
+        "The one-time approval was used up.",
+        "",
+    ]
+    rows = [["CASE", "KIND", "RESULT", "EXIT", "SECONDS"]]
+    for case in result["cases"]:
+        outcome = "pass" if case["passed"] else ("not run" if case["not_run"] else "FAIL")
+        rows.append(
+            [
+                escape(case["id"]),
+                "independent" if case["independent"] else case["category"],
+                outcome,
+                "-" if case["exit_code"] is None else str(case["exit_code"]),
+                f"{case['seconds']:.2f}",
+            ]
+        )
+    lines += _columns(rows)
+    for case in result["cases"]:
+        for failure in case["failures"]:
+            lines.append(
+                f"  {escape(case['id'])}: [{escape(failure['code'])}] {escape(failure['message'])}"
+            )
+        if case.get("stderr"):
+            lines.append(
+                f"  {escape(case['id'])}: standard error (untrusted): {escape(case['stderr'])}"
+            )
+    lines += ["", "A pass is not a finding that the candidate is correct for every input:"]
+    lines += [f"  - {escape(item)}" for item in result["limits"]]
+    return "\n".join(lines) + "\n"

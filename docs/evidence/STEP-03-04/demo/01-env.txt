@@ -1,0 +1,29 @@
+$ scriptfy convert env --state-dir <tmp>/state
+
+Scriptfy convert env
+
+Result: READY. A candidate can be run in an isolated container.
+Image:  python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+Docker: server 29.10.1
+
+Checks:
+  ok   docker_cli: found
+  ok   docker_daemon: 29.10.1
+  ok   image: python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+  ok   disk: 18567 MiB free
+  ok   isolation: as required
+
+Measured inside a real container, run the way a candidate is run:
+  user 65534:65534, capabilities 0000000000000000, no new privileges 1
+  root, /work and /in cannot be written; /out and a small /tmp can; /tmp cannot run programs
+  no network (connect error 101, names do not resolve); memory limit 536870912 bytes, process limit 64
+  none of the host's paths is visible; the environment holds only fixed values
+
+Limits of this check:
+  - The container shares the Docker VM's kernel: it is a strong boundary, not a perfect one (ADR 0002 section 7). Dangerous external code is not run even here.
+  - The size of /out is watched every 20 ms, so a fast writer can write more than the limit between two looks (measured about 330 MB/s: roughly 7 MB). Free space of 256 MiB is required to absorb that.
+  - The time limit counts from the start of `docker run`, so it includes the container's start (about 0.5 s).
+  - Only a candidate with no network, no external package and one file path as input is supported; anything else stops with exit code 8.
+  - A pass means the candidate gave the expected results on the frozen cases, not that it is correct for every input. The comparison with the original skill is STEP 04-01.
+
+[exit code 0]

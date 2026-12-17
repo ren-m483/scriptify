@@ -2,7 +2,7 @@
 
 - **版:** STEP 03-02（2026-12-16）。コード: `src/scriptfy/staging.py`、CLI: `scriptfy convert prepare|check|seal`、承認: `scriptfy approve --operation convert --plan FILE`。最初の候補: `docs/examples/candidate/csv-sales-summary-scriptfy/`。
 - **関連:** 設計書 §9.1（成果物形式）・§9.2（ランタイム契約）・§10（セキュリティ）・§15（`convert ID`）・§16（manifest）、ADR 0003（出力契約）、`docs/specs/plan.md`、`docs/specs/rights.md`。
-- **範囲:** 候補を置く場所を作り、Claude が書いた候補を**読んで**検査し、合格したものにハッシュを記録する。**候補のコードは実行しない・import しない・評価しない**（実行は STEP 03-04 の隔離コンテナ）。
+- **範囲:** 候補を置く場所を作り、Claude が書いた候補を**読んで**検査し、合格したものにハッシュを記録する。**この仕様のコマンド（prepare・check・seal）は候補のコードを実行しない・import しない・評価しない。** 実行は STEP 03-04 の隔離コンテナだけ（`docs/specs/runner.md`、`scriptfy convert run`）。
 
 ## 1. 流れ
 
@@ -49,7 +49,7 @@ manifest 以外の全ファイルの `パス → sha256` と、`candidate_hash` 
 ## 4. 限界（この仕様は安全の証明ではない）
 
 - 静的検査（`security-static.md`）は**床であって壁ではない**。実際の防御は隔離実行（03-04）で、静的な合格を隔離実行の代わりにしない。見つけられないことは `security-static.md` §5。
-- 候補を実行しないので、**出力が契約どおりか、期待値と一致するかは分からない**。STEP 03-04（隔離実行）と 04-01（元との比較）で確かめる。
+- この仕様のコマンドは候補を実行しないので、**出力が契約どおりか、期待値と一致するかは分からない**。STEP 03-04 の `convert run`（隔離実行。`docs/specs/runner.md`）が凍結したケースで確かめ、04-01 が元との比較をする。
 - import の照合は、Scriptfy を動かしている Python の標準ライブラリの一覧と、`packages` の名前（`-` と `_` を同一視、大文字小文字無視）による。インストール名と import 名が違うパッケージは扱えない。
 - 秘密情報とパスの検査は、よくある形だけ。テストデータの検査は**ファイル全体が一致**するときだけ（答えを `run.py` の中に埋め込む行為は見つけられない）。
 - `check` と `seal` の間に候補を書き換える同じユーザーの操作は防げない（`seal` は直前の検査と同じ内容にだけ書くが、競合を完全には排除しない）。封印は改ざんの検出で、防止ではない。

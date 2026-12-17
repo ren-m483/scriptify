@@ -18,6 +18,10 @@ shown a summary of that plan and its hash, and the approval holds only for a pla
 hash (``scriptfy plan freeze`` asks the gate with it). Without ``--plan`` a ``plan`` approval is
 as before, tied to no plan.
 
+``--operation validate`` (STEP 03-04) lets a sealed candidate run in the isolated runner. It needs
+``--plan FILE`` and ``--candidate-hash sha256:...``: the approval holds only for that plan and
+that exact candidate (the hash ``convert seal`` printed), and is used up by one run.
+
 The user types the operation's own word (``analyze`` or ``plan``) to approve once, or
 ``exclude`` to leave the skill out. After that the skill is scanned again and nothing is
 recorded if it, or the judgement about it, changed in the meantime.
@@ -106,7 +110,11 @@ def _plan_lines(document: dict, digest: str) -> list[str]:
 
 
 def _describe(
-    rec: dict, operation: str, minutes: int, shown_plan: tuple[dict, str] | None = None
+    rec: dict,
+    operation: str,
+    minutes: int,
+    shown_plan: tuple[dict, str] | None = None,
+    candidate_hash: str | None = None,
 ) -> list[str]:
     lines = ["", "Scriptfy: approve one operation on one skill", ""]
     if rec["rights"]["status"] != "confirmed":
@@ -114,6 +122,14 @@ def _describe(
     lines += _facts(rec, operation, minutes)
     if shown_plan is not None:
         lines += _plan_lines(*shown_plan)
+    if candidate_hash is not None:
+        lines += [
+            f"  candidate   {candidate_hash}",
+            "  runs        only inside a container: no network, a read-only root, read-only",
+            "              input, one empty output folder; none of your files, environment",
+            "              or credentials is passed in. It is run once on each of the plan's",
+            "              test cases. This does not allow running it anywhere else.",
+        ]
     lines += [
         "",
         f"Typing {operation} lets Scriptfy {operation} this exact content once, within the time",
@@ -164,10 +180,26 @@ def run(
     state_dir: Path,
     as_json: bool,
     plan_path: str | None = None,
+    candidate_hash: str | None = None,
 ) -> int:
     """Ask the user at the terminal and, if they confirm, record the approval."""
-    if plan_path is not None and operation not in ("plan", "convert"):
-        _error("error: --plan goes only with --operation plan or convert; nothing was recorded.")
+    if plan_path is not None and operation not in ("plan", "convert", "validate"):
+        _error(
+            "error: --plan goes only with --operation plan, convert or validate; "
+            "nothing was recorded."
+        )
+        return EXIT_INPUT_ERROR
+    if candidate_hash is not None and operation != "validate":
+        _error("error: --candidate-hash goes only with --operation validate; nothing was recorded.")
+        return EXIT_INPUT_ERROR
+    if operation == "validate" and candidate_hash is None:
+        _error("error: a validate approval needs --candidate-hash; nothing was recorded.")
+        return EXIT_INPUT_ERROR
+    if candidate_hash is not None and not approvals.HASH.match(candidate_hash):
+        _error("error: --candidate-hash must be sha256:<64 hex digits>; nothing was recorded.")
+        return EXIT_INPUT_ERROR
+    if operation == "validate" and plan_path is None:
+        _error("error: a validate approval needs --plan; nothing was recorded.")
         return EXIT_INPUT_ERROR
     if operation not in approvals.GRANTABLE:
         _error(
@@ -220,7 +252,7 @@ def run(
         if isinstance(shown_plan, int):
             return shown_plan
 
-    for line in _describe(rec, operation, minutes, shown_plan):
+    for line in _describe(rec, operation, minutes, shown_plan, candidate_hash):
         writer.write(line + "\n")
     answer = declare._ask(  # noqa: SLF001 - the same single question and answer limit
         reader,
@@ -269,7 +301,7 @@ def run(
                 operation=operation,
                 source_hash=rec_now["source_hash"],
                 plan_hash=shown_plan[1] if shown_plan is not None else None,
-                candidate_hash=None,
+                candidate_hash=candidate_hash,
                 basis_hash=rec_now["basis_hash"],
                 expires_at=now + timedelta(minutes=minutes),
                 now=now,

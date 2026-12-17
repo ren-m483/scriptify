@@ -60,7 +60,10 @@ def test_the_new_commands_have_only_the_documented_options():
     }  # fmt: skip
     assert set(options["rights"]) == common | {"--skill-id"}
     # STEP 03-01: --plan ties a plan approval to one plan (docs/specs/plan.md); it forces nothing.
-    assert set(options["approve"]) == common | {"--operation", "--expires-in", "--plan"}
+    # STEP 03-04: --candidate-hash ties a validate approval to one sealed candidate.
+    assert set(options["approve"]) == common | {
+        "--operation", "--expires-in", "--plan", "--candidate-hash",
+    }  # fmt: skip
     assert set(options["authorize"]) == common | {
         "--operation", "--plan-hash", "--candidate-hash", "--consume",
     }  # fmt: skip

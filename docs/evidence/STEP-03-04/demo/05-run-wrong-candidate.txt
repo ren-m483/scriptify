@@ -1,0 +1,31 @@
+$ scriptfy convert run personal:a92facc4692d/csv-sales-summary --frozen <tmp>/plan-bb879a3af949b923.json --cases-root <tmp>/cases-root --personal-root <tmp>/skills --project-root <tmp>/project --plugin-root <tmp>/example-plugin --state-dir <tmp>/state
+
+Scriptfy convert run
+
+Result: FAIL: 5 of 8 cases passed (check K02, isolated_run)
+Name:   csv-sales-summary-scriptfy
+Candidate: sha256:8dac9acfa7eb3f3b09b50dbc26fb8ee00fac819f8913ceac4c30fbb669216c35
+Run only inside a container (no network, read-only input, one output folder). host execution: no
+The one-time approval was used up.
+
+  CASE                               KIND         RESULT  EXIT  SECONDS
+  csv-01-normal                      normal       FAIL    0     0.54
+  csv-02-header-only                 boundary     pass    0     0.48
+  csv-03-quoted-unicode-ties         boundary     FAIL    0     0.49
+  csv-04-missing-column              abnormal     pass    2     0.49
+  csv-05-bad-quantity                abnormal     pass    2     0.50
+  csv-06-independent-normal          independent  FAIL    0     0.50
+  csv-07-independent-negative        independent  pass    2     0.52
+  csv-08-independent-three-decimals  independent  pass    2     0.49
+  csv-01-normal: [result_differs] the result differs: $.total_quantity: expected 21, got 27
+  csv-03-quoted-unicode-ties: [result_differs] the result differs: $.total_quantity: expected 7, got 11
+  csv-06-independent-normal: [result_differs] the result differs: $.total_quantity: expected 14, got 21
+
+A pass is not a finding that the candidate is correct for every input:
+  - The container shares the Docker VM's kernel: it is a strong boundary, not a perfect one (ADR 0002 section 7). Dangerous external code is not run even here.
+  - The size of /out is watched every 20 ms, so a fast writer can write more than the limit between two looks (measured about 330 MB/s: roughly 7 MB). Free space of 256 MiB is required to absorb that.
+  - The time limit counts from the start of `docker run`, so it includes the container's start (about 0.5 s).
+  - Only a candidate with no network, no external package and one file path as input is supported; anything else stops with exit code 8.
+  - A pass means the candidate gave the expected results on the frozen cases, not that it is correct for every input. The comparison with the original skill is STEP 04-01.
+
+[exit code 4]

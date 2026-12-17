@@ -1,0 +1,63 @@
+# STEP 03-04 テスト結果（2026-12-17）
+
+## A. 実行したもの（すべて ~/.venvs/scriptfy、Python 3.12.13。終了コードは1つずつ確認）
+
+$ ~/.venvs/scriptfy/bin/python -m pytest -q -p no:cacheprovider
+2989 passed in 308.51s (0:05:08)
+exit=0
+（Docker 実機のテスト `-m docker` は 86 件で、すべて実行された。スキップ 0。Docker Desktop 4.102.0 / Engine 29.10.1 が動いている状態）
+
+$ ~/.venvs/scriptfy/bin/ruff check .
+All checks passed!
+exit=0
+$ ~/.venvs/scriptfy/bin/ruff format --check .
+187 files already formatted
+exit=0
+$ (cd tests/fixtures && shasum -a 256 -c FROZEN.sha256)
+exit=0（OK の行 105、OK でない行 0）
+$ shasum -a 256 設計書 計画書（先頭16桁）
+9aa727b1c6f16c33
+e191d59a589de861
+$ find . -name .claude -not -path "./.git/*" | wc -l
+0
+
+## B. 新しいテスト（新規 497 件。全体は 2492 → 2989）
+- tests/unit/test_schema.py: 124（AT-0304-20。pattern の制限 22 件を含む）
+- tests/unit/test_casecheck.py: 96（AT-0304-04〜06, 20 の判定部分）
+- tests/unit/test_runner.py: 138（AT-0304-01, 03, 10, 15。偽の docker を使う。何も実行しない）
+- tests/security/test_runner_safety.py: 16（AT-0304-18。AST）
+- tests/integration/test_run_cli.py: 37（AT-0304-01, 16, 17, 19。うち Docker 実機 7 件）
+- tests/integration/test_isolated_run_gates.py: 8（AT-0304-17, 20。Docker 不要）
+- tests/integration/test_runner_docker.py: 40（AT-0304-02, 07〜15, 21。Docker 実機）
+- tests/integration/test_isolated_cases.py: 39（AT-0304-04〜06。Docker 実機）
+- 合計 498 − 1（前提を変えた test_approvals_store.py の parametrize が 1 件減った）= 497 = 全体の増加。
+
+## C. 既存テストの変更（期待値のゆるめ・削除ではない。前提の変更）
+validate が承認できる操作になったため、「validate はまだ承認できない」を前提にしたテストを直した。
+- tests/integration/test_convert_cli.py::test_plan_stays_refused_for_the_other_operations: 対象から validate を外し analyze に（確かめる内容は同じ）
+- tests/security/test_policy_safety.py: approve のオプション集合に --candidate-hash を足した
+- tests/security/test_security_module_safety.py: GRANTABLE に validate を足し、テスト名を実態に合わせた
+- tests/unit/test_approvals_store.py: 「承認できない操作」の parametrize から validate を外した
+- tests/conftest.py（docker マーカーの仕組みを追加）、tests/plan_helpers.py（Env.grant に candidate_hash 引数、既定 None）は追加のみ。
+- 03-04 の途中で、テスト自身の誤りは直した（偽の docker の不具合、敵対的プログラムの期待値の誤り、`/home` はイメージの空のフォルダ、`/proc/1/environ` は固定の環境だけ、等）。実装の欠陥を見つけて直したものは report.md §6。閾値のゆるめ・テストの削除はしていない。
+
+## D. RED の確認（新しいテストが前の実装では通らないこと）
+- git archive HEAD（612beef）に新しいテストと tests/conftest.py・plan_helpers.py・pyproject.toml だけを重ねて実行: 8 ファイルとも収集できない（`ImportError: cannot import name 'runner' from 'scriptfy'`。conftest の docker マーカーが tests/docker_helpers.py を読む時点で INTERNALERROR、7 errors）。
+
+## E. 実行していないもの
+- 元 Skill の実行・比較・計測（04-01・04-02）、Claude Code の起動、実環境の Skill への適用。
+- 利用者の端末での承認（approve --operation validate）と、実際の凍結（テストとデモの承認は補助関数が記録）。
+- ネットワークを許す実行、外部パッケージのある候補、Docker 以外のランタイム、Linux・arm64・別の VM での Docker。
+- Docker のないマシンでの全体テスト（その場合 Docker 実機の 86 件は理由つきでスキップされる。今回は未実施）。
+
+## F. ミューテーション確認（100 件。scratchpad の mutate.py。ソースを一時的に壊して関連テストを走らせ、毎回元に戻した）
+- runner（引数・/out の検査・環境・パス）47 件: 最初 41 検出 → 境界 4 件・ps 失敗 1 件のテストを足して 46 検出。残り 1 件（_tree の is_absolute）は二重の防御（_clean が先に拒む）。
+- casecheck・schema 20 件: 最初 17 検出 → 標準出力「1 行＋文字列」のテストで 18 検出。残り 2 件は二重の防御（空行は JSON の解析が拒む、_check_string の pattern は check の入口で先に検査済み）。
+- isolated_run 10 件: 最初 6 検出 → 3 つのハッシュ検査の個別のテストと K02 の件数のテストで 10 検出。
+- convert run・approve 15 件: 最初 12 検出（2 件はパターンが重複で未実行）→ 一意にして再実行、最後の瞬間の承認・CandidateError の終了コード・リンクのステージング領域のテストを足して 15 検出。
+- runner の見張り（Docker 実機）8 件: 8 検出（時間・標準出力・標準エラー・/out・OOM・読む件数・削除）。
+- 合計: 最初の検出 84/100 → 最終 97/100（残り 3 件は上記の二重の防御）。
+
+## G. 繰り返しの確認
+- 環境の確認（convert env 相当）を連続 480 回: すべて ready（確認コードの競合を直したあと）。
+- Docker 実機のテスト群（40 + 39 + 8 件）を、変更のたびに実行し、最終の全体実行（A）で 86 件が通った。

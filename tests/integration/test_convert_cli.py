@@ -83,9 +83,10 @@ def test_the_plan_changed_while_the_user_was_deciding_records_nothing(stage):
 
 
 def test_plan_stays_refused_for_the_other_operations(capsys, stage):
+    # (STEP 03-04: validate now takes --plan, with --candidate-hash; analyze still does not)
     code, _, err = run_command(
         capsys,
-        *approve_args(stage.layout, stage.skill_id, "validate", "--plan", str(stage.plan_path)),
+        *approve_args(stage.layout, stage.skill_id, "analyze", "--plan", str(stage.plan_path)),
     )
     assert code == 2 and "--plan" in err
 

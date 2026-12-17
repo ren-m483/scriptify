@@ -248,6 +248,17 @@ _LOCK_LINE = re.compile(
 )
 
 
+def redact(text: str) -> str:
+    """``text`` with anything shaped like a secret or a home/credential path hidden.
+
+    Used for what a candidate prints when it ran (STEP 03-04): the output of a program is shown
+    only after this, and never in full.
+    """
+    for _, pattern in _SECRETS:
+        text = pattern.sub("[hidden]", text)
+    return _PATHS.sub("[path]", text)
+
+
 def _normal(name: str) -> str:
     return re.sub(r"[-_.]+", "-", name).lower()
 

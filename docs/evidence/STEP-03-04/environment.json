@@ -1,0 +1,67 @@
+{
+ "step": "03-04",
+ "date": "2026-12-17",
+ "os": {"name": "macOS", "version": "26.6.2", "arch": "x86_64"},
+ "python": {"version": "3.12.13", "venv": "~/.venvs/scriptfy"},
+ "tools": {"pytest": "9.2.0", "ruff": "0.17.7", "git": "2.50.1 (/usr/bin/git)"},
+ "runtime_dependencies": [
+  {"name": "PyYAML", "version": "6.0.5", "license": "MIT", "changed_in_this_step": false}
+ ],
+ "new_runtime_dependencies": "none (the schema checker and the case judge are built in)",
+ "claude_code": {"used_in_this_step": false},
+ "ai_called_by_scriptfy": false,
+ "docker": {
+  "used_in_this_step": true,
+  "desktop": "4.102.0",
+  "engine": "29.10.1",
+  "cgroup": "v2",
+  "image": {
+   "tag": "python:3.12-slim",
+   "reference": "python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016",
+   "arch": "amd64",
+   "size_mb": 119,
+   "pulled": "once, with the user's approval (2026-12-17); every run uses --pull never"
+  },
+  "images_present_after": 1,
+  "pruned_or_deleted_by_this_step": false,
+  "run_options": "--read-only --cap-drop ALL --security-opt no-new-privileges --network none --ipc none --user 65534:65534 --memory 512m --memory-swap 512m --pids-limit 64 --cpus 1 --tmpfs /tmp:rw,noexec,nosuid,size=64m --log-driver none --ulimit fsize=1048576 --ulimit nofile=64:64 --ulimit core=0 --pull never; mounts /work (ro), /in (ro), /out (rw)"
+ },
+ "original_skill_executed": false,
+ "candidate_executed": "only inside containers (tests, demo); never on the host",
+ "candidate_executed_on_host": false,
+ "candidate_imported_or_evaluated_on_host": false,
+ "approval_given_by_a_person_at_a_terminal_in_this_step": false,
+ "repository": "~/Projects/Scriptfy (outside iCloud, D-11)",
+ "design_documents_sha256_prefix": {
+  "docs/01_Scriptfy_設計書.md": "9aa727b1c6f16c33",
+  "docs/02_Scriptfy_実装計画書.md": "e191d59a589de861"
+ },
+ "fixtures": {"files_frozen": 105, "unchanged": true},
+ "runner": {
+  "limits": {
+   "timeout_seconds_max": 60,
+   "stdout_bytes": 16384,
+   "stderr_bytes": 16384,
+   "out_total_bytes": 4194304,
+   "out_file_bytes": 1048576,
+   "out_entries": 20,
+   "watch_interval_ms": 20,
+   "min_free_disk_mib": 256
+  },
+  "lines": {"runner.py": 749, "casecheck.py": 274, "isolated_run.py": 174, "schema.py": 311},
+  "measured": {
+   "container_start_seconds": 0.5,
+   "kill_to_exit_seconds": 0.19,
+   "unbounded_out_write_mb_per_second": 330,
+   "environment_check_seconds": 1.0
+  }
+ },
+ "tests": {
+  "total": 2989,
+  "new": 497,
+  "docker_marked": 86,
+  "skipped": 0,
+  "passed": 2989,
+  "mutations": {"total": 100, "killed_first": 84, "killed_final": 97}
+ }
+}

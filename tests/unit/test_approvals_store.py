@@ -100,7 +100,7 @@ def test_convert_approvals_can_be_made_from_step_03_02(state):
     assert record["operation"] == "convert" and record["scope"] == "once"
 
 
-@pytest.mark.parametrize("operation", ["validate", "deploy", "rollback", "benchmark", "all", ""])
+@pytest.mark.parametrize("operation", ["deploy", "rollback", "benchmark", "all", ""])
 def test_approvals_for_operations_that_do_not_exist_yet_cannot_be_made(state, operation):
     with pytest.raises(ValueError, match="operation"):
         grant(state, operation=operation)
