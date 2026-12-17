@@ -38,6 +38,8 @@ from scriptfy import (
     analyze,
     approvals,
     approve,
+    benchmark,
+    benchmark_ledger,
     casecheck,
     classification,
     declarations,
@@ -410,6 +412,32 @@ def build_parser() -> argparse.ArgumentParser:
         "--original-results",
         metavar="FILE",
         help="the original skill's recorded outputs for the cases (docs/specs/validation.md)",
+    )
+    bench = conv_commands.add_parser(
+        "benchmark",
+        parents=[target, cases, roots, state],
+        help="judge a recorded comparison of the original skill and the candidate",
+        description=(
+            "Judge the recorded benchmark of the original skill and the validated candidate "
+            "(design section 12): fresh sessions, alternating, at least 3 each, failed runs "
+            "counted. It reads the results file only: it runs no model, no container and no "
+            "candidate, and needs no approval. READY needs equal quality and either 30% fewer "
+            "total tokens (median) or no more tokens and 20% less time. Anything that cannot "
+            "be verified is PERFORMANCE_UNVERIFIED. Exit codes: 0 READY, 2 bad input, 4 held or "
+            "not validated, 6 something changed or the results are for something else, 7 not "
+            "verifiable."
+        ),
+    )
+    bench.add_argument(
+        "--results",
+        required=True,
+        metavar="FILE",
+        help="the recorded benchmark (docs/specs/benchmark.md)",
+    )
+    bench.add_argument(
+        "--report-dir",
+        metavar="DIR",
+        help="write comparison.json and comparison.md here (new files, mode 0600)",
     )
     commands.add_parser(
         "status",
@@ -1263,9 +1291,10 @@ def _stop(
         "host_execution": False,
         "next_steps": [],
     } | more
-    table = (
-        reporting.convert_validate_table if command == "validate" else reporting.convert_run_table
-    )
+    table = {
+        "validate": reporting.convert_validate_table,
+        "benchmark": reporting.convert_benchmark_table,
+    }.get(command, reporting.convert_run_table)
     text = _convert_text(args, body, table)
     if not _fits(text):
         return _too_large(f"convert {command}", "the answer is larger than 16 KiB.")
@@ -1622,6 +1651,191 @@ def run_convert_validate(args: argparse.Namespace, loaded) -> int:  # noqa: PLR0
     return EXIT_RUN_FAILED if not_run else EXIT_FAILED
 
 
+# --- benchmark (STEP 04-02)
+
+_REPORT_FILES = ("comparison.json", "comparison.md")
+
+
+def _report_target(args: argparse.Namespace) -> tuple[Path | None, int | None]:
+    """The folder for the reports, checked now (nothing is written yet), or an exit code."""
+    if args.report_dir is None:
+        return None, None
+    folder = Path(args.report_dir)
+    roots = _roots(args)
+    try:
+        if os.path.lexists(folder):
+            if folder.is_symlink() or not folder.is_dir():
+                raise OutputError("is not a plain folder")
+            for name in _REPORT_FILES:
+                _check_output(folder / name, roots)
+        else:
+            _check_output(folder, roots)
+    except OutputError as exc:
+        print(f"scriptfy convert benchmark: error: --report-dir {exc}.", file=sys.stderr)
+        return None, EXIT_INPUT_ERROR
+    return folder, None
+
+
+def _write_reports(folder: Path, evaluation: dict) -> str | None:
+    """Write both reports as new private files; ``None`` if it worked, else why not."""
+    try:
+        if not folder.is_dir():
+            folder.mkdir(mode=0o700)
+        _save(folder / _REPORT_FILES[0], benchmark.render_json(evaluation).encode("utf-8"))
+        _save(folder / _REPORT_FILES[1], benchmark.render_markdown(evaluation).encode("utf-8"))
+    except OutputError as exc:
+        return str(exc)
+    except OSError as exc:
+        return f"could not be written ({exc.strerror})"
+    return None
+
+
+def _untrusted_ledger(name: str, store) -> int | None:
+    if store.status in declarations.TRUSTED:
+        return None
+    print(
+        f"scriptfy convert benchmark: error: {name} cannot be trusted "
+        f"({store.reason or store.status}); nothing was judged or recorded.",
+        file=sys.stderr,
+    )
+    return EXIT_CHANGED
+
+
+def run_convert_benchmark(args: argparse.Namespace, loaded) -> int:  # noqa: PLR0911, PLR0912
+    record, _, state_dir, skill = loaded
+    digest, document = record["plan_hash"], record["plan"]
+    try:
+        raw = plan.read_bytes(args.results, benchmark.MAX_RESULTS_BYTES)
+    except plan.PlanError as exc:
+        print(
+            f"scriptfy convert benchmark: error: --results: {Path(args.results).name}: {exc}",
+            file=sys.stderr,
+        )
+        return EXIT_INPUT_ERROR
+    target, bad = _report_target(args)
+    if bad is not None:
+        return bad
+    folder = staging.staging_dir(state_dir, digest, document["deploy"]["alias"])
+    if not folder.is_dir() or folder.is_symlink():
+        print(
+            "scriptfy convert benchmark: error: there is no staging folder for this plan.",
+            file=sys.stderr,
+        )
+        return EXIT_INPUT_ERROR
+    inspected = staging.inspect(folder, record, skill["files"] or [])
+    if inspected["problems_total"] or not inspected["sealed"]:
+        return _stop(
+            args, record, "candidate_not_ready", "the candidate is not sealed or has problems",
+            EXIT_FAILED, command="benchmark",
+            next_steps=["Run `scriptfy convert check`, then `convert seal`, then validate."],
+        )  # fmt: skip
+    candidate = inspected["candidate_hash"]
+    validations = validation_ledger.read(state_dir)
+    benchmarks = benchmark_ledger.read(state_dir)
+    for label, store in (("validations.json", validations), ("benchmarks.json", benchmarks)):
+        bad = _untrusted_ledger(label, store)
+        if bad is not None:
+            return bad
+    passed = next(
+        (
+            r
+            for r in reversed(validations.records)
+            if r["skill_id"] == args.skill_id
+            and r["plan_hash"] == digest
+            and r["candidate_hash"] == candidate
+            and r["verdict"] == "pass"
+        ),
+        None,
+    )
+    if passed is None:
+        return _stop(
+            args, record, "not_validated", benchmark_ledger.MESSAGES["not_validated"],
+            EXIT_FAILED, command="benchmark", candidate_hash=candidate,
+            next_steps=["Validate this exact candidate first (`scriptfy convert validate`)."],
+        )  # fmt: skip
+    try:
+        cases = isolated_run.load_cases(record, args.cases_root)
+    except isolated_run.CandidateError as exc:
+        print(f"scriptfy convert benchmark: error: {exc}; nothing was recorded.", file=sys.stderr)
+        return EXIT_CHANGED
+    expected = {
+        "plan_hash": digest,
+        "source_hash": document["source"]["source_hash"],
+        "candidate_hash": candidate,
+    }
+    results, problems = benchmark.read_results(
+        raw, expected, {c["id"]: c["input_sha256"] for c in cases}
+    )
+    if results is None:
+        for problem in problems:
+            print(
+                f"scriptfy convert benchmark: error: {reporting.escape(problem)}", file=sys.stderr
+            )
+        stale = any(p.startswith(benchmark.MISMATCH) for p in problems)
+        print("scriptfy convert benchmark: nothing was judged or recorded.", file=sys.stderr)
+        return EXIT_CHANGED if stale else EXIT_INPUT_ERROR
+    evaluation = benchmark.evaluate(document, cases, results)
+    if target is not None:
+        why = _write_reports(target, evaluation)
+        if why is not None:
+            print(f"scriptfy convert benchmark: error: --report-dir {why}.", file=sys.stderr)
+            return EXIT_STORE
+    criteria = evaluation["criteria"]
+    try:
+        written = benchmark_ledger.record(
+            state_dir, validations.records, skill_id=args.skill_id, plan_hash=digest,
+            candidate_hash=candidate, validation_record_id=passed["record_id"],
+            verdict=evaluation["verdict"], reasons=evaluation["reasons"],
+            results_hash="sha256:" + hashlib.sha256(raw).hexdigest(),
+            evaluation_hash=evaluation["evaluation_hash"],
+            token_reduction_percent=criteria["tokens"]["percent"],
+            time_reduction_percent=criteria["time"]["percent"],
+        )  # fmt: skip
+    except (declarations.StoreError, benchmark_ledger.Refused, ValueError) as exc:
+        print(
+            "scriptfy convert benchmark: error: the verdict could not be recorded "
+            f"({getattr(exc, 'reason', exc)}); it is not a verdict.",
+            file=sys.stderr,
+        )
+        return EXIT_STORE
+    body = (
+        {
+            "command": "benchmark",
+            "alias": document["deploy"]["alias"],
+            "approval": {"consumed": False},
+            "executed": False,
+            "host_execution": False,
+            "ledger": {"recorded": True, "record_id": written["record_id"]},
+            "reports": list(_REPORT_FILES) if target is not None else [],
+            "next_steps": _benchmark_next_steps(evaluation["verdict"]),
+        }
+        | {k: v for k, v in evaluation.items() if k != "limits"}
+        | {"limits": evaluation["limits"]}
+    )
+    text = _convert_text(args, body, reporting.convert_benchmark_table)
+    if not _fits(text):
+        return _too_large("convert benchmark", "the answer is larger than 16 KiB.")
+    sys.stdout.write(text)
+    return {"pass": EXIT_OK, "hold": EXIT_FAILED}.get(evaluation["verdict"], EXIT_RUN_FAILED)
+
+
+def _benchmark_next_steps(verdict: str) -> list[str]:
+    if verdict == "pass":
+        return [
+            "The candidate is READY: validated and fast enough. Nothing was applied to any "
+            "skill; applying it (STEP 04-03) needs your explicit approval."
+        ]
+    if verdict == "hold":
+        return [
+            "The candidate is held: it is not applied the usual way. See the reasons; a "
+            "changed candidate or a changed threshold is a new plan and a new validation."
+        ]
+    return [
+        "Performance could not be verified (PERFORMANCE_UNVERIFIED): fix what is listed under "
+        "Conditions or measure again."
+    ]
+
+
 _VALIDATE_FIXES = frozenset(
     {"no_approval", "approval_for_other_operation", "approval_expired", "approval_used",
      "candidate_changed", "plan_changed", "source_changed", "policy_changed"}
@@ -1640,4 +1854,6 @@ def run_convert(args: argparse.Namespace) -> int:
         return run_convert_run(args, loaded)
     if args.convert_command == "validate":
         return run_convert_validate(args, loaded)
+    if args.convert_command == "benchmark":
+        return run_convert_benchmark(args, loaded)
     return run_convert_check(args, loaded, args.convert_command == "seal")

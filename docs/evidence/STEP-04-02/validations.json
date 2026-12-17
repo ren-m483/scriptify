@@ -1,0 +1,21 @@
+{
+ "schema_version": 1,
+ "records": [
+  {
+   "record_id": "4614bd5abe0b41ca8f1759786b453311",
+   "kind": "validation",
+   "created_at": "2026-12-17T05:01:25Z",
+   "prev": null,
+   "skill_id": "personal:f5a3180a4b94/csv-sales-summary",
+   "plan_hash": "sha256:2e3178296d45d7769414a46a17aeac301d81a281953034a96ce18e4de3ce3047",
+   "candidate_hash": "sha256:17090b83824e65e5787d1a44ae9810d74cd7139ca6c16620eecbf79a3e3a3fed",
+   "verdict": "pass",
+   "gates_failed": [],
+   "cases_passed": 8,
+   "cases_total": 8,
+   "original_hash": "sha256:2d4698d9fd8a2ce6be5a40a33524879b1604a270c1ea0e5f955956b32c27fff4",
+   "evaluation_hash": "sha256:227ffe5a08602c7355d02076e562347ad62fdc95da4003995c0bf33246716b26",
+   "hash": "sha256:f6c43a9800a9ef508580e46131f707d7c8fe36caab2d836773dcf4909fb02f05"
+  }
+ ]
+}

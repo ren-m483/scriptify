@@ -1,0 +1,43 @@
+# STEP 04-02 テスト結果（2026-12-17）
+
+実行場所: ~/Projects/Scriptfy、Python 3.12.13（~/.venvs/scriptfy）、macOS 26.6.2 x86_64、Docker Desktop 4.102.0 / Engine 29.10.1。終了コードは 1 つずつ確認した。
+
+## 1. 全テスト（Docker 実機のテストを含む。最後の編集のあとに実行）
+$ ~/.venvs/scriptfy/bin/python -m pytest -q -p no:cacheprovider
+...............................                                          [100%]
+3415 passed in 488.41s (0:08:08)
+exit 0
+
+新規 250 件（3165 → 3415）: tests/unit/test_benchmark.py 155、test_benchmark_ledger.py 39、tests/integration/test_benchmark_cli.py 25、test_candidate_runner.py 23（実機 Docker 3）、tests/security/test_benchmark_safety.py 6、test_runner_safety.py の純粋モジュール一覧への 2 件。
+既存のテスト（04-01 までの 3165 件）は変更なしで通る（変更したのは test_runner_safety.py の純粋モジュールの一覧に 2 つ足したことだけ）。
+実行していないテスト: なし（pytest の選択・スキップなし）。実機の Docker を使うテストは `-m docker` の 95 件で、全テストに含まれる。
+
+## 2. lint とフォーマット
+$ ~/.venvs/scriptfy/bin/ruff check .
+All checks passed!
+$ ~/.venvs/scriptfy/bin/ruff format --check .
+219 files already formatted（最後の文書の追加・更新のあとに実行。ruff は Markdown も数える）
+
+## 3. fixture の凍結（ADR 0002 §4）
+$ (cd tests/fixtures && shasum -a 256 -c FROZEN.sha256)
+105 件 OK
+0 件 NG
+
+## 4. 設計書・実装計画書のハッシュ（先頭 16 桁。変更なし）
+9aa727b1c6f16c33
+e191d59a589de861
+
+## 5. リポジトリ内の .claude ディレクトリ
+0 件
+
+## 6. 新しいテストが、実装のない状態（HEAD = 2b7a44d）で落ちること（RED）
+`git archive HEAD` を一時フォルダに展開し、新しいテストだけを重ねて実行（実装は重ねない）。
+tests/unit/test_benchmark.py、tests/unit/test_benchmark_ledger.py、tests/integration/test_benchmark_cli.py: 収集エラー 3（`benchmark_ledger` を import できない）
+tests/integration/test_candidate_runner.py、tests/security/test_benchmark_safety.py、tests/security/test_runner_safety.py: 49 件中 8 失敗・41 成功（成功は、実装の有無に関わらない既存の確認）
+→ 実装がなければ新しいテストは通らない。
+
+## 7. ミューテーション（実装を 1 か所ずつ壊してテストが落ちるか）
+benchmark.py・benchmark_ledger.py・cli.py（`convert benchmark`）への 48 件の変異（閾値 30・20・3、境界の比較、切り上げ、中央値、条件の分岐、判定の優先順位、品質の比較、台帳の最新、ひもづく検証、終了コードの対応、入力の大きさ・範囲の検査 ほか）。
+1 回目: 43 件で検出、5 件が生存（判定の優先順位、`isfinite`、ストリームの大きさの上限、結果ファイルの大きさの上限、セッション数の上限）。
+2 回目: 判定の優先順位と結果ファイルの大きさの上限にテストを追加し、2 件とも検出（45/48）。
+残り 3 件（`isfinite`、ストリームの大きさの上限、セッション数の上限）は、いずれも別の検査が先に同じ入力を拒否する（二重の防御）ため、外から見える差がない。report.md に書いた。

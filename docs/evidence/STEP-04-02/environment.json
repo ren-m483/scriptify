@@ -1,0 +1,43 @@
+{
+ "step": "04-02",
+ "date": "2026-12-17",
+ "os": {"name": "macOS", "version": "26.6.2", "arch": "x86_64"},
+ "python": {"version": "3.12.13", "venv": "~/.venvs/scriptfy"},
+ "tools": {"pytest": "9.2.0", "ruff": "0.17.7", "git": "2.50.1 (/usr/bin/git)"},
+ "runtime_dependencies": [
+  {"name": "PyYAML", "version": "6.0.5", "license": "MIT", "changed_in_this_step": false}
+ ],
+ "new_runtime_dependencies": "none",
+ "claude_code": {
+  "used_in_this_step": true,
+  "version": "2.1.333",
+  "model": "claude-sonnet-5-5 (--model sonnet); modelUsage lists only this model in all 48 sessions",
+  "purpose": "48 measurement sessions (8 frozen cases x 3 runs x 2 versions, original and candidate alternating), approved by the user on 2026-12-17 with a total cap of 4 USD",
+  "how": "claude -p --output-format stream-json --verbose, --no-session-persistence, --tools Bash,Read,Write, --permission-mode dontAsk, --setting-sources project, --max-turns 10, --max-budget-usd 0.30 per session; allow rules: Read and Edit(=Write) only inside the session's own empty folder, Bash only for one per-session wrapper (candidate) - none for the original; the SKILL.md text is given in the prompt (neither skill is installed); same prompt text for both versions",
+  "sessions": 48,
+  "failed_sessions": 0,
+  "permission_denials_in_the_48_sessions": 0,
+  "spent_usd": {"measurement_48_sessions": 1.1299, "harness_trials_discarded": 0.0800, "calibration_before_the_harness": 0.0206, "total_about": 1.23, "cap": 4.0},
+  "tool_use_counts": {"original": {"Read": 24}, "candidate": {"Write": 24, "Bash": 24, "Read": 24}},
+  "scripts": ["docs/evidence/STEP-04-02/run_benchmark.py", "docs/evidence/STEP-04-02/candidate_runner.py"],
+  "recorded": "docs/evidence/STEP-04-02/benchmark-results.json (no paths, no session ids)"
+ },
+ "ai_called_by_scriptfy": false,
+ "docker": {
+  "used_in_this_step": true,
+  "desktop": "4.102.0",
+  "engine": "29.10.1",
+  "image": "python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016",
+  "images_pulled_in_this_step": 0,
+  "pruned_or_deleted_by_this_step": false,
+  "run_options": "unchanged from STEP 03-04 (non-root, read-only, --network none, resource limits)",
+  "containers_left_after_the_step": 0
+ },
+ "original_skill_executed": "yes, 24 times with Claude Code (3 per frozen case), as approved; never installed, never modified",
+ "original_skill_changed": false,
+ "candidate_executed": "24 times in the measurement and in tests, only inside containers through the sealed-candidate wrapper; never on the host",
+ "candidate_executed_on_host": false,
+ "user_skills_settings_credentials_touched": false,
+ "fixtures_changed": false,
+ "design_and_plan_hashes_16": ["9aa727b1c6f16c33", "e191d59a589de861"]
+}

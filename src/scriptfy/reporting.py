@@ -1006,3 +1006,118 @@ def convert_validate_table(result: dict) -> str:
     lines += ["", "A pass is not a finding that the candidate is correct for every input:"]
     lines += [f"  - {escape(item)}" for item in result["limits"]]
     return "\n".join(lines) + "\n"
+
+
+# --- STEP 04-02: the comparison benchmark
+
+_BENCH_METRICS = (
+    "input_tokens", "output_tokens", "cache_creation_tokens", "cache_read_tokens",
+    "total_tokens", "wall_ms", "duration_ms", "num_turns", "tool_calls", "cost_usd",
+    "peak_prompt_tokens",
+)  # fmt: skip
+
+
+def _bench_cell(value) -> str:
+    if value is None:
+        return "N/A"
+    if isinstance(value, str):
+        return escape(value)
+    return f"{value:,}" if isinstance(value, int) else f"{value:g}"
+
+
+def convert_benchmark_table(result: dict) -> str:
+    """The table printed by ``scriptfy convert benchmark``: numbers and fixed words only."""
+    if result.get("stopped"):
+        return convert_run_table(result, "benchmark")
+    lines = ["Scriptfy convert benchmark", ""]
+    lines.append(
+        f"Result: {result['performance_status']}"
+        + (" (state READY)" if result["state"] else " (the candidate is not READY)")
+    )
+    lines.append(f"Reasons: {', '.join(result['reasons']) or 'none'}")
+    meta = result["meta"]
+    lines += [
+        f"Name:   {escape(result['alias'])}",
+        f"Candidate: {result['candidate_hash']}",
+        f"Measured: {meta['sessions']} sessions, model {escape(meta['model'])}, "
+        f"{escape(meta['tool'])}, {escape(meta['executed_at'])}",
+        "Nothing was run by this command: no model, no container, no approval used.",
+        "",
+        "Conditions:",
+    ]
+    lines += [
+        f"  {'ok  ' if c['ok'] else 'FAIL'} {c['id']} {escape(c['detail'])}"
+        for c in result["conditions"]
+    ]
+    quality = result["quality"]
+    lines += ["", "Quality (the frozen expected results decide; failed sessions are counted):"]
+    rows = [["VERSION", "SESSIONS", "PASSED", "FAILED RUNS", "RATE %"]]
+    for version in ("original", "candidate"):
+        q = quality[version]
+        rows.append(
+            [
+                version,
+                str(q["sessions"]),
+                str(q["passed"]),
+                str(q["failed_sessions"]),
+                _bench_cell(q["rate"]),
+            ]
+        )
+    lines += _columns(rows)
+    lines.append(
+        "  equivalent: "
+        + (
+            "yes"
+            if quality["equivalent"]
+            else "NO (worse cases: " + escape(", ".join(quality["worse_cases"])) + ")"
+        )
+    )
+    lines += ["", "Median per version (N/A = not measured in every session):"]
+    rows = [["METRIC", "ORIGINAL", "CANDIDATE"]]
+    for name in _BENCH_METRICS:
+        a, b = (result["versions"][v]["metrics"][name] for v in ("original", "candidate"))
+        mark = " (derived)" if name in result["derived_metrics"] else ""
+        rows.append([name + mark, _bench_cell(a["median"]), _bench_cell(b["median"])])
+    lines += _columns(rows)
+    tokens, time = result["criteria"]["tokens"], result["criteria"]["time"]
+    lines += [
+        "",
+        f"Total tokens: {_bench_cell(tokens['before'])} -> {_bench_cell(tokens['after'])}, "
+        f"reduction {_bench_cell(tokens['percent'])}% (needs {tokens['threshold_percent']}%): "
+        + ("met" if tokens["met"] else "not met"),
+        f"Tokens not worse: {'yes' if result['criteria']['tokens_not_worse'] else 'no'}",
+        f"Wall time: {_bench_cell(time['before'])} -> {_bench_cell(time['after'])} ms, "
+        f"reduction {_bench_cell(time['percent'])}% (needs {time['threshold_percent']}%): "
+        + ("met" if time["met"] else "not met"),
+    ]
+    even = result["break_even"]
+    lines += [
+        "",
+        f"Break-even: {even['state']}, runs {_bench_cell(even['runs'])}; saving per run "
+        f"{_bench_cell(even['saving_per_run'])} tokens; optimization cost "
+        f"{_bench_cell(even['optimization_cost_tokens'])} tokens"
+        + (f" ({even['cost_kind']})" if even["cost_kind"] else ""),
+        "",
+        "Per case (median total tokens; passed sessions):",
+    ]
+    rows = [["CASE", "ORIGINAL", "PASSED", "CANDIDATE", "PASSED"]]
+    for row in result["per_case"]:
+        o, c = row["original"], row["candidate"]
+        rows.append(
+            [
+                escape(row["case_id"]),
+                _bench_cell(o["total_tokens"]),
+                f"{o['passed']}/{o['sessions']}",
+                _bench_cell(c["total_tokens"]),
+                f"{c['passed']}/{c['sessions']}",
+            ]
+        )
+    lines += _columns(rows)
+    ledger = result["ledger"]
+    lines += ["", f"Recorded in benchmarks.json: {'yes' if ledger['recorded'] else 'no'}."]
+    if result["reports"]:
+        lines.append("Reports written: " + ", ".join(escape(n) for n in result["reports"]))
+    lines += [""] + [escape(step) for step in result.get("next_steps", [])]
+    lines += ["", "Limits of this measurement:"]
+    lines += [f"  - {escape(item)}" for item in result["limits"]]
+    return "\n".join(lines) + "\n"
