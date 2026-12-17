@@ -375,7 +375,7 @@ def test_a_package_the_plan_lists_may_be_imported(stage):
     folder = stage.folder
     write(folder, "requirements.lock", "requests==2.32.3 --hash=sha256:" + "0" * 64 + "\n")
     put_manifest(folder, stage.fresh_manifest(dependencies={"packages": ["requests"]}))
-    code(stage, "import requests\n")
+    code(stage, "import requests\n\nprint(requests)\n")  # used: L002 (STEP 03-03) is a lint
     found = staging.inspect(folder, document, ())["problems"]
     assert not has(found, "requests")
 
@@ -431,7 +431,8 @@ def test_ordinary_standard_library_code_passes(stage):
     code(
         stage,
         "import argparse\nimport csv\nimport json\nimport sys\nfrom decimal import Decimal\n"
-        "from pathlib import Path\n\n\ndef main():\n    return 0\n",
+        "from pathlib import Path\n\n\ndef main():\n"
+        "    print(argparse, csv, json, sys, Decimal, Path)\n    return 0\n",  # all used: L002
     )
     assert problems(stage) == []
 

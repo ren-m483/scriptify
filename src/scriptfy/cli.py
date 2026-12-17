@@ -1139,6 +1139,7 @@ def _check_body(command: str, record: dict, folder: Path, report: dict) -> dict:
         "sealed": report["sealed"],
         "original_unchanged": True,  # the content hash was compared with the plan's before this
         "executed": False,  # the candidate was only read
+        "static": report.get("static"),
         "limits": list(staging.LIMITS),
     }
 

@@ -41,15 +41,14 @@ manifest 以外の全ファイルの `パス → sha256` と、`candidate_hash` 
 
 構成と manifest（上）、3 つの Schema の一致、`SKILL.md` の規則に加えて:
 
-- **コード（`ast.parse` だけ）:** 構文として解析できる。`import` は標準ライブラリか計画の `packages` のものだけ。相対 import は拒否。`subprocess`・`ctypes`・`importlib`・`multiprocessing`・`pickle`・`marshal`・`shelve`・`runpy`・`imp`・`pty`・`code`・`codeop` の import、`eval`・`exec`・`compile`・`__import__`・`breakpoint` の呼び出し、`os.system`・`os.popen`・`os.exec*`・`os.spawn*`・`os.fork` などの呼び出しは拒否。計画の `allowed_domains` が空なら、`socket`・`ssl`・`http`・`urllib`・`ftplib`・`smtplib`・`xmlrpc`・`asyncio` などネットワークのモジュールも拒否。
-- **全ファイルの文字列:** 秘密情報らしい形（秘密鍵のヘッダ、AWS・GitHub・Slack などのトークンの接頭辞、`password = "…"` のような代入、Bearer トークン）、利用者のホームや認証情報のパスらしい形（`/Users/`、`/home/`、`/root/`、`~/`、`.ssh`、`.aws`）。見つけた箇所は行番号だけを示し、中身は出さない。
+- **コードと全ファイルの文字列 = 静的検査（STEP 03-03、規則集 `static-1`）。** 候補の文字列を `scriptfy.security` が読み、構文と lint（L）、危険な API（C。import は**短い許可リスト**だけ）、秘密情報・パス・隠し文字（P）、`requirements.lock`（D）の指摘を返す。指摘が 1 件でもあれば不合格（終了コード 4）で、`seal` は何も書かない。規則・許可リスト・**見つけられないこと**は `docs/specs/security-static.md`。**合格は実行の許可ではない**（`static.execution_allowed` は常に `false`）。
 - **テストデータ:** ケースの入力・期待値のファイルと同じ内容のファイル（独立ケースも照合する。メッセージには独立かどうかもケース名も出さない）。
-- **出力:** `valid`、`problems[]`（50 件まで表示、`problems_total` に総数）、`files[]`（25 件まで。相対パス、サイズ、sha256、`in_original`＝元 Skill に同じ相対パスがあるか。これが**生成差分**）、`candidate_hash`、`sealed`、`original_unchanged`、`executed: false`、`limits[]`。16 KiB に収まるまで表示を減らす。
+- **出力:** `valid`、`problems[]`（50 件まで表示、`problems_total` に総数）、`files[]`（25 件まで。相対パス、サイズ、sha256、`in_original`＝元 Skill に同じ相対パスがあるか。これが**生成差分**）、`candidate_hash`、`sealed`、`original_unchanged`、`executed: false`、`static`（`ruleset`・`verdict`・`by_rule`・`notes`・`plan_checks`〔K01 の結果〕・`execution_allowed`・`limits`）、`limits[]`。16 KiB に収まるまで表示を減らす。
 - **終了コード:** 0 合格、2 入力の誤り（凍結ファイルが不正、ステージング領域がない、`SKILL_ID` が計画と違う）、4 候補が不合格、5 manifest を書けない（`seal`）、6 凍結した計画または元 Skill が変わっている、8 出力が大きすぎる。承認の拒否は 3。
 
 ## 4. 限界（この仕様は安全の証明ではない）
 
-- コードの検査は**回避できる**（文字列で組み立てた名前、`getattr`、別名など）。本格的な静的検査は STEP 03-03、実際の防御は隔離実行（03-04）。ここの合格を隔離実行の代わりにしない。
+- 静的検査（`security-static.md`）は**床であって壁ではない**。実際の防御は隔離実行（03-04）で、静的な合格を隔離実行の代わりにしない。見つけられないことは `security-static.md` §5。
 - 候補を実行しないので、**出力が契約どおりか、期待値と一致するかは分からない**。STEP 03-04（隔離実行）と 04-01（元との比較）で確かめる。
 - import の照合は、Scriptfy を動かしている Python の標準ライブラリの一覧と、`packages` の名前（`-` と `_` を同一視、大文字小文字無視）による。インストール名と import 名が違うパッケージは扱えない。
 - 秘密情報とパスの検査は、よくある形だけ。テストデータの検査は**ファイル全体が一致**するときだけ（答えを `run.py` の中に埋め込む行為は見つけられない）。

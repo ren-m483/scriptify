@@ -4,30 +4,26 @@ Claude writes a candidate (``<alias>/SKILL.md``, ``scripts/run.py``, three JSON 
 manifest) into a folder Scriptfy made for it under the state directory, never inside a
 skills folder. Scriptfy then looks at the candidate and reports every problem it can see.
 
-**A candidate is data here.** Its files are listed without following links, read as bytes,
-parsed (Python only with ``ast.parse``, which does not run anything) and searched for text.
-Nothing in a candidate is imported, compiled for running, executed or evaluated; running it
-is a later step, in an isolated container (STEP 03-04). The checks below are a floor, not a
-security review: they can be evaded (a name built from strings, ``getattr``, and so on).
-STEP 03-03 is the real static check and STEP 03-04 the real defence. See
-docs/specs/candidate.md.
+**A candidate is data here.** Its files are listed without following links and read as bytes.
+The structure (layout, manifest, schemas, SKILL.md) is checked here; the code and the text of
+every file go to ``scriptfy.security`` (STEP 03-03), which reads them as text: nothing in a
+candidate is imported, run or evaluated. Running it is a later step, in an isolated container
+(STEP 03-04); a static pass is never a permission to run. See docs/specs/candidate.md and
+docs/specs/security-static.md.
 
 Nothing here looks at the process's surroundings or the network, and nothing writes outside
 the staging folder. The only file ever changed in a candidate is its manifest, by ``seal``.
 """
 
-import ast
 import contextlib
 import hashlib
 import json
 import os
 import re
 import stat
-import sys
-import warnings
 from pathlib import Path
 
-from scriptfy import frontmatter, plan
+from scriptfy import frontmatter, plan, security
 
 STAGING_DIR = "staging"
 MANIFEST = "scriptfy.manifest.json"
@@ -67,50 +63,12 @@ _ALIAS = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*\Z")
 _DIGEST = re.compile(r"^sha256:[0-9a-f]{64}\Z")
 _FLAG = re.compile(r"^--[a-z][a-z-]{0,30}\Z")
 
-# What a candidate's code may not import or call in this step (a floor; STEP 03-03 is the check).
-FORBIDDEN_MODULES = frozenset(
-    {"subprocess", "ctypes", "importlib", "multiprocessing", "pickle", "marshal", "shelve",
-     "runpy", "imp", "pty", "code", "codeop"}
-)  # fmt: skip
-NETWORK_MODULES = frozenset(
-    {"socket", "ssl", "http", "urllib", "ftplib", "smtplib", "poplib", "imaplib", "telnetlib",
-     "nntplib", "xmlrpc", "asyncio", "socketserver", "wsgiref", "webbrowser"}
-)  # fmt: skip
-FORBIDDEN_CALLS = frozenset({"eval", "exec", "compile", "__import__", "breakpoint"})
-FORBIDDEN_OS = frozenset(
-    {"system", "popen", "fork", "forkpty", "posix_spawn", "posix_spawnp", "startfile"}
-)
-_OS_PREFIXES = ("exec", "spawn")
-
-_SECRETS = (
-    ("a private key", re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----")),
-    ("an AWS access key", re.compile(r"(?<![A-Za-z0-9])AKIA[0-9A-Z]{16}")),
-    ("a GitHub token", re.compile(r"(?<![A-Za-z0-9])gh[pousr]_[A-Za-z0-9]{36}")),
-    ("a GitHub token", re.compile(r"(?<![A-Za-z0-9])github_pat_[A-Za-z0-9_]{22,}")),
-    ("a Slack token", re.compile(r"(?<![A-Za-z0-9])xox[abprs]-[A-Za-z0-9-]{10,}")),
-    ("an API key", re.compile(r"(?<![A-Za-z0-9])sk-[A-Za-z0-9_-]{20,}")),
-    ("a bearer token", re.compile(r"(?i)\bbearer\s+[A-Za-z0-9._~+/=-]{20,}")),
-    (
-        "a secret assigned to a name",
-        re.compile(
-            r"(?i)\b(password|passwd|secret|api[_-]?key|auth[_-]?token|access[_-]?key|"
-            r"private[_-]?key|token)\b[\"']?\s*[:=]\s*[\"'][^\"'\s]{8,}[\"']"
-        ),
-    ),
-)
-_PATHS = re.compile(
-    r"(?<![A-Za-z0-9_.-])(?:/Users/|/home/|/root/|~/)|(?<![A-Za-z0-9_])\.(?:ssh|aws)\b"
-)
-
 LIMITS = (
     "The candidate was only read: nothing in it was run, imported or evaluated (STEP 03-04 "
     "runs it, in a container).",
-    "The checks of the code are a floor: a name built from text, getattr and similar ways "
-    "get past them. STEP 03-03 is the real static check.",
-    "Secret and path patterns find common shapes only.",
+    "A static pass is not permission to run the candidate (see the static check's limits).",
     "Whether the candidate gives the expected results is not known here (STEP 03-04 and 04-01).",
-    "Imports are compared with the standard library of the Python that runs Scriptfy, and a "
-    "listed package by its name only.",
+    "A file is only compared with the original by its path: the scan keeps no hash per file.",
 )
 
 
@@ -431,80 +389,13 @@ def _skill_problems(raw: bytes, alias: str) -> list[str]:
     return found
 
 
-def _top(name: str) -> str:
-    return name.split(".")[0]
-
-
-def _normal(name: str) -> str:
-    return name.lower().replace("-", "_")
-
-
-def _code_problems(text: str, record: dict) -> list[str]:
-    try:
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore")
-            tree = ast.parse(text, filename=ENTRY)
-    except (SyntaxError, ValueError, RecursionError, MemoryError) as exc:
-        return [f"{ENTRY}: not valid Python ({type(exc).__name__})"]
-    contract = record["plan"]["contract"]
-    packages = {_normal(p) for p in contract["dependencies"]["packages"]}
-    network_ok = bool(contract["allowed_domains"])
-    found = []
-    standard = sys.stdlib_module_names
-
-    def imported(name: str, line: int) -> None:
-        top = _top(name)
-        where = f"{ENTRY}: line {line}"
-        if top in FORBIDDEN_MODULES:
-            found.append(f"{where} imports {_show(top, 30)}, which a candidate may not use")
-        elif top in NETWORK_MODULES and not network_ok:
-            found.append(f"{where} imports {top}, a network module, and the plan names no domain")
-        elif top not in standard and _normal(top) not in packages:
-            found.append(
-                f"{where} imports {_show(top, 30)}, which is not in the standard library "
-                "and not a package the plan lists"
-            )
-
-    for node in ast.walk(tree):
-        line = getattr(node, "lineno", 0)
-        if isinstance(node, ast.Import):
-            for alias in node.names:
-                imported(alias.name, line)
-        elif isinstance(node, ast.ImportFrom):
-            if node.level or not node.module:
-                found.append(
-                    f"{ENTRY}: line {line} imports relative to the folder, which is not allowed"
-                )
-                continue
-            imported(node.module, line)
-            if node.module == "os":
-                for alias in node.names:
-                    if alias.name in FORBIDDEN_OS or alias.name.startswith(_OS_PREFIXES):
-                        name = _show(alias.name, 30)
-                        found.append(
-                            f"{ENTRY}: line {line} imports os.{name}, which a candidate may not use"
-                        )
-        elif isinstance(node, ast.Call):
-            func = node.func
-            if isinstance(func, ast.Name) and func.id in FORBIDDEN_CALLS:
-                found.append(f"{ENTRY}: line {line}: call to {func.id}()")
-            elif isinstance(func, ast.Attribute) and (
-                func.attr in FORBIDDEN_OS or func.attr.startswith(_OS_PREFIXES)
-            ):
-                found.append(f"{ENTRY}: line {line}: call to {_show(func.attr, 30)}()")
-    return found
-
-
-def _text_problems(name: str, text: str) -> list[str]:
-    found = []
-    for number, line in enumerate(text.splitlines(), 1):
-        for kind, pattern in _SECRETS:
-            if pattern.search(line):
-                found.append(f"{name}: line {number} looks like a secret ({kind})")
-                break
-        if _PATHS.search(line):
-            found.append(f"{name}: line {number} names a home or credential path")
-    return found
+def _static_problems(analysis: dict) -> list[str]:
+    """The findings of ``security.analyze`` as lines of the problem list."""
+    lines = []
+    for found in analysis["findings"]:
+        where = f"line {found['line']}: " if found["line"] else ""
+        lines.append(f"{_show(found['file'])}: {where}{found['message']} [{found['rule']}]")
+    return lines
 
 
 def inspect(folder: Path | str, record: dict, original_files=()) -> dict:
@@ -519,7 +410,7 @@ def inspect(folder: Path | str, record: dict, original_files=()) -> dict:
     alias = document["deploy"]["alias"]
     problems: list[str] = []
     result = {"problems": problems, "problems_total": 0, "files": [], "candidate_hash": None,
-              "sealed": False}  # fmt: skip
+              "sealed": False, "static": None}  # fmt: skip
     try:
         info = os.lstat(folder)
     except OSError:
@@ -604,11 +495,9 @@ def inspect(folder: Path | str, record: dict, original_files=()) -> dict:
     problems += _schema_problems(texts, document)
     if SKILL in raws and SKILL in texts:
         problems += _skill_problems(raws[SKILL], alias)
-    if ENTRY in texts:
-        problems += _code_problems(texts[ENTRY], record)
-    for name, text in sorted(texts.items()):
-        if name != MANIFEST:
-            problems += _text_problems(_show(name), text)
+    analysis = security.analyze(texts, document)
+    problems += _static_problems(analysis)
+    result["static"] = security.report(analysis, document)
 
     if manifest is not None:
         files = {r: h for r, h in hashes.items() if r != MANIFEST}
@@ -622,7 +511,9 @@ def inspect(folder: Path | str, record: dict, original_files=()) -> dict:
                     "manifest: candidate_hash does not match the candidate (it was changed "
                     "after it was sealed)"
                 )
-    result["problems_total"] = len(problems)
+    result["problems_total"] = (
+        len(problems) + analysis["findings_total"] - len(analysis["findings"])
+    )
     result["problems"] = problems[:MAX_PROBLEMS]
     result["files_total"] = len(result["files"])
     result["files"] = result["files"][:FILES_SHOWN]

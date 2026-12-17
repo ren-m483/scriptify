@@ -724,6 +724,27 @@ def convert_prepare_table(result: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
+def _static_lines(static: dict) -> list[str]:
+    """The static check's part of a ``convert check`` table (STEP 03-03)."""
+    shown = {"pass": "pass", "fail": "FAIL", "not_run": "not run (no code to read)"}
+    lines = ["", f"Static check ({escape(static['ruleset'])}): {shown[static['verdict']]}"]
+    lines.append(f"  {static['rules_run']} rules, {static['findings_total']} findings")
+    if static["by_rule"]:
+        counts = ", ".join(f"{escape(rule)} x{count}" for rule, count in static["by_rule"].items())
+        lines.append(f"  by rule: {counts}")
+    for check in static["plan_checks"]:
+        state = check["result"].replace("_", " ")
+        lines.append(f"  plan check {escape(check['id'])} ({escape(check['stage'])}): {state}")
+    for note in static["notes"]:
+        place = f"{escape(note['file'])}:{note['line']}" if note["line"] else escape(note["file"])
+        lines.append(f"  note {escape(note['rule'])} {place}: {escape(note['message'])}")
+    lines.append("  A static pass is NOT permission to run the candidate: it is run only in the")
+    lines.append("  isolated runner (STEP 03-04), with its own approval. execution allowed: no")
+    lines += ["", "What the static check does not find:"]
+    lines += [f"  - {escape(item)}" for item in static["limits"]]
+    return lines
+
+
 def _candidate_lines(result: dict) -> list[str]:
     lines = []
     if result["files"]:
@@ -745,6 +766,8 @@ def _candidate_lines(result: dict) -> list[str]:
         lines += [f"  - {escape(p)}" for p in result["problems"]]
         if result["problems_total"] > len(result["problems"]):
             lines.append(f"  ... and {result['problems_total'] - len(result['problems'])} more")
+    if result.get("static"):
+        lines += _static_lines(result["static"])
     lines += [
         "",
         f"candidate_hash: {result['candidate_hash'] or '(not computed)'}",

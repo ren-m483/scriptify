@@ -1,0 +1,46 @@
+# STEP 03-03 テスト結果（2026-12-16）
+
+## A. 実行したもの（すべて ~/.venvs/scriptfy、Python 3.12.13。終了コードは1つずつ確認）
+
+$ ~/.venvs/scriptfy/bin/python -m pytest -q -p no:cacheprovider
+2492 passed in 162.59s (0:02:42)
+exit=0
+
+$ ~/.venvs/scriptfy/bin/ruff check .
+All checks passed!
+exit=0
+$ ~/.venvs/scriptfy/bin/ruff format --check .
+165 files already formatted
+exit=0
+$ (cd tests/fixtures && shasum -a 256 -c FROZEN.sha256)
+exit=0（OK の行 105、OK でない行 0）
+$ shasum -a 256 設計書 計画書（先頭16桁）
+9aa727b1c6f16c33
+e191d59a589de861
+$ find . -name .claude -not -path "./.git/*" | wc -l
+0
+
+## B. 新しいテスト（新規 738 件。全体は 1754 → 2492）
+- tests/unit/test_security.py: 662（AT-0303-01〜11, 17, 20 の一部。コーパス全件の parametrize を含む）
+- tests/integration/test_static_check_cli.py: 58（AT-0303-12〜14, 19、依存の一部）
+- tests/security/test_security_module_safety.py: 18（AT-0303-15, 16, 20）
+- 合計 738 = 全体の増加 738。既存ファイルのテスト件数は増減なし（tests/unit/test_staging.py は 2 件の入力を直しただけ）
+
+## C. 既存テストの変更（期待値は変えていない。削除・閾値の緩和なし）
+- tests/unit/test_staging.py: test_a_package_the_plan_lists_may_be_imported と test_ordinary_standard_library_code_passes の入力コードが「使っていない import」だったため、import したものを使うコードに直した。確かめること・期待値（問題なし）は同じ。新しい lint 規則 L002 に合わせた入力の修正。
+- 03-02 の他の既存テスト（test_convert_cli.py、test_staging_safety.py など）は無修正で通る（メッセージの要点を保った）。
+
+## D. RED の確認（新しいテストが前の実装では通らないこと）
+- git archive HEAD（4f0e5bb）に新しいテストと文書だけを重ねて実行: test_security.py、test_static_check_cli.py、test_security_module_safety.py の 3 ファイルは ImportError（scriptfy.security が無い）で収集できない。
+- 同じ状態の tests/unit/test_staging.py は、直した 2 件が前の実装でも通る（入力が lint-clean なだけ）ので RED ではない。これは想定どおり。
+
+## E. 実行していないもの
+- 候補のコードの実行・import・評価（一度もしていない。検査は文字列を読むだけ）、Docker、Claude Code の起動、元 Skill の実行、利用者の端末での承認・実際の凍結、ruff の bandit/semgrep 相当の外部ツール、パッケージのライセンス・脆弱性の照会（オフライン）。
+
+## F. ミューテーション確認（65 件。scratchpad の mutate7.py。ソースを一時的に壊して関連テストを走らせ、毎回元に戻した）
+- 最初の実行: 52 件が検知（KILLED）、13 件が生存。実行後に security.py・staging.py・cli.py・reporting.py の md5 が実行前と一致することを確認。
+- 生存 13 件の調べ:
+  - X01 import-as の別名、X02 from-import の別名、X03 代入による別名、X12 相対 import（許可リストにある名前）、X14 `open` を値として使う、X18 受け手不明の exec*/spawn* の接頭辞、X27 `open(**kw)`、X31 定数の f-string のパス、X32 `Path('/') / 'x'` の結合、X37 資格情報つき URL（許可ドメイン）、X58 レポートの notes の 10 件上限: **他の規則が同じ規則 ID の指摘を出していて、規則 ID だけを見るコーパスのテストでは区別できなかった**（隠れた防御）。理由の文言まで確かめるテスト（test_the_finding_carries_the_reason_of_the_rule_that_is_needed など 11 件）と、許可ドメインの URL・notes の上限のテストを追加して、すべて検知。
+  - X59 テキストでない入力の受け付け: 単体のテストファイルでは検知できず、security テスト（TypeError を確かめる）で検知。試験の組み合わせを広げて再実行し検知。
+  - **X21 os の exec/spawn の接頭辞: 生存のまま（同値に近い）**。`os.exec*`/`os.spawn*` の実在の関数は、受け手を問わない規則（接頭辞 execv/execl/spawnv/spawnl）でも、`os` の許可リスト（C109）でも拒否される。`os` 専用の接頭辞は、将来の未知の名前への二重の防御で、外しても現在の入力の結果は変わらない。残している。
+- 最終: 64/65 検知、1 件は上のとおり二重の防御で生存。

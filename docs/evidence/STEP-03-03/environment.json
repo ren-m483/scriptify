@@ -1,0 +1,69 @@
+{
+ "step": "03-03",
+ "date": "2026-12-16",
+ "os": {"name": "macOS", "version": "26.6.2", "arch": "x86_64"},
+ "python": {"version": "3.12.13", "venv": "~/.venvs/scriptfy"},
+ "tools": {"pytest": "9.2.0", "ruff": "0.17.7", "git": "2.50.1 (/usr/bin/git)"},
+ "runtime_dependencies": [
+  {"name": "PyYAML", "version": "6.0.5", "license": "MIT", "changed_in_this_step": false}
+ ],
+ "new_runtime_dependencies": "none (the lint is built in; ruff, bandit and semgrep are not called at run time)",
+ "claude_code": {"used_in_this_step": false},
+ "ai_called_by_scriptfy": false,
+ "docker": {"used_in_this_step": false},
+ "original_skill_executed": false,
+ "candidate_executed": false,
+ "candidate_imported_or_evaluated": false,
+ "repository": "~/Projects/Scriptfy (outside iCloud, D-11)",
+ "design_documents_sha256_prefix": {
+  "docs/01_Scriptfy_設計書.md": "9aa727b1c6f16c33",
+  "docs/02_Scriptfy_実装計画書.md": "e191d59a589de861"
+ },
+ "fixtures": {"files_frozen": 105, "unchanged": true},
+ "static_check": {
+  "ruleset": "static-1",
+  "rules": 21,
+  "notes": 3,
+  "allowed_modules": 42,
+  "banned_modules": 82,
+  "security_py_lines": 794,
+  "execution_allowed": false
+ },
+ "corpus": {
+  "dangerous_run_py": 216,
+  "dangerous_text": 38,
+  "dangerous_code_text": 6,
+  "benign": 17,
+  "known_limits": 10,
+  "whole_malicious_candidates": 12
+ },
+ "tests": {
+  "total": 2492,
+  "passed": 2492,
+  "failed": 0,
+  "skipped": 0,
+  "new_in_this_step": 738,
+  "before_this_step": 1754,
+  "existing_expectations_changed": "none (2 inputs in tests/unit/test_staging.py made lint-clean; see test-results.txt C)"
+ },
+ "mutation_checks": {
+  "run": 65,
+  "killed": 64,
+  "first_pass_killed": 52,
+  "survived_then_fixed_by_new_tests": 12,
+  "survived_equivalent_or_double_defence": 1
+ },
+ "plan": {
+  "example_plan_hash": "sha256:094155b6ba097c4bf3a536ecd01425f44313b71265378a1d57c2ad11a7429515",
+  "changed_in_this_step": false
+ },
+ "demo": {
+  "layout": "temporary directory (deleted), test-helper approval, not a user approval",
+  "exit_codes": {"first_candidate_check": 0, "malicious_checks": [4, 4, 4], "malicious_seals": [4, 4, 4], "secret_in_skill_md": 4, "restored_seal": 0}
+ },
+ "real_freeze_done_by_user": false,
+ "user_skills_read": "no (tests run in the temporary HOME of tests/conftest.py; fixtures copied to temp first)",
+ "user_claude_config_written": false,
+ "committed": false,
+ "pushed": false
+}
