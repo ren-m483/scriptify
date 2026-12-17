@@ -22,6 +22,12 @@ as before, tied to no plan.
 ``--plan FILE`` and ``--candidate-hash sha256:...``: the approval holds only for that plan and
 that exact candidate (the hash ``convert seal`` printed), and is used up by one run.
 
+``--operation deploy`` (STEP 04-03) lets a READY candidate be put under its alias in a test skill
+folder. It needs ``--plan``, ``--candidate-hash`` and ``--target-root DIR``: the user is shown the
+alias, the folder, the tests and the measurements, and the approval holds only for that candidate,
+that plan and that exact benchmark record, alias and folder (the binding hash). It is asked
+only if the candidate could be applied now (the gates of ``scriptfy.deployment``).
+
 The user types the operation's own word (``analyze`` or ``plan``) to approve once, or
 ``exclude`` to leave the skill out. After that the skill is scanned again and nothing is
 recorded if it, or the judgement about it, changed in the meantime.
@@ -35,7 +41,18 @@ import sys
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
-from scriptfy import approvals, declarations, declare, inventory, plan, policy, reporting, rights
+from scriptfy import (
+    approvals,
+    declarations,
+    declare,
+    deploy_gate,
+    deployment,
+    inventory,
+    plan,
+    policy,
+    reporting,
+    rights,
+)
 
 EXIT_OK = 0
 EXIT_INPUT_ERROR = 2
@@ -109,12 +126,31 @@ def _plan_lines(document: dict, digest: str) -> list[str]:
     ]
 
 
+def _deploy_lines(candidate_hash: str | None, view: dict) -> list[str]:
+    tests, measured = view["tests"], view["measurements"]
+    return [
+        f"  candidate   {candidate_hash}",
+        f"  becomes     a new skill named {escape(view['alias'])}; the original is not changed",
+        f"  put in      the folder {escape(view['target']['folder'])} "
+        f"({view['target']['root_id']})",
+        f"  tests       {tests['verdict']} (record {tests['record_id']})",
+        f"  measured    {measured['verdict']}: tokens {measured['token_reduction_percent']}% less, "
+        f"time {measured['time_reduction_percent']}% less (record {measured['record_id']})",
+        f"  files       {view['files_total']} files, all new; nothing already there is changed",
+        "  once there  Claude Code may run its script (`python3 scripts/run.py`) on this computer,",
+        "              outside any container, when you use the skill; it adds no permission",
+        "              and no hook. This does not allow applying it anywhere else.",
+        f"  to undo     {escape(view['restore'])}",
+    ]
+
+
 def _describe(
     rec: dict,
     operation: str,
     minutes: int,
     shown_plan: tuple[dict, str] | None = None,
     candidate_hash: str | None = None,
+    deploy_view: dict | None = None,
 ) -> list[str]:
     lines = ["", "Scriptfy: approve one operation on one skill", ""]
     if rec["rights"]["status"] != "confirmed":
@@ -122,7 +158,9 @@ def _describe(
     lines += _facts(rec, operation, minutes)
     if shown_plan is not None:
         lines += _plan_lines(*shown_plan)
-    if candidate_hash is not None:
+    if deploy_view is not None:
+        lines += _deploy_lines(candidate_hash, deploy_view)
+    elif candidate_hash is not None:
         lines += [
             f"  candidate   {candidate_hash}",
             "  runs        only inside a container: no network, a read-only root, read-only",
@@ -172,6 +210,53 @@ def _read_plan(path: str, skill_id: str, rec: dict) -> tuple[dict, str] | int:
     return document, plan.plan_hash(document)
 
 
+_DEPLOY_EXIT = {"real_root_closed": EXIT_UNSUPPORTED, "root_invalid": EXIT_INPUT_ERROR}
+_DEPLOY_EXIT |= {"alias_invalid": EXIT_INPUT_ERROR, "alias_not_standard": EXIT_INPUT_ERROR}
+
+
+def _deploy_check(
+    skill_id, shown_plan, rec, report, roots, state_dir, target_root, candidate_hash, quiet=False
+):
+    """``(what to show, binding hash)`` if this candidate could be applied now, else an exit code.
+
+    Nothing is asked about a candidate that would be stopped anyway: the reason is printed.
+    """
+    document = shown_plan[0]
+    skill = next(s for s in report["skills"] if s["skill_id"] == skill_id)
+    found = deploy_gate.gather(
+        state_dir=state_dir, skill_id=skill_id, digest=shown_plan[1], document=document,
+        skill=skill, report=report, roots=roots, target_root=target_root,
+        candidate_hash=candidate_hash,
+    )  # fmt: skip
+    stop = deployment.decide(found["facts"])
+    if stop is not None:
+        if not quiet:
+            _error(f"refused ({stop['code']}): {escape(stop['message'])}. Nothing was recorded.")
+        return _DEPLOY_EXIT.get(stop["code"], EXIT_REFUSED)
+    records = found["records"]
+    root = {k: found["root"][k] for k in ("root_id", "folder")}
+    sealed = records["validation"]
+    inspected_files = {"files": [], "files_total": 0}
+    view = deployment.preview_body(
+        alias=document["deploy"]["alias"], root=root, files=inspected_files["files"],
+        files_total=_files_total(state_dir, shown_plan, document, rec),
+        validation=sealed, benchmark=records["benchmark"], candidate_hash=candidate_hash,
+        binding=found["binding"],
+    )  # fmt: skip
+    return view, found["binding"]
+
+
+def _files_total(state_dir, shown_plan, document, rec) -> int:
+    """How many files the candidate has, if its staging folder can be read (else 0)."""
+    from scriptfy import staging  # noqa: PLC0415 - only the dialog of a deploy needs it
+
+    folder = staging.staging_dir(state_dir, shown_plan[1], document["deploy"]["alias"])
+    try:
+        return len([p for p in folder.rglob("*") if p.is_file() and not p.is_symlink()])
+    except OSError:
+        return 0
+
+
 def run(
     skill_id: str,
     operation: str,
@@ -181,25 +266,35 @@ def run(
     as_json: bool,
     plan_path: str | None = None,
     candidate_hash: str | None = None,
+    target_root: str | None = None,
 ) -> int:
     """Ask the user at the terminal and, if they confirm, record the approval."""
-    if plan_path is not None and operation not in ("plan", "convert", "validate"):
+    if plan_path is not None and operation not in ("plan", "convert", "validate", "deploy"):
         _error(
-            "error: --plan goes only with --operation plan, convert or validate; "
+            "error: --plan goes only with --operation plan, convert, validate or deploy; "
             "nothing was recorded."
         )
         return EXIT_INPUT_ERROR
-    if candidate_hash is not None and operation != "validate":
-        _error("error: --candidate-hash goes only with --operation validate; nothing was recorded.")
+    if candidate_hash is not None and operation not in ("validate", "deploy"):
+        _error(
+            "error: --candidate-hash goes only with --operation validate or deploy; "
+            "nothing was recorded."
+        )
         return EXIT_INPUT_ERROR
-    if operation == "validate" and candidate_hash is None:
-        _error("error: a validate approval needs --candidate-hash; nothing was recorded.")
+    if target_root is not None and operation != "deploy":
+        _error("error: --target-root goes only with --operation deploy; nothing was recorded.")
+        return EXIT_INPUT_ERROR
+    if operation in ("validate", "deploy") and candidate_hash is None:
+        _error(f"error: a {operation} approval needs --candidate-hash; nothing was recorded.")
+        return EXIT_INPUT_ERROR
+    if operation == "deploy" and target_root is None:
+        _error("error: a deploy approval needs --target-root; nothing was recorded.")
         return EXIT_INPUT_ERROR
     if candidate_hash is not None and not approvals.HASH.match(candidate_hash):
         _error("error: --candidate-hash must be sha256:<64 hex digits>; nothing was recorded.")
         return EXIT_INPUT_ERROR
-    if operation == "validate" and plan_path is None:
-        _error("error: a validate approval needs --plan; nothing was recorded.")
+    if operation in ("validate", "deploy") and plan_path is None:
+        _error(f"error: a {operation} approval needs --plan; nothing was recorded.")
         return EXIT_INPUT_ERROR
     if operation not in approvals.GRANTABLE:
         _error(
@@ -252,7 +347,17 @@ def run(
         if isinstance(shown_plan, int):
             return shown_plan
 
-    for line in _describe(rec, operation, minutes, shown_plan, candidate_hash):
+    deploy_view = None
+    binding = None
+    if operation == "deploy":
+        shown_now = _deploy_check(
+            skill_id, shown_plan, rec, report, roots, state_dir, target_root, candidate_hash
+        )
+        if isinstance(shown_now, int):
+            return shown_now
+        deploy_view, binding = shown_now
+
+    for line in _describe(rec, operation, minutes, shown_plan, candidate_hash, deploy_view):
         writer.write(line + "\n")
     answer = declare._ask(  # noqa: SLF001 - the same single question and answer limit
         reader,
@@ -281,6 +386,12 @@ def run(
             changed = plan.plan_hash(plan.read_file(plan_path)) != shown_plan[1]
         except plan.PlanError:
             changed = True
+    if not changed and operation == "deploy" and answer != EXCLUDE:
+        again_view = _deploy_check(
+            skill_id, shown_plan, rec_now, again, roots, state_dir, target_root, candidate_hash,
+            quiet=True,
+        )  # fmt: skip
+        changed = isinstance(again_view, int) or again_view[1] != binding
     if changed:
         _error("the skill, the plan or the judgement about it changed while you were deciding. "
                "Nothing was recorded.")  # fmt: skip
@@ -305,6 +416,7 @@ def run(
                 basis_hash=rec_now["basis_hash"],
                 expires_at=now + timedelta(minutes=minutes),
                 now=now,
+                binding_hash=binding,
             )
     except approvals.StoreError as exc:
         _error(f"error: the approval could not be stored ({exc.reason}). Nothing was recorded.")

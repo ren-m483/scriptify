@@ -97,7 +97,7 @@ def test_the_approval_binds_all_of_its_fields(vendor):
 
 
 def test_an_unknown_operation_is_refused(mine):
-    assert gate(mine, "deploy")["reason"] == "unknown_operation"
+    assert gate(mine, "rollback")["reason"] == "unknown_operation"
 
 
 def test_generated_skills_and_scriptfy_itself_are_excluded():
@@ -355,3 +355,51 @@ def test_gate_preview_in_the_record():
     }  # fmt: skip
     unknown = record_of(skill("downloaded-tool", "project"))
     assert unknown["gate"]["analyze"] == {"result": "refused", "reason": "rights_unknown"}
+
+
+# --- STEP 04-03: ``deploy``
+
+
+def test_deploy_needs_an_approval_even_for_the_users_own_skill(mine):
+    decision = gate(mine, "deploy")
+    assert decision["reason"] == "no_approval" and decision["needs_approval"]
+
+
+def test_deploy_needs_the_right_to_modify(vendor):
+    assert policy.REQUIRED_RIGHTS["deploy"] == ("local_modify",)
+    assert "deploy" in policy.CONVERSION_OPERATIONS and "deploy" in policy.ALWAYS_APPROVED
+    assert gate(vendor, "deploy")["reason"] == "external_conversion_closed"
+
+
+def deploy_approval(rec, **fields):
+    return approval(rec, "deploy", plan_hash=HASH_A, candidate_hash=HASH_B, ref=HASH_A, **fields)
+
+
+def test_a_deploy_approval_is_used_for_the_exact_binding_only(mine):
+    given = deploy_approval(mine)
+    ok = gate(mine, "deploy", given, plan_hash=HASH_A, candidate_hash=HASH_B, binding_hash=HASH_A)
+    assert ok["allowed"] and ok["approval_id"] == given["record_id"]
+    for binding in (HASH_B, None):
+        other = gate(
+            mine, "deploy", given, plan_hash=HASH_A, candidate_hash=HASH_B, binding_hash=binding
+        )
+        assert other["reason"] == "binding_changed" and not other["allowed"]
+
+
+def test_the_order_of_the_reasons_puts_the_plan_and_the_candidate_before_the_binding(mine):
+    given = deploy_approval(mine)
+    assert gate(mine, "deploy", given, plan_hash=HASH_B, candidate_hash=HASH_B,
+                binding_hash=HASH_B)["reason"] == "plan_changed"  # fmt: skip
+    assert gate(mine, "deploy", given, plan_hash=HASH_A, candidate_hash=HASH_A,
+                binding_hash=HASH_B)["reason"] == "candidate_changed"  # fmt: skip
+
+
+def test_a_binding_matters_only_to_deploy(mine):
+    given = approval(mine, "validate", plan_hash=HASH_A, candidate_hash=HASH_B)
+    ok = gate(mine, "validate", given, plan_hash=HASH_A, candidate_hash=HASH_B)
+    assert ok["allowed"]
+
+
+def test_binding_changed_has_a_message_that_says_what_it_is():
+    assert "approved" in policy.REFUSALS["binding_changed"]
+    assert policy.PRODUCT["deploy"] and policy.DATA_HANDLING["deploy"]

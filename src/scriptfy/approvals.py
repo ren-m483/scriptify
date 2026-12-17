@@ -26,10 +26,12 @@ from scriptfy.declarations import HASH, TRUSTED, Store, StoreError, record_hash 
 STORE_FILE = "approvals.json"
 LOCK_FILE = "approvals.lock"
 METHOD = declarations.METHOD
-OPERATIONS = ("analyze", "plan", "convert", "validate")
+OPERATIONS = ("analyze", "plan", "convert", "validate", "deploy")
 # convert: from STEP 03-02 (staging a candidate); validate: from STEP 03-04 (running a sealed
-# candidate in the isolated runner, bound to its hash)
-GRANTABLE = ("analyze", "plan", "convert", "validate")
+# candidate in the isolated runner, bound to its hash); deploy: from STEP 04-03 (a first
+# application under an alias in a test skill root). A deploy approval also holds a binding hash
+# (the benchmark record it rests on, the alias and the target root) in ``ref``; no other does.
+GRANTABLE = ("analyze", "plan", "convert", "validate", "deploy")
 MAX_TTL = timedelta(hours=24)
 DEFAULT_TTL = timedelta(minutes=60)
 TIME = re.compile(r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$")
@@ -91,11 +93,26 @@ def _record_ok(record: object) -> bool:
             and isinstance(record["ref"], str)
             and re.fullmatch(r"[0-9a-f]{32}", record["ref"]) is not None
         )
-    if kind != "approval" or record["ref"] is not None:
+    if kind != "approval":
         return False
     if decision == "excluded":
-        return operation == "all" and record["scope"] == "until_changed" and expires is None
+        return (
+            record["ref"] is None
+            and operation == "all"
+            and record["scope"] == "until_changed"
+            and expires is None
+        )
     if decision != "approved" or operation not in OPERATIONS or record["scope"] != "once":
+        return False
+    if operation == "deploy":
+        if not (
+            isinstance(record["ref"], str)
+            and HASH.match(record["ref"])
+            and isinstance(record["plan_hash"], str)
+            and isinstance(record["candidate_hash"], str)
+        ):
+            return False
+    elif record["ref"] is not None:
         return False
     if expires is None:
         return False
@@ -158,8 +175,13 @@ def grant(
     basis_hash: str,
     expires_at: datetime,
     now: datetime | None = None,
+    binding_hash: str | None = None,
 ) -> dict:
-    """Record that the user approved ``operation`` once, until ``expires_at`` (at most 24 h)."""
+    """Record that the user approved ``operation`` once, until ``expires_at`` (at most 24 h).
+
+    A ``deploy`` approval must also carry the binding hash (and a plan and a candidate hash);
+    no other approval may carry one.
+    """
     if operation not in GRANTABLE:
         raise ValueError(f"operation must be one of {GRANTABLE}")
     if not isinstance(skill_id, str) or not skill_id:
@@ -168,6 +190,12 @@ def grant(
     _check_hash("basis_hash", basis_hash, optional=False)
     _check_hash("plan_hash", plan_hash, optional=True)
     _check_hash("candidate_hash", candidate_hash, optional=True)
+    if operation == "deploy":
+        if plan_hash is None or candidate_hash is None:
+            raise ValueError("a deploy approval needs a plan hash and a candidate hash")
+        _check_hash("binding_hash", binding_hash, optional=False)
+    elif binding_hash is not None:
+        raise ValueError("only a deploy approval carries a binding hash")
     now = _now(now)
     expires_at = expires_at.replace(microsecond=0)
     if not timedelta(0) < expires_at - now <= MAX_TTL:
@@ -183,7 +211,7 @@ def grant(
         "scope": "once",
         "expires_at": format_time(expires_at),
         "decision": "approved",
-        "ref": None,
+        "ref": binding_hash,
     }
     return declarations.mutate(
         state_dir, STORE_FILE, LOCK_FILE, _parse, lambda store: _record(store, now, fields)

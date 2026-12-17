@@ -1,0 +1,8 @@
+$ scriptfy convert deploy personal:28a2a3313770/csv-sales-summary --frozen <tmp>/state/plans/plan-b401eff2b0adbf56.json --cases-root <tmp>/cases-root --personal-root <tmp>/home/.claude/skills --project-root <tmp>/project --plugin-root <tmp>/plugins/example-plugin --state-dir <tmp>/state --target-root <tmp>/test-skill-root
+
+Scriptfy convert deploy
+
+Stopped (conflict): something with this name is already in the target folder; Scriptfy never overwrites it
+Nothing was applied and no approval was used.
+
+[exit code 6]

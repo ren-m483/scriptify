@@ -1,0 +1,62 @@
+# STEP 04-03 テスト結果（2026-12-17）
+
+実行場所: ~/Projects/Scriptfy、Python 3.12.13（~/.venvs/scriptfy）、macOS 26.6.2 x86_64、Docker Desktop 4.102.0 / Engine 29.10.1。終了コードは 1 つずつ確認した。
+
+## 1. 全テスト（Docker 実機のテストを含む。最後のソース・テストの編集のあとに実行）
+$ ~/.venvs/scriptfy/bin/python -m pytest tests -q -p no:cacheprovider
+...............................                                          [100%]
+3782 passed in 914.01s (0:15:14)
+exit 0
+
+新規 367 件（3415 → 3782）:
+  tests/unit/test_deployment.py 143、test_deploy_ledger.py 49、test_deployer.py 35、test_deploy_gate.py 10
+  tests/integration/test_deploy_cli.py 72、test_deploy_approve_cli.py 24
+  tests/security/test_deploy_safety.py 12
+  既存のファイルへの追加と、純粋モジュールの一覧への 2 件: 計 22 件（test_approvals_store.py、test_policy_gate.py、test_runner_safety.py）
+既存のテスト（04-02 までの 3415 件）のうち、期待を置き換えたのは 7 ファイル（changes.md「変更（既存のテスト）」。`deploy` が実装されたので、まだない操作に置き換えたもの。期待や閾値を緩めたものはない）。
+実行していないテスト: なし（pytest の選択・スキップなし）。実機の Docker を使うテストは `-m docker` の 95 件で、全テストに含まれる。この STEP の機能自体は Docker を使わない。
+
+## 2. lint とフォーマット
+$ ~/.venvs/scriptfy/bin/ruff check .
+All checks passed!
+$ ~/.venvs/scriptfy/bin/ruff format --check .
+（最後に実行した結果は下の「6. 最後の確認」）
+
+## 3. fixture の凍結（ADR 0002 §4）
+$ (cd tests/fixtures && shasum -a 256 -c FROZEN.sha256)
+105 件 OK
+0 件 NG
+
+## 4. 設計書・実装計画書のハッシュ（先頭 16 桁。変更なし）
+9aa727b1c6f16c33
+e191d59a589de861
+
+## 5. リポジトリ内の .claude ディレクトリ
+$ find . -name .claude -not -path "./.git/*" | wc -l
+0
+（テストの中の `.claude` は一時の HOME の下だけ。リポジトリには作っていない）
+
+## RED の確認（実装がない状態で新しいテストが落ちること）
+実装のない HEAD（`git archive HEAD`）に、新しいテストと変更したテストだけを重ねて実行した。
+$ pytest（新しいテスト 7 本・変更したテスト 5 本）--continue-on-collection-errors
+5 errors（tests/unit/test_deployment.py、test_deploy_ledger.py、test_deployer.py、tests/integration/test_deploy_cli.py、test_deploy_approve_cli.py。モジュールがないため収集できない）、
+29 failed（tests/security/test_deploy_safety.py 12 件、test_approvals_store.py 8 件、test_policy_gate.py 5 件、test_runner_safety.py 2 件、test_policy_safety.py 1 件、test_security_module_safety.py 1 件）、174 passed（実装のなくても通る既存のテスト）。
+実装を入れると、すべて通る。
+
+## ミューテーション（`docs/evidence/STEP-04-03/report.md` §5）
+67 件中 63 件を検出、1 件はコードを単純にして消し、3 件は同等の変更。リポジトリの複製の上で 1 件ずつ変えて、該当のテストを実行した（元のファイルは変えていない）。
+
+## デモ（`docs/evidence/STEP-04-03/demo/`）
+一時の HOME・一時の配置・一時のテスト用フォルダで `convert deploy` を 8 回。検証とベンチマークの記録はテスト専用（実行でも計測でもない）。承認は補助関数が記録（利用者の承認ではない）。
+01 検証だけ → 4、02 hold → 4、03 READY のプレビュー → 0、04 承認なし → 3、05 承認ありで適用 → 0（6 ファイル。元の全ファイルのハッシュは同じ）、07 再適用 → 6（競合）、08 実環境のフォルダ → 8。
+
+## 6. 最後の確認（文書の追加・更新のあと）
+$ ~/.venvs/scriptfy/bin/ruff check .
+All checks passed!
+$ ~/.venvs/scriptfy/bin/ruff format --check .
+237 files already formatted（ruff は Markdown と docs 内の .py も数える）
+$ (cd tests/fixtures && shasum -a 256 -c FROZEN.sha256)   → 105 件 OK、0 件 NG
+設計書・計画書のハッシュ: 9aa727b1c6f16c33、e191d59a589de861（変更なし）
+リポジトリ内の .claude: 0 件。コンテナの残り: 0 件。
+$ pytest tests/integration/test_policy_documents.py tests/integration/test_repo_hygiene.py tests/unit -q
+2653 passed（文書の追加・更新のあとに実行。全テスト 3782 件は文書の追加の前、ソースとテストの最後の編集のあとに実行した）

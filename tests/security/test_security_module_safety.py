@@ -144,9 +144,10 @@ def test_the_cli_only_shows_the_static_result():
 
 
 def test_no_approval_to_run_a_candidate_outside_the_runner_or_to_deploy_can_be_made():
-    # STEP 03-04 made `validate` (a run in the isolated runner only) grantable; the rest stay shut.
-    assert set(approvals.GRANTABLE) == {"analyze", "plan", "convert", "validate"}
-    for operation in ("benchmark", "deploy", "rollback", "all", "run"):
+    # STEP 03-04 made `validate` (a run in the isolated runner only) grantable; STEP 04-03 made
+    # `deploy` (a first application under an alias in a test root) grantable; the rest stay shut.
+    assert set(approvals.GRANTABLE) == {"analyze", "plan", "convert", "validate", "deploy"}
+    for operation in ("benchmark", "rollback", "all", "run"):
         assert operation not in approvals.GRANTABLE
 
 

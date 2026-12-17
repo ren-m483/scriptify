@@ -44,6 +44,10 @@ from scriptfy import (
     classification,
     declarations,
     declare,
+    deploy_gate,
+    deploy_ledger,
+    deployer,
+    deployment,
     inventory,
     isolated_run,
     plan,
@@ -258,14 +262,22 @@ def build_parser() -> argparse.ArgumentParser:
     app.add_argument(
         "--plan",
         metavar="PLAN",
-        help="with --operation plan, convert or validate: the plan.json this approval is for "
+        help="with --operation plan, convert, validate or deploy: the plan.json this approval is "
+        "for "
         "(it is tied to its hash)",
     )
     app.add_argument(
         "--candidate-hash",
         metavar="HASH",
-        help="with --operation validate: the sha256:<hex> that `convert seal` printed; the "
+        help="with --operation validate or deploy: the sha256:<hex> that `convert seal` "
+        "printed; the "
         "approval holds only for a candidate with exactly this hash",
+    )
+    app.add_argument(
+        "--target-root",
+        metavar="DIR",
+        help="with --operation deploy: the test skill folder the candidate is to be put in; "
+        "the approval holds only for this folder",
     )
     app.add_argument(
         "--expires-in",
@@ -438,6 +450,35 @@ def build_parser() -> argparse.ArgumentParser:
         "--report-dir",
         metavar="DIR",
         help="write comparison.json and comparison.md here (new files, mode 0600)",
+    )
+    deploy = conv_commands.add_parser(
+        "deploy",
+        parents=[target, cases, roots, state],
+        help="put a READY candidate under its alias in a test skill folder (uses `deploy`)",
+        description=(
+            "Apply the validated and measured candidate as a new skill under its alias, in a "
+            "test skill folder you name (--target-root). It checks that the candidate is the one "
+            "that was validated and benchmarked (READY), that the alias follows the rule, that "
+            "the original's restrictions are not loosened and that nothing is in the way; "
+            "then, with your `deploy` approval of this exact candidate, measurement, alias and "
+            "folder, it copies it atomically and records it in the journal. The original skill "
+            "is never written. A real `.claude` skills folder is closed in this version. "
+            "--preview shows what would happen and writes nothing. Exit codes: 0 done, 2 bad "
+            "input, 3 refused, 4 not ready or held, 5 the journal could not be written, 6 "
+            "something changed or is in the way, 7 the copy failed (nothing is left behind), "
+            "8 a real skill folder."
+        ),
+    )
+    deploy.add_argument(
+        "--target-root",
+        required=True,
+        metavar="DIR",
+        help="an existing test skill folder (not a .claude folder) to put the new skill in",
+    )
+    deploy.add_argument(
+        "--preview",
+        action="store_true",
+        help="show what would be applied; write nothing and use no approval",
     )
     commands.add_parser(
         "status",
@@ -981,6 +1022,7 @@ def run_approve(args: argparse.Namespace) -> int:
         args.format == "json",
         plan_path=args.plan,
         candidate_hash=args.candidate_hash,
+        target_root=args.target_root,
     )
 
 
@@ -1294,6 +1336,7 @@ def _stop(
     table = {
         "validate": reporting.convert_validate_table,
         "benchmark": reporting.convert_benchmark_table,
+        "deploy": reporting.convert_deploy_table,
     }.get(command, reporting.convert_run_table)
     text = _convert_text(args, body, table)
     if not _fits(text):
@@ -1836,6 +1879,181 @@ def _benchmark_next_steps(verdict: str) -> list[str]:
     ]
 
 
+# --- deploy (STEP 04-03)
+
+
+def _deploy_steps(args, candidate: str, root_name: str) -> list[str]:
+    return [
+        "Next, at your own terminal (it cannot be piped or scripted):",
+        f"  scriptfy approve {args.skill_id} --operation deploy --plan <the plan.json> "
+        f"--candidate-hash {candidate} --target-root <the same folder: {root_name}>",
+        "then run `convert deploy` again.",
+    ]
+
+
+def _deploy_stop(args, record: dict, found: dict, stop: dict, **more) -> int:
+    return _stop(
+        args, record, stop["code"], stop["message"], stop["exit"], command="deploy",
+        mode="preview" if args.preview else "apply", **more,
+    )  # fmt: skip
+
+
+def run_convert_deploy(args: argparse.Namespace, loaded) -> int:  # noqa: PLR0911, PLR0912, PLR0915
+    record, report, state_dir, skill = loaded
+    digest, document = record["plan_hash"], record["plan"]
+    alias = document["deploy"]["alias"]
+    folder = staging.staging_dir(state_dir, digest, alias)
+    if not folder.is_dir() or folder.is_symlink():
+        print(
+            "scriptfy convert deploy: error: there is no staging folder for this plan; "
+            "nothing was applied.",
+            file=sys.stderr,
+        )
+        return EXIT_INPUT_ERROR
+    inspected = staging.inspect(folder, record, skill["files"] or [])
+    roots = _roots(args)
+    if not roots:
+        return EXIT_INPUT_ERROR
+    found = deploy_gate.gather(
+        state_dir=state_dir, skill_id=args.skill_id, digest=digest, document=document,
+        skill=skill, report=report, roots=roots, target_root=args.target_root,
+        candidate_hash=inspected["candidate_hash"], inspected=inspected,
+    )  # fmt: skip
+    candidate = inspected["candidate_hash"]
+    stop = deployment.decide(found["facts"])
+    root = {k: found["root"][k] for k in ("root_id", "folder")}
+    if stop is not None:
+        return _deploy_stop(args, record, found, stop, candidate_hash=candidate)
+    try:
+        files, _ = isolated_run.read_candidate(folder, inspected)
+    except isolated_run.CandidateError as exc:
+        return _deploy_stop(
+            args, record, found,
+            {"code": "candidate_changed", "message": f"{exc}; nothing was applied",
+             "exit": EXIT_CHANGED},
+        )  # fmt: skip
+    try:
+        deployer.check_names(files)
+    except ValueError:
+        return _deploy_stop(args, record, found, deployment.stop_for("candidate_not_ready"))
+    records = found["records"]
+    view = deployment.preview_body(
+        alias=alias, root=root, files=inspected["files"], files_total=inspected["files_total"],
+        validation=records["validation"], benchmark=records["benchmark"],
+        candidate_hash=candidate, binding=found["binding"],
+    )  # fmt: skip
+    base = {
+        "command": "deploy",
+        "mode": "preview" if args.preview else "apply",
+        "plan_hash": digest,
+        "alias": alias,
+        "candidate_hash": candidate,
+        "approval": {"required": True, "consumed": False, "approval_id": None},
+        "executed": False,
+        "host_execution": False,
+        "original_changed": False,
+        "preview": view,
+    }
+    now = datetime.now(UTC)
+    declared, given = declarations.read(state_dir), approvals.read(state_dir)
+    (rec,) = policy.build(report, declared, given, now, {args.skill_id})["skills"]
+    decision = policy.authorize(
+        rec, "deploy", given, now, plan_hash=digest, candidate_hash=candidate,
+        binding_hash=found["binding"],
+    )  # fmt: skip
+    if args.preview:
+        body = base | {
+            "next_steps": ["Nothing was written. To apply, approve it yourself, then run again."]
+            + (_deploy_steps(args, candidate, root["folder"]) if not decision["allowed"] else []),
+        }
+        text = _convert_text(args, body, reporting.convert_deploy_table)
+        if not _fits(text):
+            return _too_large("convert deploy", "the answer is larger than 16 KiB.")
+        sys.stdout.write(text)
+        return EXIT_OK
+    if not decision["allowed"]:
+        reason = decision["reason"]
+        return _stop(
+            args, record, reason, policy.REFUSALS[reason], EXIT_REFUSED, command="deploy",
+            mode="apply", candidate_hash=candidate, preview=view,
+            next_steps=_deploy_steps(args, candidate, root["folder"])
+            if reason in _VALIDATE_FIXES | {"binding_changed"}
+            else [],
+        )  # fmt: skip
+    try:  # used only now: every check has passed, and the write follows at once
+        outcome = policy.consume(
+            state_dir, rec, "deploy", now, plan_hash=digest, candidate_hash=candidate,
+            binding_hash=found["binding"],
+        )  # fmt: skip
+    except approvals.StoreError as exc:
+        print(
+            f"scriptfy convert deploy: error: the approval could not be used up ({exc.reason}).",
+            file=sys.stderr,
+        )
+        return EXIT_STORE
+    if not outcome["allowed"] or not outcome["consumed"]:
+        reason = outcome["reason"] if not outcome["allowed"] else "approval_used"
+        return _stop(
+            args, record, reason, policy.REFUSALS[reason], EXIT_REFUSED, command="deploy",
+            mode="apply",
+        )  # fmt: skip
+    approval_id = outcome["approval_id"]
+    begin_args = {
+        "skill_id": args.skill_id, "plan_hash": digest, "candidate_hash": candidate,
+        "benchmark_record_hash": records["benchmark"]["hash"], "binding_hash": found["binding"],
+        "approval_id": approval_id, "alias": alias, "target_root_id": root["root_id"],
+    }  # fmt: skip
+    consumed = base["approval"] | {"consumed": True, "approval_id": approval_id}
+    try:
+        done = deployer.apply(
+            state_dir, found["root"]["resolved"], alias, files, candidate_hash=candidate,
+            verify_tree=deploy_gate.tree_hash,
+            begin=lambda: deploy_ledger.start(state_dir, **begin_args),
+            end=lambda started, state, **kw: deploy_ledger.finish(state_dir, started, state, **kw),
+        )  # fmt: skip
+    except deployer.DeployError as exc:
+        code = exc.code
+        exit_code, message = deployment.STOPS[code]
+        return _stop(
+            args, record, code, message, exit_code, command="deploy", mode="apply",
+            candidate_hash=candidate, approval=consumed, original_changed=False,
+            next_steps=["Nothing was left in the target folder. The approval was used up."],
+        )  # fmt: skip
+    except deploy_ledger.Refused:
+        stop = deployment.stop_for("interrupted")
+        return _stop(
+            args, record, stop["code"], stop["message"], stop["exit"], command="deploy",
+            mode="apply", candidate_hash=candidate, approval=consumed,
+        )  # fmt: skip
+    except (declarations.StoreError, ValueError, OSError) as exc:
+        print(
+            f"scriptfy convert deploy: error: the application could not be started or "
+            f"recorded ({getattr(exc, 'reason', type(exc).__name__)}); the approval was used up.",
+            file=sys.stderr,
+        )
+        return EXIT_STORE
+    committed = done["deployment"]
+    body = base | {
+        "approval": consumed,
+        "deployment": {
+            "deployment_id": committed["deployment_id"],
+            "generation": committed["generation"],
+            "target": root,
+            "artifact_hash": committed["artifact_hash"],
+            "journal_state": committed["journal_state"],
+        },
+        "next_steps": [
+            "The candidate is now in the test folder under its alias; the original skill was "
+            "not changed. To undo this, remove that folder by hand (STEP 04-04 adds a command)."
+        ],
+    }
+    text = _convert_text(args, body, reporting.convert_deploy_table)
+    if not _fits(text):
+        return _too_large("convert deploy", "the answer is larger than 16 KiB.")
+    sys.stdout.write(text)
+    return EXIT_OK
+
+
 _VALIDATE_FIXES = frozenset(
     {"no_approval", "approval_for_other_operation", "approval_expired", "approval_used",
      "candidate_changed", "plan_changed", "source_changed", "policy_changed"}
@@ -1856,4 +2074,6 @@ def run_convert(args: argparse.Namespace) -> int:
         return run_convert_validate(args, loaded)
     if args.convert_command == "benchmark":
         return run_convert_benchmark(args, loaded)
+    if args.convert_command == "deploy":
+        return run_convert_deploy(args, loaded)
     return run_convert_check(args, loaded, args.convert_command == "seal")

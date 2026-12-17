@@ -1,0 +1,8 @@
+$ scriptfy convert deploy personal:28a2a3313770/csv-sales-summary --frozen <tmp>/state/plans/plan-b401eff2b0adbf56.json --cases-root <tmp>/cases-root --personal-root <tmp>/home/.claude/skills --project-root <tmp>/project --plugin-root <tmp>/plugins/example-plugin --state-dir <tmp>/state --target-root <tmp>/project/.claude/skills --preview
+
+Scriptfy convert deploy
+
+Stopped (real_root_closed): a real skill folder is closed in this version: only a test skill folder (a folder that is not a `.claude` folder) can be named; applying to a real one needs its own approval in STEP 04-05
+Nothing was applied and no approval was used.
+
+[exit code 8]

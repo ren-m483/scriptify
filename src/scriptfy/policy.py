@@ -31,10 +31,11 @@ REQUIRED_RIGHTS = {
     "plan": ("local_analysis", "local_modify"),
     "convert": ("local_modify",),
     "validate": ("local_modify",),
+    "deploy": ("local_modify",),
 }
-CONVERSION_OPERATIONS = frozenset({"convert", "validate"})
+CONVERSION_OPERATIONS = frozenset({"convert", "validate", "deploy"})
 ALWAYS_APPROVED = frozenset(
-    {"plan", "convert", "validate"}
+    {"plan", "convert", "validate", "deploy"}
 )  # even for the user's own skills (design §15)
 PREVIEWED = ("analyze", "plan")
 NOT_COLLECTED = ["git_remote", "installed_plugin_metadata"]
@@ -76,6 +77,9 @@ REFUSALS = {
     "source_changed": "the skill changed after you approved it",
     "plan_changed": "the plan differs from the one you approved",
     "candidate_changed": "the candidate differs from the one you approved",
+    "binding_changed": (
+        "the measurement, the alias or the target folder differ from what you approved"
+    ),
     "policy_changed": "the origin or rights judgement changed after you approved it",
     "approval_expired": "your approval has expired",
     "approval_used": "your approval was for one use and has been used",
@@ -101,7 +105,9 @@ def _decision(
     }
 
 
-def _problem(approval: dict, rec: dict, plan_hash, candidate_hash, now: datetime) -> str | None:
+def _problem(
+    approval: dict, rec: dict, plan_hash, candidate_hash, now: datetime, binding_hash=None
+) -> str | None:
     """Why ``approval`` does not cover this skill and plan right now (or None)."""
     if approval["source_hash"] != rec["source_hash"]:
         return "source_changed"
@@ -109,6 +115,8 @@ def _problem(approval: dict, rec: dict, plan_hash, candidate_hash, now: datetime
         return "plan_changed"
     if approval["candidate_hash"] != candidate_hash:
         return "candidate_changed"
+    if approval["ref"] != binding_hash:
+        return "binding_changed"
     if approval["basis_hash"] != rec["basis_hash"]:
         return "policy_changed"
     if now >= approvals.parse_time(approval["expires_at"]):
@@ -123,6 +131,7 @@ def find_approval(
     now: datetime,
     plan_hash=None,
     candidate_hash=None,
+    binding_hash=None,
 ) -> tuple[str | None, str | None]:
     """(``record_id`` of the approval to use, None) or (None, the reason there is none)."""
     given = [r for r in records if r["kind"] == "approval" and r["skill_id"] == rec["skill_id"]]
@@ -138,7 +147,7 @@ def find_approval(
     if not mine:
         return None, "approval_for_other_operation" if approved else "no_approval"
     newest = mine[-1]  # the latest word of the user on this operation is the one that counts
-    problem = _problem(newest, rec, plan_hash, candidate_hash, now)
+    problem = _problem(newest, rec, plan_hash, candidate_hash, now, binding_hash)
     if problem is None and any(
         r["kind"] == "consumption" and r["ref"] == newest["record_id"] for r in records
     ):
@@ -156,6 +165,7 @@ def authorize(
     *,
     plan_hash: str | None = None,
     candidate_hash: str | None = None,
+    binding_hash: str | None = None,
 ) -> dict:
     """Decide ``operation`` on the skill ``rec`` (a record of ``build``). Pure: no I/O.
 
@@ -173,7 +183,7 @@ def authorize(
     if approvals_store.status not in approvals.TRUSTED:
         return _decision(rec, operation, "approvals_untrusted")
     chosen, reason = find_approval(
-        approvals_store.records, rec, operation, now, plan_hash, candidate_hash
+        approvals_store.records, rec, operation, now, plan_hash, candidate_hash, binding_hash
     )
     return _decision(rec, operation, reason, chosen)
 
@@ -209,6 +219,7 @@ def consume(
     *,
     plan_hash: str | None = None,
     candidate_hash: str | None = None,
+    binding_hash: str | None = None,
 ) -> dict:
     """Decide like ``authorize`` and, if an approval was used, use it up (atomically).
 
@@ -217,7 +228,7 @@ def consume(
     """
     first = authorize(
         rec, operation, approvals.read(state_dir), now, plan_hash=plan_hash,
-        candidate_hash=candidate_hash,
+        candidate_hash=candidate_hash, binding_hash=binding_hash,
     )  # fmt: skip
     if not first["allowed"] or first["approval_id"] is None:
         return first | {"consumed": False}
@@ -225,7 +236,13 @@ def consume(
 
     def decide(store: declarations.Store) -> str | None:
         decision = authorize(
-            rec, operation, store, now, plan_hash=plan_hash, candidate_hash=candidate_hash
+            rec,
+            operation,
+            store,
+            now,
+            plan_hash=plan_hash,
+            candidate_hash=candidate_hash,
+            binding_hash=binding_hash,
         )
         outcome.update(decision)
         return decision["approval_id"] if decision["allowed"] else None
@@ -332,6 +349,11 @@ PRODUCT = {
         "a run of the sealed candidate with that exact hash, inside a container only, on the "
         "plan's test cases (no skill folder is written or changed)"
     ),
+    "deploy": (
+        "one new folder, named by the alias, in the test skill folder you name, holding exactly "
+        "the validated candidate's files; the original skill is not written or changed, and "
+        "nothing else is written outside Scriptfy's own state folder"
+    ),
 }
 DATA_HANDLING = {
     "analyze": (
@@ -351,5 +373,10 @@ DATA_HANDLING = {
         "the candidate and the plan's synthetic test cases are copied into a container that has "
         "no network, a read-only root and only an empty output folder; nothing of your home, "
         "your variables or your credentials is passed in, and nothing is sent anywhere"
+    ),
+    "deploy": (
+        "the validated candidate's files are copied from Scriptfy's staging folder into the "
+        "folder you name; nothing is run and nothing is sent anywhere. Once there, Claude Code "
+        "may run its script on this computer, outside any container, when you use the skill"
     ),
 }

@@ -100,7 +100,7 @@ def test_convert_approvals_can_be_made_from_step_03_02(state):
     assert record["operation"] == "convert" and record["scope"] == "once"
 
 
-@pytest.mark.parametrize("operation", ["deploy", "rollback", "benchmark", "all", ""])
+@pytest.mark.parametrize("operation", ["rollback", "benchmark", "all", ""])
 def test_approvals_for_operations_that_do_not_exist_yet_cannot_be_made(state, operation):
     with pytest.raises(ValueError, match="operation"):
         grant(state, operation=operation)
@@ -269,3 +269,78 @@ def test_a_declarations_file_is_not_read_as_approvals(state):
     declarations_path.write_text(json.dumps({"schema_version": 1, "records": []}))
     declarations_path.chmod(0o600)
     assert approvals.read(state).status == "absent"
+
+
+# --- STEP 04-03: a deploy approval carries a binding hash in ``ref``; no other approval does
+
+
+def test_a_deploy_approval_holds_the_binding_hash_and_is_valid_in_the_ledger(state):
+    record = grant(state, operation="deploy", plan_hash=H1, candidate_hash=H2, binding_hash=H2)
+    assert record["ref"] == H2 and record["operation"] == "deploy"
+    assert approvals.read(state).status == "ok"
+
+
+def test_a_deploy_approval_needs_a_plan_a_candidate_and_a_binding(state):
+    for fields in (
+        {"plan_hash": None, "candidate_hash": H2, "binding_hash": H2},
+        {"plan_hash": H1, "candidate_hash": None, "binding_hash": H2},
+        {"plan_hash": H1, "candidate_hash": H2, "binding_hash": None},
+        {"plan_hash": H1, "candidate_hash": H2, "binding_hash": "nope"},
+    ):
+        with pytest.raises(ValueError, match="deploy|binding|hash"):
+            grant(state, operation="deploy", **fields)
+    assert not state.exists()
+
+
+@pytest.mark.parametrize("operation", ["analyze", "plan", "convert", "validate"])
+def test_no_other_approval_may_carry_a_binding_hash(state, operation):
+    with pytest.raises(ValueError, match="binding"):
+        grant(state, operation=operation, plan_hash=H1, candidate_hash=H2, binding_hash=H2)
+    assert not state.exists()
+
+
+def forge(state, index, **change):
+    """Change a field of a record and mend the hash chain, so only the field's rule objects."""
+    data = read_raw(state)
+    previous = data["records"][index - 1]["hash"] if index else None
+    for position in range(index, len(data["records"])):
+        record = data["records"][position]
+        if position == index:
+            record.update(change)
+        record["prev"] = previous
+        record["hash"] = declarations.record_hash(record)
+        previous = record["hash"]
+    write_raw(state, data)
+
+
+def test_a_ledger_whose_non_deploy_approval_carries_a_ref_is_not_trusted(state):
+    grant(state, operation="plan", plan_hash=H1)
+    forge(state, 0, ref=H2)
+    assert approvals.read(state).status == "invalid"
+
+
+@pytest.mark.parametrize("ref", [None, "nope", 7, "sha256:" + "A" * 64])
+def test_a_ledger_whose_deploy_approval_has_no_valid_binding_is_not_trusted(state, ref):
+    grant(state, operation="deploy", plan_hash=H1, candidate_hash=H2, binding_hash=H2)
+    forge(state, 0, ref=ref)
+    assert approvals.read(state).status == "invalid"
+
+
+@pytest.mark.parametrize("missing", ["plan_hash", "candidate_hash"])
+def test_a_ledger_whose_deploy_approval_lacks_its_plan_or_candidate_is_not_trusted(state, missing):
+    grant(state, operation="deploy", plan_hash=H1, candidate_hash=H2, binding_hash=H2)
+    forge(state, 0, **{missing: None})
+    assert approvals.read(state).status == "invalid"
+
+
+def test_a_ledger_whose_deploy_approval_is_mended_but_whole_is_trusted(state):
+    grant(state, operation="deploy", plan_hash=H1, candidate_hash=H2, binding_hash=H2)
+    forge(state, 0, ref=H1)  # a different but valid binding: the chain is mended, the rules hold
+    assert approvals.read(state).status == "ok"
+
+
+def test_using_up_a_deploy_approval_keeps_the_binding_apart_from_the_reference(state):
+    record = grant(state, operation="deploy", plan_hash=H1, candidate_hash=H2, binding_hash=H2)
+    used = approvals.consume(state, lambda store: record["record_id"], now=NOW)
+    assert used["kind"] == "consumption" and used["ref"] == record["record_id"]
+    assert approvals.read(state).status == "ok"

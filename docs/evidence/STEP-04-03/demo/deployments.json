@@ -1,0 +1,47 @@
+{
+ "schema_version": 1,
+ "records": [
+  {
+   "record_id": "1cdc5934dc754f419cc71576a72a4dc4",
+   "kind": "deployment",
+   "created_at": "2026-12-17T08:23:40Z",
+   "prev": null,
+   "deployment_id": "9bff55eb6a5f40058fe3c68d72a593dc",
+   "journal_state": "started",
+   "skill_id": "personal:28a2a3313770/csv-sales-summary",
+   "plan_hash": "sha256:b401eff2b0adbf56e0708fd876762618b4416fff5ee1f47053c9a6abe54fb707",
+   "candidate_hash": "sha256:c92ec492afa302e47e2df32d12858ad672babb2570f9e614aa4d3620878e4c60",
+   "benchmark_record_hash": "sha256:0989e95a083b554e87c4e8b476c7e62d2dd8cfa8ecc07a111297d733ff2c55ae",
+   "binding_hash": "sha256:ebd8a0f45abb8a4525926ab8b3a6bacfd5659de4984c5a3ae55f6bca53e001ec",
+   "approval_id": "cfde86617cc44e159688047016867625",
+   "alias": "csv-sales-summary-scriptfy",
+   "target_root_id": "root:24ea98fc",
+   "generation": 1,
+   "previous_generation": null,
+   "artifact_hash": null,
+   "reason": null,
+   "hash": "sha256:7fbc1a1aa35bd61f403b408aca0d185c1f770766512bb606c89e33e31c09bddd"
+  },
+  {
+   "record_id": "f474edac4dae4bb48ba4a16decf15df9",
+   "kind": "deployment",
+   "created_at": "2026-12-17T08:23:40Z",
+   "prev": "sha256:7fbc1a1aa35bd61f403b408aca0d185c1f770766512bb606c89e33e31c09bddd",
+   "deployment_id": "9bff55eb6a5f40058fe3c68d72a593dc",
+   "skill_id": "personal:28a2a3313770/csv-sales-summary",
+   "plan_hash": "sha256:b401eff2b0adbf56e0708fd876762618b4416fff5ee1f47053c9a6abe54fb707",
+   "candidate_hash": "sha256:c92ec492afa302e47e2df32d12858ad672babb2570f9e614aa4d3620878e4c60",
+   "benchmark_record_hash": "sha256:0989e95a083b554e87c4e8b476c7e62d2dd8cfa8ecc07a111297d733ff2c55ae",
+   "binding_hash": "sha256:ebd8a0f45abb8a4525926ab8b3a6bacfd5659de4984c5a3ae55f6bca53e001ec",
+   "approval_id": "cfde86617cc44e159688047016867625",
+   "alias": "csv-sales-summary-scriptfy",
+   "target_root_id": "root:24ea98fc",
+   "generation": 1,
+   "previous_generation": null,
+   "journal_state": "committed",
+   "artifact_hash": "sha256:c92ec492afa302e47e2df32d12858ad672babb2570f9e614aa4d3620878e4c60",
+   "reason": null,
+   "hash": "sha256:19e605e119e6e1f57aff5af0f2b8b0971c0c06135e716ee415d2571d56d610ba"
+  }
+ ]
+}

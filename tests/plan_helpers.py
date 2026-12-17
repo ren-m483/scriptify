@@ -87,6 +87,7 @@ class Env:
         ago: int = 0,
         operation: str = "plan",
         candidate_hash: str | None = None,
+        binding_hash: str | None = None,
     ) -> dict:
         """Record an approval the way ``approve`` does (the terminal dialog is tested apart)."""
         rec = self.record()
@@ -101,6 +102,7 @@ class Env:
             basis_hash=rec["basis_hash"],
             expires_at=now + timedelta(minutes=minutes),
             now=now,
+            binding_hash=binding_hash,
         )
 
     def frozen_files(self) -> list[Path]:

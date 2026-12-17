@@ -17,7 +17,7 @@ SRC = REPO_ROOT / "src" / "scriptfy"
 RUNNER = SRC / "runner.py"
 PURE = (
     "schema.py", "casecheck.py", "isolated_run.py", "validation.py", "validation_ledger.py",
-    "benchmark.py", "benchmark_ledger.py",
+    "benchmark.py", "benchmark_ledger.py", "deployment.py", "deploy_ledger.py",
 )  # fmt: skip
 BANNED_CALLS = {"eval", "exec", "compile", "__import__", "breakpoint", "input"}
 BANNED_NAMES = {

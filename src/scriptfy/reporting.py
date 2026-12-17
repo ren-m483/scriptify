@@ -1121,3 +1121,66 @@ def convert_benchmark_table(result: dict) -> str:
     lines += ["", "Limits of this measurement:"]
     lines += [f"  - {escape(item)}" for item in result["limits"]]
     return "\n".join(lines) + "\n"
+
+
+# --- applying a candidate (STEP 04-03)
+
+
+def convert_deploy_table(result: dict) -> str:
+    """The table printed by ``scriptfy convert deploy``: the preview, the result or the stop."""
+    lines = ["Scriptfy convert deploy", ""]
+    stopped = result.get("stopped")
+    mode = result.get("mode", "apply")
+    if stopped:
+        lines.append(f"Stopped ({stopped['code']}): {escape(stopped['message'])}")
+        used = result.get("approval", {}).get("consumed")
+        lines.append(
+            "Nothing was applied; the approval was used up."
+            if used
+            else "Nothing was applied and no approval was used."
+        )
+    elif result.get("deployment"):
+        deployed = result["deployment"]
+        lines += [
+            f"Applied: {escape(result['alias'])} is now in the folder "
+            f"{escape(deployed['target']['folder'])} ({deployed['target']['root_id']}), "
+            f"generation {deployed['generation']}.",
+            f"Journal: {deployed['journal_state']} ({deployed['deployment_id']}).",
+            f"Hash:   {deployed['artifact_hash']}",
+            "The original skill was not changed. The one-time approval was used up.",
+        ]
+    else:
+        lines.append("Preview: nothing was written and no approval was used.")
+    view = result.get("preview")
+    if view:
+        lines += [
+            "",
+            f"Name:   {escape(view['alias'])}",
+            f"Target: {escape(view['target']['folder'])} ({view['target']['root_id']})",
+            f"Candidate: {view['candidate_hash']}",
+        ]
+        if view["tests"]:
+            lines.append(
+                f"Tests:  {view['tests']['verdict']} (record {view['tests']['record_id']})"
+            )
+        if view["measurements"]:
+            measured = view["measurements"]
+            lines.append(
+                f"Measured: {measured['verdict']}; tokens {measured['token_reduction_percent']}% "
+                f"less, time {measured['time_reduction_percent']}% less "
+                f"(record {measured['record_id']})"
+            )
+        lines += ["", f"Files ({view['files_total']}), all new:"]
+        rows = [[f["change"], str(f["size"]), escape(f["path"])] for f in view["files"]]
+        lines += _columns([["CHANGE", "BYTES", "FILE"], *rows])
+        if view["files_total"] > len(view["files"]):
+            lines.append(f"  ... and {view['files_total'] - len(view['files'])} more")
+        lines += ["", "What it may do once applied:"]
+        lines += [f"  - {escape(item)}" for item in view["permissions"]]
+        lines += ["", f"To undo: {escape(view['restore'])}"]
+    if mode == "preview" and not stopped:
+        lines.append("")
+    steps = result.get("next_steps", [])
+    if steps:
+        lines += [""] + [escape(step) for step in steps]
+    return "\n".join(lines) + "\n"

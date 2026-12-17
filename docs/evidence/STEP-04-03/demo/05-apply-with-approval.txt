@@ -1,0 +1,34 @@
+$ scriptfy convert deploy personal:28a2a3313770/csv-sales-summary --frozen <tmp>/state/plans/plan-b401eff2b0adbf56.json --cases-root <tmp>/cases-root --personal-root <tmp>/home/.claude/skills --project-root <tmp>/project --plugin-root <tmp>/plugins/example-plugin --state-dir <tmp>/state --target-root <tmp>/test-skill-root
+
+Scriptfy convert deploy
+
+Applied: csv-sales-summary-scriptfy is now in the folder test-skill-root (root:24ea98fc), generation 1.
+Journal: committed (9bff55eb6a5f40058fe3c68d72a593dc).
+Hash:   sha256:c92ec492afa302e47e2df32d12858ad672babb2570f9e614aa4d3620878e4c60
+The original skill was not changed. The one-time approval was used up.
+
+Name:   csv-sales-summary-scriptfy
+Target: test-skill-root (root:24ea98fc)
+Candidate: sha256:c92ec492afa302e47e2df32d12858ad672babb2570f9e614aa4d3620878e4c60
+Tests:  pass (record 785f4e5b07ac482790b80c6c7359c071)
+Measured: pass; tokens 41.50% less, time 12.00% less (record 37ba68d2d1db48d49fe655a6947df2ff)
+
+Files (6), all new:
+  CHANGE  BYTES  FILE
+  new     755    SKILL.md
+  new     166    input.schema.json
+  new     582    output.schema.json
+  new     2196   result.schema.json
+  new     952    scriptfy.manifest.json
+  new     6572   scripts/run.py
+
+What it may do once applied:
+  - when you use the applied skill, Claude Code runs `python3 scripts/run.py` on this computer, outside any container (the candidate was validated inside one)
+  - allowed-tools: none (the skill adds no permission and no hook)
+  - network: none declared by the plan; the script itself does not use the network (checked statically)
+
+To undo: the original skill is never changed; to undo this, remove the new folder by hand (restoring and removing with Scriptfy arrive in STEP 04-04)
+
+The candidate is now in the test folder under its alias; the original skill was not changed. To undo this, remove that folder by hand (STEP 04-04 adds a command).
+
+[exit code 0]
