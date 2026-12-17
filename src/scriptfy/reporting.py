@@ -1142,7 +1142,8 @@ def convert_deploy_table(result: dict) -> str:
     elif result.get("deployment"):
         deployed = result["deployment"]
         lines += [
-            f"Applied: {escape(result['alias'])} is now in the folder "
+            f"{'Updated' if result.get('change') == 'update' else 'Applied'}: "
+            f"{escape(result['alias'])} is now in the folder "
             f"{escape(deployed['target']['folder'])} ({deployed['target']['root_id']}), "
             f"generation {deployed['generation']}.",
             f"Journal: {deployed['journal_state']} ({deployed['deployment_id']}).",
@@ -1170,8 +1171,20 @@ def convert_deploy_table(result: dict) -> str:
                 f"less, time {measured['time_reduction_percent']}% less "
                 f"(record {measured['record_id']})"
             )
-        lines += ["", f"Files ({view['files_total']}), all new:"]
-        rows = [[f["change"], str(f["size"]), escape(f["path"])] for f in view["files"]]
+        if view.get("change") == "update":
+            lines += [
+                "",
+                f"Update: this replaces generation {view['replaces_generation']} in the folder; "
+                "the generation in place is kept in Scriptfy's state folder, so it can be "
+                "brought back with `scriptfy rollback`.",
+            ]
+            lines += ["", f"Files ({view['files_total']}):"]
+        else:
+            lines += ["", f"Files ({view['files_total']}), all new:"]
+        rows = [
+            [f["change"], "-" if f["size"] is None else str(f["size"]), escape(f["path"])]
+            for f in view["files"]
+        ]
         lines += _columns([["CHANGE", "BYTES", "FILE"], *rows])
         if view["files_total"] > len(view["files"]):
             lines.append(f"  ... and {view['files_total'] - len(view['files'])} more")
@@ -1180,6 +1193,80 @@ def convert_deploy_table(result: dict) -> str:
         lines += ["", f"To undo: {escape(view['restore'])}"]
     if mode == "preview" and not stopped:
         lines.append("")
+    steps = result.get("next_steps", [])
+    if steps:
+        lines += [""] + [escape(step) for step in steps]
+    return "\n".join(lines) + "\n"
+
+
+_ACTIONS = {
+    "remove": "take the applied skill away (nothing of the original is touched)",
+    "restore": "put the previous verified generation back in its place",
+    "close": "close the record: the folder is already gone, nothing is removed",
+    "recover": "finish or undo an application that stopped half-way, from what is on disk",
+}
+
+
+def rollback_table(result: dict) -> str:
+    """The table printed by ``scriptfy rollback``: the preview, the result or the stop."""
+    lines = ["Scriptfy rollback", ""]
+    stopped = result.get("stopped")
+    state = result.get("state") or {}
+    if stopped:
+        lines.append(f"Stopped ({stopped['code']}): {escape(stopped['message'])}")
+        used = result.get("approval", {}).get("consumed")
+        lines.append(
+            "The folder is as it was before; the approval was used up."
+            if used
+            else "Nothing was changed and no approval was used."
+        )
+    elif result.get("rollback"):
+        done = result["rollback"]
+        lines += [
+            f"Done: {_ACTIONS[result['action']]}.",
+            f"Journal: {done['journal_state']} ({done['deployment_id']})"
+            + (f", {escape(done['reason'])}" if done["reason"] else "")
+            + ".",
+            "The original skill was not changed. The one-time approval was used up.",
+        ]
+    else:
+        lines.append("Preview: nothing was written and no approval was used.")
+    if state.get("state"):
+        lines += [
+            "",
+            f"State:  {state['state']}"
+            + ("  (STALE: the original changed)" if state.get("stale") else ""),
+        ]
+    if result.get("alias"):
+        lines.append(f"Name:   {escape(result['alias'])}")
+    if result.get("target"):
+        target = result["target"]
+        lines.append(f"Target: {escape(target['folder'])} ({target['root_id']})")
+    if result.get("action"):
+        lines.append(f"Action: {result['action']} - {_ACTIONS[result['action']]}")
+        if result.get("generation") is not None:
+            back = result.get("previous_generation")
+            lines.append(
+                f"Generation: {result['generation']}"
+                + (
+                    f" goes back to {back}"
+                    if back is not None and result["action"] != "recover"
+                    else ""
+                )
+            )
+    diff = result.get("diff")
+    if diff:
+        lines += ["", f"Edited by hand ({diff['total']} difference(s); content is not shown):"]
+        rows = [[e["change"], escape(e["path"])] for e in diff["entries"]]
+        lines += _columns([["CHANGE", "FILE"], *rows])
+        if diff["total"] > diff["shown"]:
+            lines.append(f"  ... and {diff['total'] - diff['shown']} more")
+    if result.get("quarantine") and not result.get("rollback"):
+        lines += [
+            "",
+            f"Your edits will be saved first in Scriptfy's state folder as {result['quarantine']}; "
+            "they are never deleted by Scriptfy.",
+        ]
     steps = result.get("next_steps", [])
     if steps:
         lines += [""] + [escape(step) for step in steps]

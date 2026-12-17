@@ -1,0 +1,8 @@
+csv-sales-summary-scriptfy/
+csv-sales-summary-scriptfy/SKILL.md
+csv-sales-summary-scriptfy/input.schema.json
+csv-sales-summary-scriptfy/output.schema.json
+csv-sales-summary-scriptfy/result.schema.json
+csv-sales-summary-scriptfy/scriptfy.manifest.json
+csv-sales-summary-scriptfy/scripts/
+csv-sales-summary-scriptfy/scripts/run.py

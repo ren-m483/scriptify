@@ -1,0 +1,17 @@
+$ scriptfy rollback personal:0d18a79b55c8/csv-sales-summary --target-root <tmp>/test-skill-root --personal-root <tmp>/home/.claude/skills --project-root <tmp>/project --plugin-root <tmp>/plugins/example-plugin --state-dir <tmp>/state
+
+Scriptfy rollback
+
+Done: finish or undo an application that stopped half-way, from what is on disk.
+Journal: failed (b2455ef5850646ae86d7c3431d4765eb), recovered.
+The original skill was not changed. The one-time approval was used up.
+
+State:  INTERRUPTED
+Name:   csv-sales-summary-scriptfy
+Target: test-skill-root (root:2d6101b1)
+Action: recover - finish or undo an application that stopped half-way, from what is on disk
+Generation: 1
+
+The original skill was not changed. The one-time approval was used up.
+
+[exit code 0]

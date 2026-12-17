@@ -1,4 +1,4 @@
-"""The judgement of applying a candidate as an alias skill (STEP 04-03). Pure.
+"""The judgement of applying, updating and rolling back an alias skill (STEPs 04-03, 04-04). Pure.
 
 This module reads no file, starts nothing and opens nothing: it is given facts (a skill's name,
 what the ledgers say, what a folder looks like) and says whether an application may go ahead
@@ -9,6 +9,12 @@ An application puts a ``READY`` candidate (validated, and measured well enough: 
 its alias in a test skill root that the user names. In this version a real skill root is closed
 (``real_root_closed``): it needs its own approval in STEP 04-05. Nothing here can force a check
 to pass.
+
+STEP 04-04 adds what happens after the first application: ``classify`` says what state the
+applied skill is in (clean, edited by hand, gone, left half-done by a crash...), ``decide`` also
+judges an update of a clean generation, ``decide_rollback`` judges taking a generation away or
+bringing the previous one back, ``plan_recovery`` says what an unfinished transaction leaves on
+the disk and what to do about it, and ``listing_diff`` says what changed in a folder.
 """
 
 import hashlib
@@ -31,6 +37,10 @@ RESTRICTION_KEYS = (
 )  # fmt: skip
 FILES_SHOWN = 25
 TRUSTED = ("ok", "absent")
+STATES = (
+    "UNTRUSTED", "INTERRUPTED", "UNMANAGED", "EDITED", "MISSING", "DEPLOYED", "NOT_APPLIED",
+)  # fmt: skip
+BINDING_KINDS = ("rollback", "recover")
 
 EXIT_INPUT = 2
 EXIT_REFUSED = 3
@@ -97,8 +107,62 @@ STOPS = {
     ),
     "interrupted": (
         EXIT_CHANGED,
-        "an earlier application of this skill did not finish (the journal has a start and no "
-        "end); recovery is STEP 04-04",
+        "an earlier application or rollback of this skill did not finish (the journal has a "
+        "start and no end); run `scriptfy rollback` to recover it",
+    ),
+    "stale": (
+        EXIT_CHANGED,
+        "the original skill changed since the plan was made (STALE): analyse it again, approve a "
+        "new plan and validate a new candidate; nothing was applied",
+    ),
+    "edited": (
+        EXIT_CHANGED,
+        "the applied skill was edited by hand; Scriptfy does not write over edits (see the "
+        "differences with `scriptfy rollback --preview`)",
+    ),
+    "missing": (
+        EXIT_CHANGED,
+        "the folder of the applied skill is gone from the target; `scriptfy rollback` closes "
+        "the record, then it can be applied again",
+    ),
+    "already_applied": (
+        EXIT_CHANGED,
+        "this exact candidate is already applied; nothing was done and no approval was used",
+    ),
+    "original_not_found": (
+        EXIT_INPUT,
+        "the original skill is not in the folders you named, so its rights cannot be judged; "
+        "nothing was changed",
+    ),
+    "ambiguous_alias": (
+        EXIT_INPUT,
+        "more than one alias of this skill is applied in this folder; name one with --alias",
+    ),
+    "nothing_to_roll_back": (
+        EXIT_CHANGED, "no generation of this skill is applied in this folder; nothing to roll back"
+    ),
+    "not_managed": (
+        EXIT_CHANGED,
+        "something with this name is in the folder, but Scriptfy did not apply it; it is never "
+        "touched",
+    ),
+    "archive_missing": (
+        EXIT_CHANGED,
+        "the stored copy of the generation is missing or does not match its hash; nothing was "
+        "changed",
+    ),
+    "edit_not_savable": (
+        EXIT_CHANGED,
+        "the edits cannot be saved aside safely (a link, a special file, too many or too large "
+        "files); Scriptfy never deletes what it cannot save, so nothing was changed",
+    ),
+    "recovery_unsafe": (
+        EXIT_CHANGED,
+        "the folder is not what an unfinished transaction would leave; nothing was changed",
+    ),
+    "state_changed": (
+        EXIT_CHANGED,
+        "the folder or the journal changed after the state was read; nothing was changed",
     ),
     "busy": (EXIT_CHANGED, "another application is running; try again when it has finished"),
     "journal_failed": (EXIT_STORE, "the journal of applications could not be written"),
@@ -123,6 +187,12 @@ STOPS = {
         EXIT_STORE, "the application could not be recorded, so the folder was taken away again"
     ),
     "aborted": (EXIT_RUN_FAILED, "the application was interrupted; nothing was left behind"),
+    "archive_failed": (
+        EXIT_RUN_FAILED, "the generation could not be stored; nothing was left behind"
+    ),
+    "quarantine_failed": (
+        EXIT_RUN_FAILED, "the edits could not be saved aside; nothing was changed"
+    ),
 }  # fmt: skip
 
 
@@ -300,6 +370,8 @@ def decide(facts: dict) -> dict | None:
         return _stop("candidate_changed")
     if any(status not in TRUSTED for status in facts["ledgers"].values()):
         return _stop("ledger_untrusted")
+    if facts["stale"]:
+        return _stop("stale")
     if facts["validation"] is None:
         return _stop("not_validated")
     if not facts["ready"]:
@@ -327,6 +399,13 @@ def decide(facts: dict) -> dict | None:
     if facts["conflict"] is not None:
         code, message = facts["conflict"]
         return _stop(code, message)
+    state = facts["state"]
+    if state == "EDITED":
+        return _stop("edited")
+    if state == "MISSING":
+        return _stop("missing")
+    if state == "DEPLOYED" and facts["candidate_hash"] == facts["live_candidate"]:
+        return _stop("already_applied")
     if facts["interrupted"]:
         return _stop("interrupted")
     return None
@@ -335,8 +414,8 @@ def decide(facts: dict) -> dict | None:
 # ------------------------------------------------------------------ the preview
 
 RESTORE = (
-    "the original skill is never changed; to undo this, remove the new folder by hand "
-    "(restoring and removing with Scriptfy arrive in STEP 04-04)"
+    "the original skill is never changed; to undo this, run `scriptfy rollback` with this "
+    "target folder (it asks for your approval; added in STEP 04-04)"
 )
 
 
@@ -350,14 +429,34 @@ def permissions() -> list[str]:
     ]
 
 
+def _file_changes(files: list[dict], previous: dict[str, str] | None) -> list[dict]:
+    """The files of a candidate with what each does to the generation in place (``previous``:
+    path -> sha256; ``None`` when nothing is in place): new, modified or unchanged; files that
+    are in place and not in the candidate come last as removed."""
+    rows = []
+    for f in files:
+        if previous is None or f["path"] not in previous:
+            change = "new"
+        else:
+            change = "unchanged" if previous[f["path"]] == f["sha256"] else "modified"
+        rows.append({"path": f["path"], "size": f["size"], "sha256": f["sha256"], "change": change})
+    if previous is not None:
+        kept = {f["path"] for f in files}
+        rows += [
+            {"path": path, "size": None, "sha256": digest, "change": "removed"}
+            for path, digest in sorted(previous.items())
+            if path not in kept
+        ]
+    return rows
+
+
 def preview_body(
-    *, alias, root, files, files_total, validation, benchmark, candidate_hash, binding
-) -> dict:
-    """What an application would do, for a person to read. No path, no file content."""
-    shown = [
-        {"path": f["path"], "size": f["size"], "sha256": f["sha256"], "change": "new"}
-        for f in files[:FILES_SHOWN]
-    ]
+    *, alias, root, files, files_total, validation, benchmark, candidate_hash, binding,
+    previous: dict[str, str] | None = None, replaces: int | None = None,
+) -> dict:  # fmt: skip
+    """What an application (or an update of the generation ``replaces``) would do, for a person
+    to read. No path, no file content."""
+    shown = _file_changes(files, previous)[:FILES_SHOWN]
     tests = (
         {"record_id": validation["record_id"], "verdict": validation["verdict"],
          "at": validation["created_at"]}
@@ -384,4 +483,166 @@ def preview_body(
         "restore": RESTORE,
         "candidate_hash": candidate_hash,
         "binding_hash": binding,
+        "change": "new" if replaces is None else "update",
+        "replaces_generation": replaces,
     }
+
+
+# ------------------------------------------------------------------ what is in place (STEP 04-04)
+
+
+def classify(facts: dict) -> dict:
+    """The state of an applied skill: ``{"state": one of STATES, "stale": bool | None}``.
+
+    ``facts``: ``ledger`` (status of the journal), ``unfinished`` (a transaction of this skill has
+    no end), ``live`` (the committed apply in place, or ``None``), ``folder`` (``absent``,
+    ``other`` = not a folder, ``clean`` = as it was put, ``edited``), ``entry`` (something with
+    the alias is in the target, whatever its case) and ``original_hash`` (the original's content
+    hash now, ``None`` if it is not found). A stronger state hides a weaker one; ``stale`` is
+    said beside the state, because an original that changed does not undo an edit.
+    """
+    live = facts["live"]
+    if facts["ledger"] not in TRUSTED:
+        state = "UNTRUSTED"
+    elif facts["unfinished"]:
+        state = "INTERRUPTED"
+    elif live is None:
+        state = "UNMANAGED" if facts["entry"] else "NOT_APPLIED"
+    elif facts["folder"] == "absent":
+        state = "MISSING"
+    elif facts["folder"] == "clean":
+        state = "DEPLOYED"
+    else:
+        state = "EDITED"
+    stale = None if live is None else facts["original_hash"] != live["source_hash"]
+    return {"state": state, "stale": stale}
+
+
+def listing_diff(expected: dict, found: dict, unsupported) -> dict:
+    """What differs between two listings (path -> sha256), by file name and hash, never content.
+
+    Entries are sorted by path and cut at ``FILES_SHOWN``; ``total`` counts them all. A path in
+    ``unsupported`` (a link or a special file in the folder) is said as such.
+    """
+    odd = {p for p in unsupported if isinstance(p, str)}
+    entries = []
+    for path in sorted(set(expected) | set(found) | odd):
+        before, after = expected.get(path), found.get(path)
+        if path in odd:
+            change, before, after = "unsupported", None, None
+        elif after is None:
+            change = "removed"
+        elif before is None:
+            change = "added"
+        elif before != after:
+            change = "modified"
+        else:
+            continue
+        entries.append(
+            {"path": path, "change": change, "expected_sha256": before, "found_sha256": after}
+        )
+    shown = entries[:FILES_SHOWN]
+    return {"entries": shown, "total": len(entries), "shown": len(shown)}
+
+
+def state_hash(listing: dict, unsupported) -> str:
+    """A hash of what is in a folder: its files (name and hash) and what in it is not a file."""
+    body = json.dumps(
+        {"files": dict(sorted(listing.items())), "unsupported": sorted(unsupported)},
+        sort_keys=True, separators=(",", ":"),
+    )  # fmt: skip
+    return "sha256:" + hashlib.sha256(body.encode("utf-8")).hexdigest()
+
+
+def quarantine_name(folder_state_hash: str) -> str:
+    """The name edits are kept under, from the state they were found in."""
+    return "edited-" + folder_state_hash.split(":", 1)[1][:16]
+
+
+def rollback_binding(
+    kind: str, deployment_id: str, folder_state_hash: str, target_root_id: str
+) -> str:
+    """What a rollback approval is tied to: the generation in place (or the unfinished
+    transaction), the state the folder was seen in, and the target."""
+    if kind not in BINDING_KINDS:
+        raise ValueError(f"the kind of a rollback binding must be one of {BINDING_KINDS}")
+    body = json.dumps(
+        {
+            "deployment": deployment_id, "kind": kind, "purpose": "rollback",
+            "state": folder_state_hash, "target_root": target_root_id,
+        },
+        sort_keys=True, separators=(",", ":"),
+    )  # fmt: skip
+    return "sha256:" + hashlib.sha256(body.encode("utf-8")).hexdigest()
+
+
+def decide_rollback(facts: dict) -> dict | None:
+    """The first reason a rollback (or a recovery) may not go ahead, or ``None``.
+
+    ``facts``: ``ledger``, ``original_found``, ``root`` (as for an application), ``ambiguous``
+    (more than one alias is applied), ``state`` (``classify``), ``archive_ok`` (the stored copy
+    that is needed, if any, is there and matches its hash), ``saveable`` (edits can be saved
+    aside) and ``recovery`` (``plan_recovery`` of an unfinished transaction). The approval is
+    asked for only after all of these.
+    """
+    if facts["ledger"] not in TRUSTED:
+        return _stop("ledger_untrusted")
+    if not facts["original_found"]:
+        return _stop("original_not_found")
+    if facts["root"] is not None:
+        code, message = facts["root"]
+        return _stop(code, message)
+    if facts["ambiguous"]:
+        return _stop("ambiguous_alias")
+    state = facts["state"]["state"]
+    if state == "NOT_APPLIED":
+        return _stop("nothing_to_roll_back")
+    if state == "UNMANAGED":
+        return _stop("not_managed")
+    if state == "INTERRUPTED":
+        recovery = facts["recovery"]
+        if recovery is not None and recovery["unsafe"] is not None:
+            return _stop("recovery_unsafe")
+        if not facts["archive_ok"]:
+            return _stop("archive_missing")
+        return None
+    if not facts["archive_ok"]:
+        return _stop("archive_missing")
+    if state == "EDITED" and not facts["saveable"]:
+        return _stop("edit_not_savable")
+    return None
+
+
+def plan_recovery(facts: dict) -> dict:
+    """What to do about an unfinished transaction, from what it left on the disk.
+
+    ``facts``: ``before`` (the content hash in place before it, ``None`` if none), ``untouched``
+    (the target is exactly what it was when the transaction began), ``target`` (``absent``,
+    ``empty`` or ``dir``), ``target_is_new`` (the target is exactly what the transaction was
+    putting there), ``old`` (the folder moved aside for it is there) and ``tmp`` (its temporary
+    folder is there). Returns ``{"steps": [...], "unsafe": None | "unexpected_target"}``. A target
+    that is neither what was there nor what was being put there is not touched: it may hold
+    something of the user's.
+    """
+    steps = ["remove_tmp"] if facts["tmp"] else []
+    target, is_new, before = facts["target"], facts["target_is_new"], facts["before"]
+    if facts["old"]:
+        if target == "absent":
+            steps.append("restore_old")
+        elif is_new:
+            steps += ["remove_target", "restore_old"]
+        else:
+            return {"steps": [], "unsafe": "unexpected_target"}
+    elif facts["untouched"]:
+        pass
+    elif is_new:
+        steps.append("remove_target")
+        if before is not None:
+            steps.append("restore_archive")
+    elif target == "empty" and before is None:
+        steps.append("rmdir_target")
+    elif target == "absent" and before is not None:
+        steps.append("restore_archive")
+    else:
+        return {"steps": [], "unsafe": "unexpected_target"}
+    return {"steps": steps, "unsafe": None}

@@ -1,0 +1,18 @@
+$ scriptfy rollback personal:0d18a79b55c8/csv-sales-summary --target-root <tmp>/test-skill-root --personal-root <tmp>/home/.claude/skills --project-root <tmp>/project --plugin-root <tmp>/plugins/example-plugin --state-dir <tmp>/state
+
+Scriptfy rollback
+
+Stopped (approval_for_other_operation): you approved a different operation on this skill; it cannot be used
+Nothing was changed and no approval was used.
+
+State:  DEPLOYED
+Name:   csv-sales-summary-scriptfy
+Target: test-skill-root (root:2d6101b1)
+Action: remove - take the applied skill away (nothing of the original is touched)
+Generation: 1
+
+Next, at your own terminal (it cannot be piped or scripted):
+  scriptfy approve personal:0d18a79b55c8/csv-sales-summary --operation rollback --target-root <the same folder: test-skill-root>
+then run `rollback` again.
+
+[exit code 3]

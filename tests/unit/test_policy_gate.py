@@ -97,7 +97,7 @@ def test_the_approval_binds_all_of_its_fields(vendor):
 
 
 def test_an_unknown_operation_is_refused(mine):
-    assert gate(mine, "rollback")["reason"] == "unknown_operation"
+    assert gate(mine, "schedule")["reason"] == "unknown_operation"
 
 
 def test_generated_skills_and_scriptfy_itself_are_excluded():
@@ -403,3 +403,66 @@ def test_a_binding_matters_only_to_deploy(mine):
 def test_binding_changed_has_a_message_that_says_what_it_is():
     assert "approved" in policy.REFUSALS["binding_changed"]
     assert policy.PRODUCT["deploy"] and policy.DATA_HANDLING["deploy"]
+
+
+# --- STEP 04-04: ``rollback`` (AT-0404-09)
+
+
+def test_rollback_needs_an_approval_even_for_the_users_own_skill(mine):
+    decision = gate(mine, "rollback")
+    assert decision["reason"] == "no_approval" and decision["needs_approval"]
+    assert "rollback" in policy.ALWAYS_APPROVED and "rollback" not in policy.CONVERSION_OPERATIONS
+
+
+def test_rollback_needs_no_license_right_as_it_only_takes_away_what_scriptfy_put(vendor):
+    assert policy.REQUIRED_RIGHTS["rollback"] == ()
+    # a skill that may not be converted may still have its derivative taken away
+    assert gate(vendor, "deploy")["reason"] == "external_conversion_closed"
+    assert gate(vendor, "rollback")["reason"] == "no_approval"
+
+
+def test_a_prohibition_is_still_said_before_a_rollback_approval_is_looked_at():
+    rec = record_of(skill(scope="enterprise"))
+    given = approval(rec, "rollback", plan_hash=HASH_A, candidate_hash=HASH_B, ref=HASH_A)
+    found = gate(rec, "rollback", given, plan_hash=HASH_A, candidate_hash=HASH_B,
+                 binding_hash=HASH_A)  # fmt: skip
+    assert found["reason"] == "enterprise_policy" and not found["allowed"]
+
+
+def rollback_approval(rec, **fields):
+    return approval(rec, "rollback", plan_hash=HASH_A, candidate_hash=HASH_B, ref=HASH_A, **fields)
+
+
+def test_a_rollback_approval_is_used_for_the_exact_binding_only(mine):
+    given = rollback_approval(mine)
+    ok = gate(mine, "rollback", given, plan_hash=HASH_A, candidate_hash=HASH_B, binding_hash=HASH_A)
+    assert ok["allowed"] and ok["approval_id"] == given["record_id"]
+    for binding in (HASH_B, None):
+        other = gate(
+            mine, "rollback", given, plan_hash=HASH_A, candidate_hash=HASH_B, binding_hash=binding
+        )
+        assert other["reason"] == "binding_changed" and not other["allowed"]
+
+
+def test_a_rollback_approval_does_not_serve_a_deploy_and_a_deploy_one_does_not_serve_it(mine):
+    given = rollback_approval(mine)
+    other = gate(mine, "deploy", given, plan_hash=HASH_A, candidate_hash=HASH_B,
+                 binding_hash=HASH_A)  # fmt: skip
+    assert other["reason"] == "approval_for_other_operation"
+    deploy = approval(mine, "deploy", plan_hash=HASH_A, candidate_hash=HASH_B, ref=HASH_A)
+    other = gate(mine, "rollback", deploy, plan_hash=HASH_A, candidate_hash=HASH_B,
+                 binding_hash=HASH_A)  # fmt: skip
+    assert other["reason"] == "approval_for_other_operation"
+
+
+def test_a_rollback_approval_stops_serving_when_the_origin_or_rights_judgement_changed(mine):
+    given = rollback_approval(mine, basis_hash=HASH_B)
+    found = gate(mine, "rollback", given, plan_hash=HASH_A, candidate_hash=HASH_B,
+                 binding_hash=HASH_A)  # fmt: skip
+    assert found["reason"] == "policy_changed"
+
+
+def test_rollback_has_texts_for_what_it_creates_and_what_it_keeps():
+    assert "rollback" in policy.PRODUCT and "rollback" in policy.DATA_HANDLING
+    assert "original" in policy.PRODUCT["rollback"]
+    assert "quarantine" in policy.DATA_HANDLING["rollback"]

@@ -280,6 +280,11 @@ def build_parser() -> argparse.ArgumentParser:
         "the approval holds only for this folder",
     )
     app.add_argument(
+        "--alias",
+        metavar="NAME",
+        help="with --operation rollback: which applied name, if more than one is applied",
+    )
+    app.add_argument(
         "--expires-in",
         metavar="MINUTES",
         type=int,
@@ -479,6 +484,42 @@ def build_parser() -> argparse.ArgumentParser:
         "--preview",
         action="store_true",
         help="show what would be applied; write nothing and use no approval",
+    )
+    rollback = commands.add_parser(
+        "rollback",
+        parents=[roots, state],
+        help="take an applied skill away, or bring its previous generation back (uses `rollback`)",
+        description=(
+            "Undo what `convert deploy` put in a test skill folder: the first application is "
+            "removed, an update goes back to the previous verified generation (kept in "
+            "Scriptfy's state folder). Only the derived folder is touched; the original skill "
+            "is never written. If the folder was edited by hand, the differences and the "
+            "place the edits will be saved are shown, and nothing is removed without your "
+            "`rollback` approval of exactly that state. An application that stopped half-way "
+            "is recovered the same way. --preview shows the state and writes nothing. A real "
+            "`.claude` skills folder is closed in this version. Exit codes: 0 done, 2 bad "
+            "input, 3 refused, 5 the journal could not be written, 6 something changed or is "
+            "in the way, 7 a step failed (the folder is put back), 8 a real skill folder."
+        ),
+    )
+    rollback.add_argument(
+        "skill_id", metavar="SKILL_ID", help="<ROOT>/<FOLDER> of the original skill"
+    )
+    rollback.add_argument(
+        "--target-root",
+        required=True,
+        metavar="DIR",
+        help="the test skill folder the skill was applied in",
+    )
+    rollback.add_argument(
+        "--alias",
+        metavar="NAME",
+        help="which applied name, if more than one is applied from this skill in the folder",
+    )
+    rollback.add_argument(
+        "--preview",
+        action="store_true",
+        help="show the state, the differences and what would be done; write nothing",
     )
     commands.add_parser(
         "status",
@@ -1023,6 +1064,7 @@ def run_approve(args: argparse.Namespace) -> int:
         plan_path=args.plan,
         candidate_hash=args.candidate_hash,
         target_root=args.target_root,
+        alias=args.alias,
     )
 
 
@@ -1127,6 +1169,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return run_authorize(args)
     if args.command == "approve":
         return run_approve(args)
+    if args.command == "rollback":
+        return run_rollback(args)
     # An option was accepted without any command to run.
     parser.print_usage(sys.stderr)
     return EXIT_INPUT_ERROR
@@ -1139,11 +1183,13 @@ def _convert_text(args: argparse.Namespace, body: dict, table) -> str:
     return _plan_text(args, body, table)
 
 
-def _convert_load(args: argparse.Namespace, command: str):
+def _convert_load(args: argparse.Namespace, command: str, *, allow_stale: bool = False):
     """The frozen plan, the scan and the skill; or the exit code that stops the command.
 
     Returns ``(record, report, state_dir, skill)``. The frozen plan must be unchanged, the
-    skill must be the plan's, and its content must still be the one the plan names.
+    skill must be the plan's, and its content must still be the one the plan names. With
+    ``allow_stale`` (``deploy`` only) a changed original is not an error here: the command says
+    STALE itself, with the steps to take.
     """
     name = f"convert {command}"
     try:
@@ -1168,7 +1214,7 @@ def _convert_load(args: argparse.Namespace, command: str):
         print(f"scriptfy {name}: error: the frozen plan is for another skill.", file=sys.stderr)
         return EXIT_INPUT_ERROR
     skill = next(s for s in report["skills"] if s["skill_id"] == args.skill_id)
-    if skill["content_hash"] != document["source"]["source_hash"]:
+    if skill["content_hash"] != document["source"]["source_hash"] and not allow_stale:
         print(
             f"scriptfy {name}: error: the skill's content is not the one the plan names; "
             "nothing was done.",
@@ -1891,11 +1937,55 @@ def _deploy_steps(args, candidate: str, root_name: str) -> list[str]:
     ]
 
 
+_STALE_STEPS = [
+    "The original skill changed after this plan was made, so the plan and the candidate are STALE.",
+    "Analyse the original again (`scriptfy analyze`), then plan it anew.",
+    "Then approve the new plan yourself, and convert, validate and benchmark a new candidate; "
+    "only that one can be applied.",
+    "What is already applied can still be taken away: `scriptfy rollback --preview`.",
+]
+
+
 def _deploy_stop(args, record: dict, found: dict, stop: dict, **more) -> int:
+    if stop["code"] == "stale":
+        more = {"state": "STALE", "next_steps": list(_STALE_STEPS)} | more
     return _stop(
         args, record, stop["code"], stop["message"], stop["exit"], command="deploy",
         mode="preview" if args.preview else "apply", **more,
     )  # fmt: skip
+
+
+def _sweeper(state_dir, resolved):
+    """What ``deployer`` runs under its lock to remove the leftovers of ended transactions."""
+
+    def sweep() -> None:
+        store = deploy_ledger.read(state_dir)
+        if store.status in deployment.TRUSTED:
+            deployer.sweep(resolved, deploy_ledger.work_tokens(store.records)[0])
+
+    return sweep
+
+
+def _finish(state_dir):
+    return lambda started, journal_state, **kw: deploy_ledger.finish(
+        state_dir, started, journal_state, **kw
+    )
+
+
+def _gate_approval(state_dir, rec, operation: str, now, used: dict, **hashes):
+    """The ``gate`` of ``deployer.replace`` and ``recover``: used inside the lock, after the
+    state was seen again. ``used["id"]`` says afterwards whether it was used up."""
+
+    def gate() -> str:
+        outcome = policy.consume(state_dir, rec, operation, now, **hashes)
+        if not outcome["allowed"]:
+            raise deployer.GateRefused(outcome["reason"])
+        if not outcome["consumed"]:
+            raise deployer.GateRefused("approval_used")
+        used["id"] = outcome["approval_id"]
+        return outcome["approval_id"]
+
+    return gate
 
 
 def run_convert_deploy(args: argparse.Namespace, loaded) -> int:  # noqa: PLR0911, PLR0912, PLR0915
@@ -1936,11 +2026,26 @@ def run_convert_deploy(args: argparse.Namespace, loaded) -> int:  # noqa: PLR091
         deployer.check_names(files)
     except ValueError:
         return _deploy_stop(args, record, found, deployment.stop_for("candidate_not_ready"))
+    live = found["live"] if found["state"]["state"] == "DEPLOYED" else None
+    previous = None
+    if live is not None:  # an update: the generation in place must be restorable afterwards
+        try:
+            stored = deployer.read_generation(
+                state_dir, live["deployment_id"], expect_hash=live["candidate_hash"],
+                verify_tree=deploy_gate.tree_hash,
+            )  # fmt: skip
+        except deployer.DeployError:
+            return _deploy_stop(
+                args, record, found, deployment.stop_for("archive_missing"),
+                candidate_hash=candidate,
+            )  # fmt: skip
+        previous = deploy_gate.listing_of(stored)
     records = found["records"]
     view = deployment.preview_body(
         alias=alias, root=root, files=inspected["files"], files_total=inspected["files_total"],
         validation=records["validation"], benchmark=records["benchmark"],
-        candidate_hash=candidate, binding=found["binding"],
+        candidate_hash=candidate, binding=found["binding"], previous=previous,
+        replaces=live["generation"] if live is not None else None,
     )  # fmt: skip
     base = {
         "command": "deploy",
@@ -1948,6 +2053,8 @@ def run_convert_deploy(args: argparse.Namespace, loaded) -> int:  # noqa: PLR091
         "plan_hash": digest,
         "alias": alias,
         "candidate_hash": candidate,
+        "change": view["change"],
+        "replaces_generation": view["replaces_generation"],
         "approval": {"required": True, "consumed": False, "approval_id": None},
         "executed": False,
         "host_execution": False,
@@ -1957,10 +2064,8 @@ def run_convert_deploy(args: argparse.Namespace, loaded) -> int:  # noqa: PLR091
     now = datetime.now(UTC)
     declared, given = declarations.read(state_dir), approvals.read(state_dir)
     (rec,) = policy.build(report, declared, given, now, {args.skill_id})["skills"]
-    decision = policy.authorize(
-        rec, "deploy", given, now, plan_hash=digest, candidate_hash=candidate,
-        binding_hash=found["binding"],
-    )  # fmt: skip
+    hashes = {"plan_hash": digest, "candidate_hash": candidate, "binding_hash": found["binding"]}
+    decision = policy.authorize(rec, "deploy", given, now, **hashes)
     if args.preview:
         body = base | {
             "next_steps": ["Nothing was written. To apply, approve it yourself, then run again."]
@@ -1980,58 +2085,102 @@ def run_convert_deploy(args: argparse.Namespace, loaded) -> int:  # noqa: PLR091
             if reason in _VALIDATE_FIXES | {"binding_changed"}
             else [],
         )  # fmt: skip
-    try:  # used only now: every check has passed, and the write follows at once
-        outcome = policy.consume(
-            state_dir, rec, "deploy", now, plan_hash=digest, candidate_hash=candidate,
-            binding_hash=found["binding"],
-        )  # fmt: skip
-    except approvals.StoreError as exc:
-        print(
-            f"scriptfy convert deploy: error: the approval could not be used up ({exc.reason}).",
-            file=sys.stderr,
-        )
-        return EXIT_STORE
-    if not outcome["allowed"] or not outcome["consumed"]:
-        reason = outcome["reason"] if not outcome["allowed"] else "approval_used"
-        return _stop(
-            args, record, reason, policy.REFUSALS[reason], EXIT_REFUSED, command="deploy",
-            mode="apply",
-        )  # fmt: skip
-    approval_id = outcome["approval_id"]
     begin_args = {
         "skill_id": args.skill_id, "plan_hash": digest, "candidate_hash": candidate,
         "benchmark_record_hash": records["benchmark"]["hash"], "binding_hash": found["binding"],
-        "approval_id": approval_id, "alias": alias, "target_root_id": root["root_id"],
+        "alias": alias, "target_root_id": root["root_id"], "source_hash": skill["content_hash"],
     }  # fmt: skip
-    consumed = base["approval"] | {"consumed": True, "approval_id": approval_id}
-    try:
-        done = deployer.apply(
-            state_dir, found["root"]["resolved"], alias, files, candidate_hash=candidate,
+    resolved = found["root"]["resolved"]
+
+    def archive(started: dict) -> None:
+        deployer.store_generation(
+            state_dir, started["deployment_id"], files, expect_hash=candidate,
             verify_tree=deploy_gate.tree_hash,
-            begin=lambda: deploy_ledger.start(state_dir, **begin_args),
-            end=lambda started, state, **kw: deploy_ledger.finish(state_dir, started, state, **kw),
+        )  # fmt: skip
+
+    def unarchive(started: dict) -> None:
+        deployer.drop_generation(state_dir, started["deployment_id"])
+
+    used: dict = {}
+    try:
+        if live is not None:
+            done = deployer.replace(
+                state_dir, resolved, alias, files,
+                expected_state=found["observed"]["state_hash"],
+                observe=lambda: deployer.observe(
+                    resolved, alias, verify_tree=deploy_gate.tree_hash,
+                    artifact_hash=live["artifact_hash"],
+                ),
+                verify_tree=deploy_gate.tree_hash, candidate_hash=candidate,
+                gate=_gate_approval(state_dir, rec, "deploy", now, used, **hashes),
+                begin=lambda approval_id: deploy_ledger.start(
+                    state_dir, approval_id=approval_id, **begin_args
+                ),
+                end=_finish(state_dir), archive=archive, unarchive=unarchive,
+                sweep=_sweeper(state_dir, resolved),
+            )  # fmt: skip
+        else:
+            try:  # used only now: every check has passed, and the write follows at once
+                outcome = policy.consume(state_dir, rec, "deploy", now, **hashes)
+            except approvals.StoreError as exc:
+                print(
+                    "scriptfy convert deploy: error: the approval could not be used up "
+                    f"({exc.reason}).",
+                    file=sys.stderr,
+                )
+                return EXIT_STORE
+            if not outcome["allowed"] or not outcome["consumed"]:
+                reason = outcome["reason"] if not outcome["allowed"] else "approval_used"
+                return _stop(
+                    args, record, reason, policy.REFUSALS[reason], EXIT_REFUSED,
+                    command="deploy", mode="apply",
+                )  # fmt: skip
+            used["id"] = outcome["approval_id"]
+            done = deployer.apply(
+                state_dir, resolved, alias, files, candidate_hash=candidate,
+                verify_tree=deploy_gate.tree_hash,
+                begin=lambda: deploy_ledger.start(
+                    state_dir, approval_id=used["id"], **begin_args
+                ),
+                end=_finish(state_dir), archive=archive, unarchive=unarchive,
+            )  # fmt: skip
+    except deployer.GateRefused as exc:
+        reason = exc.reason
+        return _stop(
+            args, record, reason, policy.REFUSALS[reason], EXIT_REFUSED, command="deploy",
+            mode="apply", candidate_hash=candidate,
+            next_steps=_deploy_steps(args, candidate, root["folder"])
+            if reason in _VALIDATE_FIXES | {"binding_changed"}
+            else [],
         )  # fmt: skip
     except deployer.DeployError as exc:
         code = exc.code
         exit_code, message = deployment.STOPS[code]
+        consumed = base["approval"] | {"consumed": bool(used), "approval_id": used.get("id")}
         return _stop(
             args, record, code, message, exit_code, command="deploy", mode="apply",
             candidate_hash=candidate, approval=consumed, original_changed=False,
-            next_steps=["Nothing was left in the target folder. The approval was used up."],
+            next_steps=[
+                "What was in the target folder is as it was before; nothing was left behind."
+                + (" The approval was used up." if used else "")
+            ],
         )  # fmt: skip
     except deploy_ledger.Refused:
         stop = deployment.stop_for("interrupted")
         return _stop(
             args, record, stop["code"], stop["message"], stop["exit"], command="deploy",
-            mode="apply", candidate_hash=candidate, approval=consumed,
+            mode="apply", candidate_hash=candidate,
+            approval=base["approval"] | {"consumed": bool(used), "approval_id": used.get("id")},
         )  # fmt: skip
     except (declarations.StoreError, ValueError, OSError) as exc:
         print(
             f"scriptfy convert deploy: error: the application could not be started or "
-            f"recorded ({getattr(exc, 'reason', type(exc).__name__)}); the approval was used up.",
+            f"recorded ({getattr(exc, 'reason', type(exc).__name__)}); "
+            + ("the approval was used up." if used else "no approval was used."),
             file=sys.stderr,
         )
         return EXIT_STORE
+    consumed = base["approval"] | {"consumed": True, "approval_id": used["id"]}
     committed = done["deployment"]
     body = base | {
         "approval": consumed,
@@ -2044,12 +2193,227 @@ def run_convert_deploy(args: argparse.Namespace, loaded) -> int:  # noqa: PLR091
         },
         "next_steps": [
             "The candidate is now in the test folder under its alias; the original skill was "
-            "not changed. To undo this, remove that folder by hand (STEP 04-04 adds a command)."
+            "not changed. To undo this, run `scriptfy rollback` for this folder (it asks for "
+            "your approval)."
         ],
     }
     text = _convert_text(args, body, reporting.convert_deploy_table)
     if not _fits(text):
         return _too_large("convert deploy", "the answer is larger than 16 KiB.")
+    sys.stdout.write(text)
+    return EXIT_OK
+
+
+# --- rollback and recovery (STEP 04-04)
+
+
+def _rollback_body(args, found: dict, mode: str) -> dict:
+    root = {k: found["root"][k] for k in ("root_id", "folder")}
+    return {
+        "command": "rollback",
+        "mode": mode,
+        "skill_id": args.skill_id,
+        "alias": found["alias"],
+        "state": found["facts"]["state"],
+        "action": found["verb"],
+        "generation": found["generation"],
+        "previous_generation": found["previous_generation"],
+        "target": root,
+        "diff": found["diff"],
+        "quarantine": found["quarantine"],
+        "binding_hash": found["binding"],
+        "approval": {"required": True, "consumed": False, "approval_id": None},
+        "executed": False,
+        "host_execution": False,
+        "original_changed": False,
+        "next_steps": [],
+    }
+
+
+def _rollback_steps(args, found: dict, *, approved: bool) -> list[str]:
+    steps = []
+    if found["facts"]["state"]["stale"]:
+        steps += [
+            "The original skill changed since this generation was made (STALE). It can still "
+            "be taken away. To replace it, analyse the original again, plan it anew, approve, "
+            "validate and benchmark a new candidate.",
+        ]
+    if not approved:
+        extra = f" --alias {found['alias']}" if args.alias is not None else ""
+        steps += [
+            "Next, at your own terminal (it cannot be piped or scripted):",
+            f"  scriptfy approve {args.skill_id} --operation rollback "
+            f"--target-root <the same folder: {found['root']['folder']}>{extra}",
+            "then run `rollback` again.",
+        ]
+    return steps
+
+
+def _rollback_text(args, body: dict) -> str | None:
+    text = _convert_text(args, body, reporting.rollback_table)
+    return text if _fits(text) else None
+
+
+def run_rollback(args: argparse.Namespace) -> int:  # noqa: PLR0911, PLR0912, PLR0915
+    roots = _roots(args)
+    if not roots:
+        return EXIT_INPUT_ERROR
+    report, state_dir = _scan_for(args, "rollback")
+    if report is None:
+        return state_dir
+    skill = next((s for s in report["skills"] if s["skill_id"] == args.skill_id), None)
+    if skill is None:
+        print(
+            f"scriptfy rollback: error: no skill {reporting.escape(args.skill_id)} in the "
+            "folders you named (see `scriptfy rights`); "
+            f"{deployment.STOPS['original_not_found'][1]}.",
+            file=sys.stderr,
+        )
+        return EXIT_INPUT_ERROR
+    original = deploy_gate.original_dir(skill, roots)
+    found = deploy_gate.gather_rollback(
+        state_dir=state_dir, skill_id=args.skill_id, original_hash=skill["content_hash"],
+        original_dirs=[str(original)] if original is not None else [],
+        scanned_dirs=[str(r.skills_dir) for r in roots], target_root=args.target_root,
+        alias=args.alias,
+    )  # fmt: skip
+    mode = "preview" if args.preview else "apply"
+    body = _rollback_body(args, found, mode)
+    stop = deployment.decide_rollback(found["facts"])
+    if stop is not None:
+        body |= {"stopped": {"code": stop["code"], "message": stop["message"]}}
+        text = _rollback_text(args, body)
+        if text is None:
+            return _too_large("rollback", "the answer is larger than 16 KiB.")
+        sys.stdout.write(text)
+        return stop["exit"]
+    now = datetime.now(UTC)
+    declared, given = declarations.read(state_dir), approvals.read(state_dir)
+    (rec,) = policy.build(report, declared, given, now, {args.skill_id})["skills"]
+    hashes = {**found["approval"], "binding_hash": found["binding"]}
+    decision = policy.authorize(rec, "rollback", given, now, **hashes)
+    if args.preview:
+        body["next_steps"] = [
+            "Nothing was written and no approval was used.",
+            *_rollback_steps(args, found, approved=decision["allowed"]),
+        ]
+        text = _rollback_text(args, body)
+        if text is None:
+            return _too_large("rollback", "the answer is larger than 16 KiB.")
+        sys.stdout.write(text)
+        return EXIT_OK
+    if not decision["allowed"]:
+        reason = decision["reason"]
+        body |= {
+            "stopped": {"code": reason, "message": policy.REFUSALS[reason]},
+            "next_steps": _rollback_steps(args, found, approved=False)
+            if reason in _VALIDATE_FIXES | {"binding_changed"}
+            else [],
+        }
+        text = _rollback_text(args, body)
+        if text is None:
+            return _too_large("rollback", "the answer is larger than 16 KiB.")
+        sys.stdout.write(text)
+        return EXIT_REFUSED
+    resolved, alias, live = found["root"]["resolved"], found["alias"], found["live"]
+    used: dict = {}
+    gate = _gate_approval(state_dir, rec, "rollback", now, used, **hashes)
+    observe = lambda: deployer.observe(  # noqa: E731
+        resolved, alias, verify_tree=deploy_gate.tree_hash,
+        artifact_hash=live["artifact_hash"] if live is not None else None,
+    )  # fmt: skip
+    try:
+        if found["kind"] == "recover":
+
+            def restore() -> dict:
+                return deployer.read_generation(
+                    state_dir, live["deployment_id"], expect_hash=live["candidate_hash"],
+                    verify_tree=deploy_gate.tree_hash,
+                )  # fmt: skip
+
+            done = deployer.recover(
+                state_dir, resolved, alias, started=found["started"],
+                expected_state=found["expected_state"], observe=observe, before=found["before"],
+                after=found["after"], is_untouched=found["is_untouched"], gate=gate,
+                end=_finish(state_dir), verify_tree=deploy_gate.tree_hash, restore=restore,
+                sweep=_sweeper(state_dir, resolved),
+            )  # fmt: skip
+        else:
+            kept = found["quarantine"]
+            done = deployer.replace(
+                state_dir, resolved, alias, found["restore_files"],
+                expected_state=found["expected_state"], observe=observe,
+                verify_tree=deploy_gate.tree_hash, candidate_hash=found["restore_hash"],
+                gate=gate,
+                begin=lambda approval_id: deploy_ledger.start_rollback(
+                    state_dir, skill_id=args.skill_id, alias=alias,
+                    target_root_id=found["root"]["root_id"], binding_hash=found["binding"],
+                    approval_id=approval_id,
+                ),
+                end=_finish(state_dir),
+                set_aside=(
+                    (lambda: deployer.quarantine_copy(state_dir, kept, Path(resolved) / alias))
+                    if kept is not None
+                    else None
+                ),
+                sweep=_sweeper(state_dir, resolved),
+            )  # fmt: skip
+    except deployer.GateRefused as exc:
+        body |= {"stopped": {"code": exc.reason, "message": policy.REFUSALS[exc.reason]}}
+        text = _rollback_text(args, body)
+        sys.stdout.write(text or "")
+        return EXIT_REFUSED
+    except deployer.DeployError as exc:
+        exit_code, message = deployment.STOPS[exc.code]
+        body |= {
+            "stopped": {"code": exc.code, "message": message},
+            "approval": body["approval"] | {"consumed": bool(used), "approval_id": used.get("id")},
+            "next_steps": [
+                "What was in the target folder is as it was before; nothing was left behind."
+                + (" The approval was used up." if used else "")
+            ],
+        }
+        text = _rollback_text(args, body)
+        sys.stdout.write(text or "")
+        return exit_code
+    except deploy_ledger.Refused as exc:
+        code = exc.reason if exc.reason in deployment.STOPS else "interrupted"
+        exit_code, message = deployment.STOPS[code]
+        body |= {"stopped": {"code": code, "message": message}}
+        text = _rollback_text(args, body)
+        sys.stdout.write(text or "")
+        return exit_code
+    except (declarations.StoreError, approvals.StoreError, ValueError, OSError) as exc:
+        print(
+            f"scriptfy rollback: error: the rollback could not be started or recorded "
+            f"({getattr(exc, 'reason', type(exc).__name__)}); "
+            + ("the approval was used up." if used else "no approval was used."),
+            file=sys.stderr,
+        )
+        return EXIT_STORE
+    closed = done["deployment"]
+    body |= {
+        "approval": body["approval"] | {"consumed": True, "approval_id": used["id"]},
+        "rollback": {
+            "deployment_id": closed["deployment_id"],
+            "journal_state": closed["journal_state"],
+            "generation": closed["generation"],
+            "reason": closed["reason"],
+            "artifact_hash": closed["artifact_hash"],
+        },
+        "steps": done.get("steps"),
+        "next_steps": [
+            "The original skill was not changed. The one-time approval was used up."
+            + (
+                f" Your edits are kept in Scriptfy's state folder as {found['quarantine']}."
+                if found["kind"] != "recover" and found["quarantine"] is not None
+                else ""
+            )
+        ],
+    }
+    text = _rollback_text(args, body)
+    if text is None:
+        return _too_large("rollback", "the answer is larger than 16 KiB.")
     sys.stdout.write(text)
     return EXIT_OK
 
@@ -2063,7 +2427,7 @@ _VALIDATE_FIXES = frozenset(
 def run_convert(args: argparse.Namespace) -> int:
     if args.convert_command == "env":
         return run_convert_env(args)
-    loaded = _convert_load(args, args.convert_command)
+    loaded = _convert_load(args, args.convert_command, allow_stale=args.convert_command == "deploy")
     if isinstance(loaded, int):
         return loaded
     if args.convert_command == "prepare":

@@ -1,0 +1,2 @@
+generation folder 1: ['SKILL.md', 'input.schema.json', 'output.schema.json', 'result.schema.json', 'scriptfy.manifest.json', 'scripts']
+generation folder 2: ['SKILL.md', 'input.schema.json', 'output.schema.json', 'result.schema.json', 'scriptfy.manifest.json', 'scripts']

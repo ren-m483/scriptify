@@ -52,8 +52,12 @@ def test_the_judgement_and_the_journal_do_not_touch_the_file_system_themselves()
 
 
 def test_the_file_operations_are_confined_to_one_module_with_few_imports():
+    # STEP 04-04 added hashlib (the hash of a file read for the state of a folder) and re (the
+    # shape of a generation id and of a quarantine name); nothing that starts a program or
+    # reaches the network was added.
     assert imported("deployer.py") <= {
-        "contextlib", "errno", "fcntl", "os", "stat", "uuid", "pathlib", "scriptfy",
+        "contextlib", "errno", "fcntl", "hashlib", "os", "re", "stat", "uuid", "pathlib",
+        "scriptfy",
     }  # fmt: skip
 
 

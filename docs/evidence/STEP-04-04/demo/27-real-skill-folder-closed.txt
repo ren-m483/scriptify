@@ -1,0 +1,11 @@
+$ scriptfy rollback personal:0d18a79b55c8/csv-sales-summary --target-root <tmp>/project/.claude/skills --personal-root <tmp>/home/.claude/skills --project-root <tmp>/project --plugin-root <tmp>/plugins/example-plugin --state-dir <tmp>/state --preview
+
+Scriptfy rollback
+
+Stopped (real_root_closed): a real skill folder is closed in this version: only a test skill folder (a folder that is not a `.claude` folder) can be named; applying to a real one needs its own approval in STEP 04-05
+Nothing was changed and no approval was used.
+
+State:  NOT_APPLIED
+Target: skills (root:87b42c42)
+
+[exit code 8]

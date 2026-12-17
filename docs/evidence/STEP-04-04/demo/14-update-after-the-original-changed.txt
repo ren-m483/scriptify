@@ -1,0 +1,13 @@
+$ scriptfy convert deploy personal:0d18a79b55c8/csv-sales-summary --frozen <tmp>/state/plans/plan-353bdf8cad594f70.json --cases-root <tmp>/cases-root --personal-root <tmp>/home/.claude/skills --project-root <tmp>/project --plugin-root <tmp>/plugins/example-plugin --state-dir <tmp>/state --target-root <tmp>/test-skill-root
+
+Scriptfy convert deploy
+
+Stopped (stale): the original skill changed since the plan was made (STALE): analyse it again, approve a new plan and validate a new candidate; nothing was applied
+Nothing was applied and no approval was used.
+
+The original skill changed after this plan was made, so the plan and the candidate are STALE.
+Analyse the original again (`scriptfy analyze`), then plan it anew.
+Then approve the new plan yourself, and convert, validate and benchmark a new candidate; only that one can be applied.
+What is already applied can still be taken away: `scriptfy rollback --preview`.
+
+[exit code 6]

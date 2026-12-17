@@ -1,0 +1,32 @@
+{
+ "step": "04-04",
+ "date": "2026-12-17",
+ "os": {"name": "macOS", "version": "26.6.2", "arch": "x86_64"},
+ "python": {"version": "3.12.13", "venv": "~/.venvs/scriptfy"},
+ "tools": {"pytest": "9.2.0", "ruff": "0.17.7", "git": "2.50.1 (/usr/bin/git)"},
+ "runtime_dependencies": [
+  {"name": "PyYAML", "version": "6.0.5", "license": "MIT", "changed_in_this_step": false}
+ ],
+ "new_runtime_dependencies": "none",
+ "claude_code": {"used_in_this_step": false, "purpose": "none: this step runs no model session"},
+ "ai_called_by_scriptfy": false,
+ "docker": {
+  "used_in_this_step": "only by the existing test suite (the earlier steps' real-container tests); rollback, recovery and the update start no container and no program",
+  "desktop": "4.102.0",
+  "engine": "29.10.1",
+  "images_pulled_in_this_step": 0,
+  "pruned_or_deleted_by_this_step": false,
+  "containers_left_after_the_step": 0
+ },
+ "target_roots_used": "temporary folders made by the tests and by the demo (mode 0755, owned by the user, outside the repository and outside any .claude folder); no real skill folder was named",
+ "sudden_ends": "simulated by a child process calling os._exit(77) at a chosen step (first move, second move, before the commit); no power loss, no OS crash, no full disk",
+ "original_skill_executed": false,
+ "original_skill_changed": false,
+ "candidate_executed": false,
+ "candidate_executed_on_host": false,
+ "real_skill_folders_written": false,
+ "user_skills_settings_credentials_touched": false,
+ "fixtures_changed": false,
+ "test_only_ledger_records": "the validation and benchmark records that make a candidate READY in the success-path tests and in demo/ were written by test helpers (validation_ledger.record, benchmark_ledger.record); the approvals by a test helper (not a person's approval); none is a run or a measurement",
+ "design_and_plan_hashes_16": ["9aa727b1c6f16c33", "e191d59a589de861"]
+}

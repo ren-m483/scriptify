@@ -1,0 +1,36 @@
+$ scriptfy convert deploy personal:0d18a79b55c8/csv-sales-summary --frozen <tmp>/state/plans/plan-353bdf8cad594f70.json --cases-root <tmp>/cases-root --personal-root <tmp>/home/.claude/skills --project-root <tmp>/project --plugin-root <tmp>/plugins/example-plugin --state-dir <tmp>/state --target-root <tmp>/test-skill-root
+
+Scriptfy convert deploy
+
+Updated: csv-sales-summary-scriptfy is now in the folder test-skill-root (root:2d6101b1), generation 2.
+Journal: committed (f8c7fbf4661242d2b5493950fb866760).
+Hash:   sha256:71850829d82381b757c7f6b36a3f9c8b0acdb7ab75aac2c14692d4f8ebfb6184
+The original skill was not changed. The one-time approval was used up.
+
+Name:   csv-sales-summary-scriptfy
+Target: test-skill-root (root:2d6101b1)
+Candidate: sha256:71850829d82381b757c7f6b36a3f9c8b0acdb7ab75aac2c14692d4f8ebfb6184
+Tests:  pass (record 9b864d8fd86d49a289b43fcde3245555)
+Measured: pass; tokens 41.50% less, time 12.00% less (record 92d17b6653064cc7a445455f545a130d)
+
+Update: this replaces generation 1 in the folder; the generation in place is kept in Scriptfy's state folder, so it can be brought back with `scriptfy rollback`.
+
+Files (6):
+  CHANGE     BYTES  FILE
+  unchanged  755    SKILL.md
+  unchanged  166    input.schema.json
+  unchanged  582    output.schema.json
+  unchanged  2196   result.schema.json
+  modified   952    scriptfy.manifest.json
+  modified   6593   scripts/run.py
+
+What it may do once applied:
+  - when you use the applied skill, Claude Code runs `python3 scripts/run.py` on this computer, outside any container (the candidate was validated inside one)
+  - allowed-tools: none (the skill adds no permission and no hook)
+  - network: none declared by the plan; the script itself does not use the network (checked statically)
+
+To undo: the original skill is never changed; to undo this, run `scriptfy rollback` with this target folder (it asks for your approval; added in STEP 04-04)
+
+The candidate is now in the test folder under its alias; the original skill was not changed. To undo this, run `scriptfy rollback` for this folder (it asks for your approval).
+
+[exit code 0]

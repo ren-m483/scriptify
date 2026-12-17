@@ -1,0 +1,17 @@
+$ scriptfy rollback personal:0d18a79b55c8/csv-sales-summary --target-root <tmp>/test-skill-root --personal-root <tmp>/home/.claude/skills --project-root <tmp>/project --plugin-root <tmp>/plugins/example-plugin --state-dir <tmp>/state
+
+Scriptfy rollback
+
+Done: take the applied skill away (nothing of the original is touched).
+Journal: committed (290ab659934d491c8096e847730e9498).
+The original skill was not changed. The one-time approval was used up.
+
+State:  DEPLOYED
+Name:   csv-sales-summary-scriptfy
+Target: test-skill-root (root:2d6101b1)
+Action: remove - take the applied skill away (nothing of the original is touched)
+Generation: 1
+
+The original skill was not changed. The one-time approval was used up.
+
+[exit code 0]

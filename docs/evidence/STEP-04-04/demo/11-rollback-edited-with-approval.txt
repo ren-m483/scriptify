@@ -1,0 +1,22 @@
+$ scriptfy rollback personal:0d18a79b55c8/csv-sales-summary --target-root <tmp>/test-skill-root --personal-root <tmp>/home/.claude/skills --project-root <tmp>/project --plugin-root <tmp>/plugins/example-plugin --state-dir <tmp>/state
+
+Scriptfy rollback
+
+Done: put the previous verified generation back in its place.
+Journal: committed (cb3c930361ee42f3b839cc979a6b571c).
+The original skill was not changed. The one-time approval was used up.
+
+State:  EDITED
+Name:   csv-sales-summary-scriptfy
+Target: test-skill-root (root:2d6101b1)
+Action: restore - put the previous verified generation back in its place
+Generation: 2 goes back to 1
+
+Edited by hand (2 difference(s); content is not shown):
+  CHANGE    FILE
+  added     notes.txt
+  modified  scripts/run.py
+
+The original skill was not changed. The one-time approval was used up. Your edits are kept in Scriptfy's state folder as edited-6921a2a134404905.
+
+[exit code 0]

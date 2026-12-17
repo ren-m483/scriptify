@@ -1,0 +1,19 @@
+$ scriptfy rollback personal:0d18a79b55c8/csv-sales-summary --target-root <tmp>/test-skill-root --personal-root <tmp>/home/.claude/skills --project-root <tmp>/project --plugin-root <tmp>/plugins/example-plugin --state-dir <tmp>/state --preview
+
+Scriptfy rollback
+
+Preview: nothing was written and no approval was used.
+
+State:  DEPLOYED  (STALE: the original changed)
+Name:   csv-sales-summary-scriptfy
+Target: test-skill-root (root:2d6101b1)
+Action: remove - take the applied skill away (nothing of the original is touched)
+Generation: 1
+
+Nothing was written and no approval was used.
+The original skill changed since this generation was made (STALE). It can still be taken away. To replace it, analyse the original again, plan it anew, approve, validate and benchmark a new candidate.
+Next, at your own terminal (it cannot be piped or scripted):
+  scriptfy approve personal:0d18a79b55c8/csv-sales-summary --operation rollback --target-root <the same folder: test-skill-root>
+then run `rollback` again.
+
+[exit code 0]

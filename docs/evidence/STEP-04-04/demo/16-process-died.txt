@@ -1,0 +1,3 @@
+A child process ran `scriptfy rollback` and exited at once (os._exit) after the old
+folder was moved aside and before the journal was told it was done.
+[exit code 77]

@@ -1,0 +1,47 @@
+# STEP 04-04 テスト結果（2026-12-17）
+
+実行は `~/.venvs/scriptfy/bin/python -m pytest`（Python 3.12.13、pytest 9.2.0）、ruff 0.17.7。出力を省略せず、各コマンドの終了コードを 1 つずつ確認した。
+
+## 1. 全テスト（最後のコード編集のあと。Docker 実機を含む）
+
+コマンド: `python -m pytest -p no:cacheprovider -q -ra`
+結果: **4089 passed in 559.29s (0:09:19)**、失敗 0、スキップ 0、終了コード 0（04-03 は 3782。+307）。
+
+(省略した部分は進捗の `.` だけ。`-ra` の要約に出る行はなかった)
+
+## 2. 文書を書いたあとの再実行（report.md・台帳・changes・環境・development-status・specs・ADR を置いたあと）
+
+コマンド: `python -m pytest -q -p no:cacheprovider -k "doc or hygiene or spec or adr or decision or evidence"`
+結果: **319 passed, 3770 deselected in 236.74s**、終了コード 0。全テストの再実行はしていない（文書だけが変わったため）。
+
+## 3. ruff
+
+- `ruff check .` → All checks passed!
+- `ruff format --check .` → 248 files already formatted
+
+## 4. 基準
+
+- `tests/fixtures/`: `shasum -c FROZEN.sha256` で 105 件すべて OK（OK でない行 0）。
+- 設計書のハッシュ（先頭 16 文字）`9aa727b1c6f16c33`、実装計画書 `e191d59a589de861`（どちらも変わっていない）。
+- リポジトリの `.claude` という名前のディレクトリ: 0 件。
+- `docker ps -a`: 0 件。
+
+## 5. RED（テストを先に書いた確認）
+
+04-04 の実装のない HEAD（`7c3ad6a`）を `git archive` で別の場所に展開し、現在の `tests/` を重ねて、04-04 に関係するテストファイル 13 本を実行した:
+`375 failed, 368 passed`（合格の 368 件は 04-03 までと同じ動作の確認）。失敗の例: `deploy_ledger.start()` が `source_hash` を受け取らない（`TypeError`）、`rollback` サブコマンドがなく終了コード 2 になる（`assert 2 == 0`）。
+
+## 6. ミューテーション（`mutate_copy.py`。一時コピーで 1 件ずつ入れて、関連テストを `-x` で実行）
+
+- 1 回目: 59 件を投入。51 件を検出。生存 7 件、検査の書き方の誤り（同じ文が 2 か所にある）1 件。
+- 生存 7 件のうち 1 件は、復旧の事実に入れていた `action`（どこからも読まれない項目）。コードから削除した（同等の変更）。
+- 残り 6 件（退避の読み戻し検証・退避名の衝突・台帳の再生の 3 か所・最後の瞬間に使い切られた承認）と書き方を直した 1 件は、テストを足して再実行し **7/7 検出**。
+- 判定: 59 件中 検出 58、同等 1（削除）。
+
+## 7. デモ（`demo/run_demo.py`。2 回実行。最後の編集のあとの実行を記録として残した）
+
+27 回の実行の記録と、フォルダ・退避・台帳の写し。元の Skill は不変（スクリプトが検査して、変われば終了する）。絶対パス・ホームのパスを含まない（`grep` で確認）。
+
+## 8. 実行していない検査
+
+実環境（`.claude`）での適用・巻き戻し、Claude Code での実機の呼び出し、利用者本人による端末での承認、実際の候補（HOLD）の適用、電源断・OS のクラッシュ・ディスク満杯、Linux・arm64。

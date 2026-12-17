@@ -28,6 +28,14 @@ alias, the folder, the tests and the measurements, and the approval holds only f
 that plan and that exact benchmark record, alias and folder (the binding hash). It is asked
 only if the candidate could be applied now (the gates of ``scriptfy.deployment``).
 
+``--operation rollback`` (STEP 04-04) lets what ``convert deploy`` put in a test skill folder be
+taken away, its previous generation be brought back, or an application that stopped half-way be
+recovered. It needs ``--target-root DIR`` (and ``--alias`` if more than one name is applied); no
+plan or candidate is named, because they come from the journal. The user is shown what would be
+removed or restored, the differences if the folder was edited by hand and where those edits will
+be saved; the approval holds only for that generation, that exact state of the folder and that
+folder (the binding hash), and is asked only if the rollback could be done now.
+
 The user types the operation's own word (``analyze`` or ``plan``) to approve once, or
 ``exclude`` to leave the skill out. After that the skill is scanned again and nothing is
 recorded if it, or the judgement about it, changed in the meantime.
@@ -136,7 +144,12 @@ def _deploy_lines(candidate_hash: str | None, view: dict) -> list[str]:
         f"  tests       {tests['verdict']} (record {tests['record_id']})",
         f"  measured    {measured['verdict']}: tokens {measured['token_reduction_percent']}% less, "
         f"time {measured['time_reduction_percent']}% less (record {measured['record_id']})",
-        f"  files       {view['files_total']} files, all new; nothing already there is changed",
+        (
+            f"  files       {view['files_total']} files; they replace generation "
+            f"{view['replaces_generation']} in the folder, which is kept so it can be restored"
+            if view["change"] == "update"
+            else f"  files       {view['files_total']} files, all new; nothing there is changed"
+        ),
         "  once there  Claude Code may run its script (`python3 scripts/run.py`) on this computer,",
         "              outside any container, when you use the skill; it adds no permission",
         "              and no hook. This does not allow applying it anywhere else.",
@@ -151,6 +164,7 @@ def _describe(
     shown_plan: tuple[dict, str] | None = None,
     candidate_hash: str | None = None,
     deploy_view: dict | None = None,
+    rollback_lines: list[str] | None = None,
 ) -> list[str]:
     lines = ["", "Scriptfy: approve one operation on one skill", ""]
     if rec["rights"]["status"] != "confirmed":
@@ -160,6 +174,8 @@ def _describe(
         lines += _plan_lines(*shown_plan)
     if deploy_view is not None:
         lines += _deploy_lines(candidate_hash, deploy_view)
+    elif rollback_lines is not None:
+        lines += rollback_lines
     elif candidate_hash is not None:
         lines += [
             f"  candidate   {candidate_hash}",
@@ -242,8 +258,67 @@ def _deploy_check(
         files_total=_files_total(state_dir, shown_plan, document, rec),
         validation=sealed, benchmark=records["benchmark"], candidate_hash=candidate_hash,
         binding=found["binding"],
+        replaces=found["live"]["generation"] if found["state"]["state"] == "DEPLOYED" else None,
     )  # fmt: skip
     return view, found["binding"]
+
+
+_EDITS_SHOWN = 10
+
+
+def _rollback_lines(found: dict) -> list[str]:
+    """What is shown of a rollback before it is approved. Every text is escaped; no content."""
+    state = found["facts"]["state"]
+    target = found["root"]
+    action = {
+        "remove": "the applied folder is removed",
+        "restore": f"generation {found['previous_generation']} is put back in its place",
+        "close": "the folder is already gone; only the journal is closed",
+        "recover": "the half-finished application is undone or finished from what is on disk",
+    }[found["verb"]]
+    lines = [
+        f"  alias       {escape(found['alias'])}",
+        f"  folder      {escape(target['folder'])} ({target['root_id']})",
+        f"  state       {state['state']}"
+        + ("  (STALE: the original changed since it was made)" if state["stale"] else ""),
+        f"  generation  {found['generation']}",
+        f"  result      {action}; the original skill is not changed",
+    ]
+    diff = found["diff"]
+    if diff:
+        lines.append(f"  edits       {diff['total']} difference(s) from what Scriptfy applied")
+        lines += [
+            f"              {e['change']:<11} {escape(e['path'])}"
+            for e in diff["entries"][:_EDITS_SHOWN]
+        ]
+        if diff["total"] > _EDITS_SHOWN:
+            lines.append(f"              ... and {diff['total'] - _EDITS_SHOWN} more")
+    if found["quarantine"]:
+        lines += [
+            f"  saved to    {found['quarantine']} in Scriptfy's state folder, before anything is",
+            "              removed; Scriptfy never deletes it",
+        ]
+    lines += ["  this does not allow removing anything else in the folder."]
+    return lines
+
+
+def _rollback_check(
+    skill_id, rec, report, roots, state_dir, target_root, alias, quiet=False
+):  # fmt: skip
+    """The facts of a rollback that could be done now, or an exit code if it could not."""
+    skill = next(s for s in report["skills"] if s["skill_id"] == skill_id)
+    original = deploy_gate.original_dir(skill, roots)
+    found = deploy_gate.gather_rollback(
+        state_dir=state_dir, skill_id=skill_id, original_hash=skill["content_hash"],
+        original_dirs=[str(original)] if original is not None else [],
+        scanned_dirs=[str(r.skills_dir) for r in roots], target_root=target_root, alias=alias,
+    )  # fmt: skip
+    stop = deployment.decide_rollback(found["facts"])
+    if stop is not None:
+        if not quiet:
+            _error(f"refused ({stop['code']}): {escape(stop['message'])}. Nothing was recorded.")
+        return _DEPLOY_EXIT.get(stop["code"], EXIT_REFUSED)
+    return found
 
 
 def _files_total(state_dir, shown_plan, document, rec) -> int:
@@ -267,6 +342,7 @@ def run(
     plan_path: str | None = None,
     candidate_hash: str | None = None,
     target_root: str | None = None,
+    alias: str | None = None,
 ) -> int:
     """Ask the user at the terminal and, if they confirm, record the approval."""
     if plan_path is not None and operation not in ("plan", "convert", "validate", "deploy"):
@@ -281,14 +357,20 @@ def run(
             "nothing was recorded."
         )
         return EXIT_INPUT_ERROR
-    if target_root is not None and operation != "deploy":
-        _error("error: --target-root goes only with --operation deploy; nothing was recorded.")
+    if target_root is not None and operation not in ("deploy", "rollback"):
+        _error(
+            "error: --target-root goes only with --operation deploy or rollback; "
+            "nothing was recorded."
+        )
+        return EXIT_INPUT_ERROR
+    if alias is not None and operation != "rollback":
+        _error("error: --alias goes only with --operation rollback; nothing was recorded.")
         return EXIT_INPUT_ERROR
     if operation in ("validate", "deploy") and candidate_hash is None:
         _error(f"error: a {operation} approval needs --candidate-hash; nothing was recorded.")
         return EXIT_INPUT_ERROR
-    if operation == "deploy" and target_root is None:
-        _error("error: a deploy approval needs --target-root; nothing was recorded.")
+    if operation in ("deploy", "rollback") and target_root is None:
+        _error(f"error: a {operation} approval needs --target-root; nothing was recorded.")
         return EXIT_INPUT_ERROR
     if candidate_hash is not None and not approvals.HASH.match(candidate_hash):
         _error("error: --candidate-hash must be sha256:<64 hex digits>; nothing was recorded.")
@@ -349,6 +431,14 @@ def run(
 
     deploy_view = None
     binding = None
+    rollback_found = None
+    if operation == "rollback":
+        rollback_found = _rollback_check(
+            skill_id, rec, report, roots, state_dir, target_root, alias
+        )
+        if isinstance(rollback_found, int):
+            return rollback_found
+        binding = rollback_found["binding"]
     if operation == "deploy":
         shown_now = _deploy_check(
             skill_id, shown_plan, rec, report, roots, state_dir, target_root, candidate_hash
@@ -357,7 +447,10 @@ def run(
             return shown_now
         deploy_view, binding = shown_now
 
-    for line in _describe(rec, operation, minutes, shown_plan, candidate_hash, deploy_view):
+    shown_rollback = _rollback_lines(rollback_found) if rollback_found is not None else None
+    for line in _describe(
+        rec, operation, minutes, shown_plan, candidate_hash, deploy_view, shown_rollback
+    ):
         writer.write(line + "\n")
     answer = declare._ask(  # noqa: SLF001 - the same single question and answer limit
         reader,
@@ -392,6 +485,11 @@ def run(
             quiet=True,
         )  # fmt: skip
         changed = isinstance(again_view, int) or again_view[1] != binding
+    if not changed and operation == "rollback" and answer != EXCLUDE:
+        again_found = _rollback_check(
+            skill_id, rec_now, again, roots, state_dir, target_root, alias, quiet=True
+        )
+        changed = isinstance(again_found, int) or again_found["binding"] != binding
     if changed:
         _error("the skill, the plan or the judgement about it changed while you were deciding. "
                "Nothing was recorded.")  # fmt: skip
@@ -411,8 +509,16 @@ def run(
                 skill_id=skill_id,
                 operation=operation,
                 source_hash=rec_now["source_hash"],
-                plan_hash=shown_plan[1] if shown_plan is not None else None,
-                candidate_hash=candidate_hash,
+                plan_hash=(
+                    rollback_found["approval"]["plan_hash"]
+                    if rollback_found is not None
+                    else (shown_plan[1] if shown_plan is not None else None)
+                ),
+                candidate_hash=(
+                    rollback_found["approval"]["candidate_hash"]
+                    if rollback_found is not None
+                    else candidate_hash
+                ),
                 basis_hash=rec_now["basis_hash"],
                 expires_at=now + timedelta(minutes=minutes),
                 now=now,

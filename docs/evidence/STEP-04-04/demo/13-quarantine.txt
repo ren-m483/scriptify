@@ -1,0 +1,8 @@
+edited-6921a2a134404905/
+  SKILL.md
+  input.schema.json
+  notes.txt
+  output.schema.json
+  result.schema.json
+  scriptfy.manifest.json
+  scripts/run.py

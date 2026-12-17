@@ -373,19 +373,24 @@ def test_an_approval_works_once_even_after_the_folder_was_removed_by_hand(capsys
     approve(stage, root, candidate)
     assert deploy(capsys, stage, root)[0] == 0
     shutil.rmtree(root / stage.alias)
+    # STEP 04-04: a folder taken away by hand is now judged first (MISSING, stop 6), before the
+    # approval is looked at; the used-up approval still cannot make a second application.
     code, body, _ = deploy(capsys, stage, root)
-    assert code == 3 and body["stopped"]["code"] == "approval_used" and listdir(root) == []
+    assert code == 6 and body["stopped"]["code"] == "missing" and listdir(root) == []
+    assert len(consumptions(stage)) == 1 and len(ledger_records(stage)) == 2
 
 
-def test_after_an_application_a_second_one_stops_on_the_conflict_and_keeps_the_first(capsys, stage):
+def test_after_an_application_the_same_candidate_again_stops_and_keeps_the_first(capsys, stage):
     candidate = ready(stage)
     root = make_root(stage)
     approve(stage, root, candidate)
     assert deploy(capsys, stage, root)[0] == 0
     first = tree(root / stage.alias)
     approve(stage, root, candidate)
+    # STEP 04-04: what Scriptfy itself applied is not "a name in the way" any more; the same
+    # candidate over its own clean generation is `already_applied` (still 6, nothing written).
     code, body, _ = deploy(capsys, stage, root)
-    assert code == 6 and body["stopped"]["code"] == "conflict"
+    assert code == 6 and body["stopped"]["code"] == "already_applied"
     assert tree(root / stage.alias) == first and len(consumptions(stage)) == 1
 
 
@@ -462,9 +467,10 @@ def test_a_changed_original_stops_everything_with_exit_6(capsys, stage):
     approve(stage, root, candidate)
     original = stage.layout.personal / SKILL_REL / "SKILL.md"
     original.write_text(original.read_text() + "\nA new line.\n")
-    code, _, err = deploy(capsys, stage, root)
+    # STEP 04-04: for `deploy` a changed original is said as STALE, with what to do next.
+    code, body, _ = deploy(capsys, stage, root)
     assert code == 6 and listdir(root) == [] and consumptions(stage) == []
-    assert "not the one the plan names" in err
+    assert body["stopped"]["code"] == "stale" and body["state"] == "STALE"
 
 
 def test_a_changed_frozen_plan_stops_with_exit_6(capsys, stage):
@@ -498,6 +504,7 @@ def test_a_journal_left_unfinished_blocks_the_next_application(capsys, stage):
         stage.layout.state, skill_id=stage.skill_id, plan_hash=stage.digest, candidate_hash=candidate,
         benchmark_record_hash="sha256:" + "b" * 64, binding_hash="sha256:" + "d" * 64,
         approval_id="7" * 32, alias=stage.alias, target_root_id="root:00000000",
+        source_hash=stage.record()["source_hash"],
     )  # fmt: skip
     code, body, _ = deploy(capsys, stage, root)
     assert code == 6 and body["stopped"]["code"] == "interrupted"
@@ -881,7 +888,8 @@ def test_the_real_candidate_of_step_04_02_is_held_by_its_own_recorded_ledgers(tm
         "candidate": "ok", "ledgers": {"validations": "ok", "benchmarks": "ok"},
         "validation": validations.records[-1], "benchmark": shown, "ready": False,
         "restrictions": [], "alias": {"plan": "a-scriptfy", "original_name": "a"},
-        "root": None, "conflict": None, "interrupted": False,
+        "root": None, "conflict": None, "interrupted": False, "stale": False,
+        "state": "NOT_APPLIED", "candidate_hash": newest["candidate_hash"], "live_candidate": None,
     }  # fmt: skip
     assert deployment.decide(facts)["code"] == "benchmark_hold"
 

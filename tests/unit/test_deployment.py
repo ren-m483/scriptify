@@ -1,4 +1,4 @@
-"""The judgement of applying a candidate as an alias skill (STEP 04-03). Pure: no file is read."""
+"""The judgement of applying and rolling back an alias skill (STEPs 04-03, 04-04). Pure."""
 
 import hashlib
 import re
@@ -352,6 +352,10 @@ def good(**change):
         "root": None,
         "conflict": None,
         "interrupted": False,
+        "stale": False,
+        "state": "NOT_APPLIED",
+        "candidate_hash": H1,
+        "live_candidate": None,
     }  # fmt: skip
     return base | change
 
@@ -526,3 +530,466 @@ def test_a_long_file_list_is_cut_and_the_total_is_kept():
 def test_a_conflict_is_found_whatever_the_case_of_either_side():
     assert deployment.conflict_problem(["abc-scriptfy"], "ABC-Scriptfy", [])[0] == "conflict"
     assert deployment.conflict_problem([], "ABC-Scriptfy", ["abc-scriptfy"])[0] == "name_conflict"
+
+
+# --- STEP 04-04: what is in place (AT-0404-04)
+
+LIVE = {
+    "deployment_id": "d" * 32, "generation": 1, "previous_generation": None,
+    "candidate_hash": H1, "artifact_hash": H1, "source_hash": H2, "plan_hash": H1,
+}  # fmt: skip
+
+
+def state_facts(**change):
+    base = {
+        "ledger": "ok", "unfinished": False, "live": None, "folder": "absent", "entry": False,
+        "original_hash": H2,
+    }  # fmt: skip
+    return base | change
+
+
+@pytest.mark.parametrize(
+    ("change", "state"),
+    [
+        ({}, "NOT_APPLIED"),
+        ({"ledger": "absent"}, "NOT_APPLIED"),
+        ({"ledger": "invalid"}, "UNTRUSTED"),
+        ({"ledger": "insecure"}, "UNTRUSTED"),
+        ({"ledger": "rejected"}, "UNTRUSTED"),
+        ({"entry": True}, "UNMANAGED"),
+        ({"folder": "other", "entry": True}, "UNMANAGED"),
+        ({"unfinished": True}, "INTERRUPTED"),
+        ({"live": LIVE, "folder": "clean", "entry": True}, "DEPLOYED"),
+        ({"live": LIVE, "folder": "edited", "entry": True}, "EDITED"),
+        ({"live": LIVE, "folder": "other", "entry": True}, "EDITED"),
+        ({"live": LIVE, "folder": "absent"}, "MISSING"),
+    ],
+)
+def test_the_state_follows_the_ledger_and_the_folder(change, state):
+    assert deployment.classify(state_facts(**change))["state"] == state
+
+
+def test_an_untrusted_ledger_is_said_before_anything_else():
+    found = deployment.classify(
+        state_facts(ledger="invalid", unfinished=True, live=LIVE, folder="edited", entry=True)
+    )
+    assert found["state"] == "UNTRUSTED"
+
+
+def test_an_unfinished_transaction_is_said_before_the_state_of_the_folder():
+    found = deployment.classify(
+        state_facts(unfinished=True, live=LIVE, folder="edited", entry=True)
+    )
+    assert found["state"] == "INTERRUPTED"
+    assert deployment.classify(state_facts(unfinished=True, entry=True))["state"] == "INTERRUPTED"
+
+
+def test_a_folder_that_is_there_without_a_generation_in_place_is_not_ours():
+    assert deployment.classify(state_facts(folder="clean", entry=True))["state"] == "UNMANAGED"
+
+
+def test_the_stale_flag_says_the_original_is_not_the_one_the_generation_was_made_from():
+    fresh = deployment.classify(state_facts(live=LIVE, folder="clean", entry=True))
+    assert fresh["stale"] is False
+    changed = deployment.classify(
+        state_facts(live=LIVE, folder="clean", entry=True, original_hash=H1)
+    )
+    assert changed["stale"] is True and changed["state"] == "DEPLOYED"
+    gone = deployment.classify(
+        state_facts(live=LIVE, folder="clean", entry=True, original_hash=None)
+    )
+    assert gone["stale"] is True
+
+
+def test_the_stale_flag_is_said_beside_an_edited_or_missing_state_not_instead_of_it():
+    for folder, state in (("edited", "EDITED"), ("absent", "MISSING")):
+        found = deployment.classify(
+            state_facts(live=LIVE, folder=folder, entry=folder != "absent", original_hash=H1)
+        )
+        assert found == {"state": state, "stale": True}
+
+
+def test_without_a_generation_in_place_there_is_nothing_to_be_stale_about():
+    assert deployment.classify(state_facts())["stale"] is None
+
+
+def test_the_states_are_the_ones_of_the_table_in_the_spec():
+    assert set(deployment.STATES) == {
+        "UNTRUSTED", "INTERRUPTED", "UNMANAGED", "EDITED", "MISSING", "DEPLOYED", "NOT_APPLIED",
+    }  # fmt: skip
+
+
+# --- STEP 04-04: a plan made from an original that is not the one now is STALE (AT-0404-08)
+
+
+def test_a_stale_original_stops_an_application_with_the_steps_to_take():
+    found = stop(stale=True)
+    assert found["code"] == "stale" and found["exit"] == 6
+    assert "analyse" in found["message"] and "nothing was applied" in found["message"]
+
+
+def test_stale_is_said_after_the_candidate_and_the_ledgers_and_before_the_rest():
+    assert stop(stale=True, candidate="changed")["code"] == "candidate_changed"
+    assert stop(stale=True, candidate="not_ready")["code"] == "candidate_not_ready"
+    ledgers = {"validations": "tampered", "benchmarks": "ok", "deployments": "ok"}
+    assert stop(stale=True, ledgers=ledgers)["code"] == "ledger_untrusted"
+    assert stop(stale=True, validation=None, ready=False)["code"] == "stale"
+    assert stop(stale=True, state="EDITED", interrupted=True)["code"] == "stale"
+
+
+# --- STEP 04-04: the gates for an update (AT-0404-03)
+
+
+@pytest.mark.parametrize(
+    ("change", "code"),
+    [
+        ({"state": "EDITED"}, "edited"),
+        ({"state": "MISSING"}, "missing"),
+        ({"state": "DEPLOYED", "live_candidate": H1}, "already_applied"),
+    ],
+)
+def test_an_update_stops_when_the_generation_in_place_is_not_clean_or_is_the_same(change, code):
+    found = stop(**change)
+    assert found["code"] == code and found["exit"] == 6 and "04-04" not in found["message"]
+
+
+def test_a_different_candidate_over_a_clean_generation_is_an_update_and_nothing_stops_it():
+    assert deployment.decide(good(state="DEPLOYED", live_candidate=H2)) is None
+
+
+def test_the_edited_state_is_said_after_a_conflict_and_before_an_unfinished_transaction():
+    assert stop(state="EDITED", conflict=("name_conflict", "n"))["code"] == "name_conflict"
+    assert stop(state="EDITED", interrupted=True)["code"] == "edited"
+
+
+def test_a_failed_candidate_is_still_said_before_the_state_of_what_is_in_place():
+    found = stop(state="EDITED", candidate="changed")
+    assert found["code"] == "candidate_changed"
+
+
+def test_the_new_stops_have_the_exit_codes_of_the_spec_and_no_path_in_their_messages():
+    expected = {
+        "stale": 6, "edited": 6, "missing": 6, "already_applied": 6, "original_not_found": 2,
+        "ambiguous_alias": 2, "nothing_to_roll_back": 6, "not_managed": 6, "archive_missing": 6,
+        "edit_not_savable": 6, "recovery_unsafe": 6, "state_changed": 6, "archive_failed": 7,
+        "quarantine_failed": 7,
+    }  # fmt: skip
+    for code, exit_code in expected.items():
+        assert deployment.STOPS[code][0] == exit_code, code
+        assert "/" not in deployment.STOPS[code][1], code
+
+
+def test_the_interrupted_message_points_at_the_rollback_command():
+    assert "scriptfy rollback" in deployment.STOPS["interrupted"][1]
+
+
+def test_the_preview_says_how_to_undo_with_the_rollback_command():
+    text = body()["restore"]
+    assert "scriptfy rollback" in text and "original" in text
+
+
+# --- STEP 04-04: what is in the folder, and what changed (AT-0404-07)
+
+A = "sha256:" + "a" * 64
+B = "sha256:" + "b" * 64
+C = "sha256:" + "c" * 64
+
+
+def test_a_folder_that_is_as_it_was_has_no_difference():
+    found = deployment.listing_diff({"SKILL.md": A, "x/y.py": B}, {"x/y.py": B, "SKILL.md": A}, [])
+    assert found == {"entries": [], "total": 0, "shown": 0}
+
+
+def test_a_difference_says_modified_added_removed_and_unsupported_with_hashes_only():
+    found = deployment.listing_diff(
+        {"SKILL.md": A, "gone.md": B, "same.md": C},
+        {"SKILL.md": B, "new.md": C, "same.md": C},
+        ["link"],
+    )
+    assert found["entries"] == [
+        {"path": "SKILL.md", "change": "modified", "expected_sha256": A, "found_sha256": B},
+        {"path": "gone.md", "change": "removed", "expected_sha256": B, "found_sha256": None},
+        {"path": "link", "change": "unsupported", "expected_sha256": None, "found_sha256": None},
+        {"path": "new.md", "change": "added", "expected_sha256": None, "found_sha256": C},
+    ]
+    assert found["total"] == 4 and found["shown"] == 4
+    by_path = {e["path"]: e["change"] for e in found["entries"]}
+    assert by_path == {
+        "SKILL.md": "modified",
+        "gone.md": "removed",
+        "link": "unsupported",
+        "new.md": "added",
+    }
+    for entry in found["entries"]:
+        assert set(entry) == {"path", "change", "expected_sha256", "found_sha256"}
+
+
+def test_a_long_difference_is_cut_and_the_total_is_kept():
+    found = deployment.listing_diff({}, {f"f{i:03}.md": A for i in range(40)}, [])
+    assert found["total"] == 40 and found["shown"] == deployment.FILES_SHOWN
+    assert len(found["entries"]) == deployment.FILES_SHOWN
+    assert [e["path"] for e in found["entries"]] == sorted(e["path"] for e in found["entries"])
+
+
+def test_the_state_hash_is_stable_and_depends_on_the_names_the_hashes_and_the_unsupported():
+    first = deployment.state_hash({"a": A, "b": B}, [])
+    assert first == deployment.state_hash({"b": B, "a": A}, [])
+    assert first.startswith("sha256:") and len(first) == 71
+    assert first != deployment.state_hash({"a": A, "b": C}, [])
+    assert first != deployment.state_hash({"a": A, "c": B}, [])
+    assert first != deployment.state_hash({"a": A, "b": B}, ["link"])
+    assert deployment.state_hash({}, ["x"]) != deployment.state_hash({}, ["y"])
+
+
+def test_the_name_of_a_quarantine_comes_from_the_state_it_keeps():
+    one = deployment.quarantine_name(deployment.state_hash({"a": A}, []))
+    two = deployment.quarantine_name(deployment.state_hash({"a": B}, []))
+    assert re.fullmatch(r"edited-[0-9a-f]{16}", one) and one != two
+
+
+# --- STEP 04-04: what a rollback approval is tied to (AT-0404-09)
+
+
+def test_the_rollback_binding_changes_with_each_thing_it_is_tied_to():
+    base = deployment.rollback_binding("rollback", "d" * 32, A, "root:0badcafe")
+    assert base.startswith("sha256:") and len(base) == 71
+    assert base == deployment.rollback_binding("rollback", "d" * 32, A, "root:0badcafe")
+    assert base != deployment.rollback_binding("recover", "d" * 32, A, "root:0badcafe")
+    assert base != deployment.rollback_binding("rollback", "e" * 32, A, "root:0badcafe")
+    assert base != deployment.rollback_binding("rollback", "d" * 32, B, "root:0badcafe")
+    assert base != deployment.rollback_binding("rollback", "d" * 32, A, "root:0badcaf1")
+
+
+def test_the_rollback_binding_is_not_the_deploy_binding_of_the_same_values():
+    assert deployment.rollback_binding("rollback", "d" * 32, A, "root:0badcafe") != (
+        deployment.binding_hash(A, "alias-scriptfy", "root:0badcafe")
+    )
+
+
+def test_an_unknown_kind_of_rollback_binding_is_refused():
+    with pytest.raises(ValueError, match="kind"):
+        deployment.rollback_binding("delete", "d" * 32, A, "root:0badcafe")
+
+
+# --- STEP 04-04: the gates for a rollback (AT-0404-05..07, 14, 15)
+
+
+def undo_facts(**change):
+    base = {
+        "ledger": "ok", "original_found": True, "root": None, "ambiguous": False,
+        "state": {"state": "DEPLOYED", "stale": False}, "live": LIVE, "archive_ok": True,
+        "saveable": True, "recovery": None,
+    }  # fmt: skip
+    return base | change
+
+
+def undo_stop(**change):
+    return deployment.decide_rollback(undo_facts(**change))
+
+
+def test_a_clean_generation_may_be_rolled_back_nothing_stops_it():
+    assert deployment.decide_rollback(undo_facts()) is None
+
+
+@pytest.mark.parametrize(
+    ("change", "code", "exit_code"),
+    [
+        ({"ledger": "invalid"}, "ledger_untrusted", 6),
+        ({"original_found": False}, "original_not_found", 2),
+        ({"root": ("real_root_closed", "closed")}, "real_root_closed", 8),
+        ({"root": ("root_invalid", "no")}, "root_invalid", 2),
+        ({"ambiguous": True}, "ambiguous_alias", 2),
+        ({"state": {"state": "NOT_APPLIED", "stale": None}, "live": None},
+         "nothing_to_roll_back", 6),
+        ({"state": {"state": "UNMANAGED", "stale": None}, "live": None}, "not_managed", 6),
+        ({"archive_ok": False}, "archive_missing", 6),
+        ({"state": {"state": "EDITED", "stale": False}, "saveable": False}, "edit_not_savable", 6),
+    ],
+)  # fmt: skip
+def test_each_gate_of_a_rollback_stops_with_its_code_and_exit_code(change, code, exit_code):
+    found = undo_stop(**change)
+    assert found["code"] == code and found["exit"] == exit_code
+
+
+def test_a_stale_generation_may_still_be_rolled_back():
+    assert undo_stop(state={"state": "DEPLOYED", "stale": True}) is None
+
+
+def test_an_edited_or_missing_generation_is_not_stopped_by_the_state_itself():
+    assert undo_stop(state={"state": "EDITED", "stale": False}) is None
+    assert undo_stop(state={"state": "MISSING", "stale": False}) is None
+
+
+def test_an_edited_generation_that_cannot_be_compared_is_stopped_for_its_missing_archive():
+    found = undo_stop(state={"state": "EDITED", "stale": False}, archive_ok=False)
+    assert found["code"] == "archive_missing"
+
+
+def test_the_gates_of_a_rollback_run_in_a_fixed_order():
+    assert undo_stop(ledger="invalid", original_found=False)["code"] == "ledger_untrusted"
+    assert undo_stop(original_found=False, root=("root_invalid", "x"))["code"] == (
+        "original_not_found"
+    )
+    assert undo_stop(root=("real_root_closed", "x"), ambiguous=True)["code"] == "real_root_closed"
+    assert undo_stop(ambiguous=True, state={"state": "NOT_APPLIED", "stale": None})["code"] == (
+        "ambiguous_alias"
+    )
+    assert (
+        undo_stop(state={"state": "NOT_APPLIED", "stale": None}, archive_ok=False)["code"]
+        == "nothing_to_roll_back"
+    )
+    assert (
+        undo_stop(archive_ok=False, state={"state": "EDITED", "stale": False}, saveable=False)[
+            "code"
+        ]
+        == "archive_missing"
+    )
+
+
+def test_an_unfinished_transaction_is_recovered_not_rolled_back_when_the_disk_is_understood():
+    safe = {"steps": ["remove_tmp"], "unsafe": None}
+    assert undo_stop(state={"state": "INTERRUPTED", "stale": None}, recovery=safe) is None
+
+
+def test_a_recovery_that_needs_a_stored_generation_that_is_not_there_is_stopped():
+    needs = {"steps": ["restore_archive"], "unsafe": None}
+    found = undo_stop(
+        state={"state": "INTERRUPTED", "stale": None}, recovery=needs, archive_ok=False
+    )
+    assert found["code"] == "archive_missing"
+
+
+def test_an_unfinished_transaction_with_an_unexpected_folder_is_not_touched():
+    unsafe = {"steps": [], "unsafe": "unexpected_target"}
+    found = undo_stop(state={"state": "INTERRUPTED", "stale": None}, recovery=unsafe)
+    assert found["code"] == "recovery_unsafe" and found["exit"] == 6
+
+
+# --- STEP 04-04: what a recovery does (AT-0404-10)
+
+
+def recovery_facts(**change):
+    base = {
+        "action": "apply", "before": None, "after": H1, "untouched": True, "target": "absent",
+        "target_is_new": False, "old": False, "tmp": False,
+    }  # fmt: skip
+    return base | change
+
+
+def steps(**change):
+    return deployment.plan_recovery(recovery_facts(**change))
+
+
+def test_a_transaction_that_changed_nothing_needs_no_step():
+    assert steps() == {"steps": [], "unsafe": None}
+    assert steps(before=H2, target="dir", untouched=True) == {"steps": [], "unsafe": None}
+
+
+def test_a_temporary_folder_is_always_taken_away():
+    assert steps(tmp=True) == {"steps": ["remove_tmp"], "unsafe": None}
+    assert steps(tmp=True, before=H2, target="dir")["steps"] == ["remove_tmp"]
+
+
+def test_a_new_folder_in_place_of_nothing_is_taken_away_when_it_is_exactly_the_new_one():
+    found = steps(target="dir", target_is_new=True, untouched=False)
+    assert found == {"steps": ["remove_target"], "unsafe": None}
+
+
+def test_a_claimed_but_empty_folder_is_taken_away_when_nothing_was_in_place():
+    found = steps(target="empty", untouched=False)
+    assert found == {"steps": ["rmdir_target"], "unsafe": None}
+
+
+def test_an_empty_folder_where_something_was_in_place_is_not_understood():
+    found = steps(target="empty", before=H2, untouched=False)
+    assert found["unsafe"] == "unexpected_target"
+
+
+def test_a_folder_that_is_neither_the_old_nor_the_new_is_not_touched():
+    found = steps(target="dir", target_is_new=False, untouched=False)
+    assert found["unsafe"] == "unexpected_target" and found["steps"] == []
+    found = steps(target="dir", before=H2, target_is_new=False, untouched=False)
+    assert found["unsafe"] == "unexpected_target"
+
+
+def test_a_folder_that_was_moved_aside_is_put_back_when_the_target_is_absent():
+    found = steps(old=True, before=H2, target="absent", untouched=False, tmp=True)
+    assert found == {"steps": ["remove_tmp", "restore_old"], "unsafe": None}
+
+
+def test_a_new_folder_over_a_moved_aside_one_is_taken_away_and_the_old_is_put_back():
+    found = steps(old=True, before=H2, target="dir", target_is_new=True, untouched=False)
+    assert found == {"steps": ["remove_target", "restore_old"], "unsafe": None}
+
+
+def test_a_moved_aside_folder_with_an_unexpected_target_is_not_touched():
+    found = steps(old=True, before=H2, target="dir", target_is_new=False, untouched=False)
+    assert found["unsafe"] == "unexpected_target"
+
+
+def test_a_rollback_that_took_the_folder_away_is_brought_back_from_the_stored_generation():
+    found = steps(action="rollback", before=H2, after=None, target="absent", untouched=False)
+    assert found == {"steps": ["restore_archive"], "unsafe": None}
+
+
+def test_a_new_folder_without_the_old_one_is_replaced_from_the_stored_generation():
+    found = steps(before=H2, target="dir", target_is_new=True, untouched=False)
+    assert found == {"steps": ["remove_target", "restore_archive"], "unsafe": None}
+
+
+def test_a_rollback_whose_target_is_untouched_needs_nothing_even_if_it_was_edited():
+    found = steps(action="rollback", before=H2, after=None, target="dir", untouched=True)
+    assert found == {"steps": [], "unsafe": None}
+
+
+def test_the_plan_of_a_recovery_names_only_known_steps():
+    known = {"remove_tmp", "remove_target", "rmdir_target", "restore_old", "restore_archive"}
+    for facts in (
+        {"tmp": True},
+        {"target": "empty", "untouched": False},
+        {"old": True, "before": H2, "target": "dir", "target_is_new": True, "untouched": False},
+        {"before": H2, "target": "dir", "target_is_new": True, "untouched": False},
+        {"action": "rollback", "before": H2, "after": None, "untouched": False},
+    ):
+        assert set(steps(**facts)["steps"]) <= known
+
+
+# --- STEP 04-04: the preview of an update shows what changes in each file
+
+
+def preview_of(files, **more):
+    return deployment.preview_body(
+        alias="a-scriptfy", root={"root_id": "root:abc", "folder": "skills"}, files=files,
+        files_total=len(files), validation=None, benchmark=None, candidate_hash=H1, binding=H2,
+        **more,
+    )  # fmt: skip
+
+
+def file(path, digest, size=3):
+    return {"path": path, "size": size, "sha256": digest}
+
+
+def test_a_first_application_says_every_file_is_new_and_replaces_nothing():
+    view = preview_of([file("SKILL.md", H1)])
+    assert [f["change"] for f in view["files"]] == ["new"]
+    assert view["change"] == "new" and view["replaces_generation"] is None
+
+
+def test_an_update_says_what_each_file_does_to_the_generation_in_place():
+    view = preview_of(
+        [file("SKILL.md", H1), file("scripts/run.py", H2), file("new.md", H1)],
+        previous={"SKILL.md": H1, "scripts/run.py": H1, "gone.md": H2},
+        replaces=3,
+    )
+    assert view["change"] == "update" and view["replaces_generation"] == 3
+    assert [(f["path"], f["change"]) for f in view["files"]] == [
+        ("SKILL.md", "unchanged"), ("scripts/run.py", "modified"), ("new.md", "new"),
+        ("gone.md", "removed"),
+    ]  # fmt: skip
+    assert view["files"][-1]["size"] is None
+
+
+def test_the_files_of_a_preview_are_cut_at_the_limit_even_with_removed_ones():
+    many = [file(f"f{n:03}.md", H1) for n in range(deployment.FILES_SHOWN + 5)]
+    view = preview_of(many, previous={"old.md": H2}, replaces=1)
+    assert len(view["files"]) == deployment.FILES_SHOWN and view["files_total"] == len(many)

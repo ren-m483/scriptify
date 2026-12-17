@@ -377,5 +377,5 @@ def test_authorize_checks_its_input(layout, vendor, capsys):
     assert authorize(capsys, layout, "nope", "analyze")[0] == 2
     assert authorize(capsys, layout, vendor, "analyze", "--plan-hash", "not-a-hash")[0] == 2
     assert authorize(capsys, layout, vendor, "analyze", "--candidate-hash", "sha256:zz")[0] == 2
-    bad_operation = ["authorize", vendor, "--operation", "rollback", *layout.args()]
+    bad_operation = ["authorize", vendor, "--operation", "schedule", *layout.args()]
     assert run_json(capsys, *bad_operation)[0] == 2

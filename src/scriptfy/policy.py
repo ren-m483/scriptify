@@ -32,10 +32,11 @@ REQUIRED_RIGHTS = {
     "convert": ("local_modify",),
     "validate": ("local_modify",),
     "deploy": ("local_modify",),
+    "rollback": (),  # only takes away what Scriptfy put there; the license is not in question
 }
 CONVERSION_OPERATIONS = frozenset({"convert", "validate", "deploy"})
 ALWAYS_APPROVED = frozenset(
-    {"plan", "convert", "validate", "deploy"}
+    {"plan", "convert", "validate", "deploy", "rollback"}
 )  # even for the user's own skills (design §15)
 PREVIEWED = ("analyze", "plan")
 NOT_COLLECTED = ["git_remote", "installed_plugin_metadata"]
@@ -354,6 +355,12 @@ PRODUCT = {
         "the validated candidate's files; the original skill is not written or changed, and "
         "nothing else is written outside Scriptfy's own state folder"
     ),
+    "rollback": (
+        "the folder of the derived skill that Scriptfy put in the test skill folder is taken "
+        "away, or the previous generation is put back in its place; edits found in it are saved "
+        "aside in Scriptfy's own state folder first, never deleted; the original skill is not "
+        "written or changed, and nothing else in the test skill folder is touched"
+    ),
 }
 DATA_HANDLING = {
     "analyze": (
@@ -378,5 +385,10 @@ DATA_HANDLING = {
         "the validated candidate's files are copied from Scriptfy's staging folder into the "
         "folder you name; nothing is run and nothing is sent anywhere. Once there, Claude Code "
         "may run its script on this computer, outside any container, when you use the skill"
+    ),
+    "rollback": (
+        "files of the derived skill are read from your disk to compare them with what Scriptfy "
+        "put there, and only names and hashes are shown; edits are copied to a quarantine "
+        "folder under Scriptfy's state folder; nothing is run and nothing is sent anywhere"
     ),
 }

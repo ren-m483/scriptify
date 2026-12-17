@@ -100,7 +100,7 @@ def test_convert_approvals_can_be_made_from_step_03_02(state):
     assert record["operation"] == "convert" and record["scope"] == "once"
 
 
-@pytest.mark.parametrize("operation", ["rollback", "benchmark", "all", ""])
+@pytest.mark.parametrize("operation", ["schedule", "benchmark", "all", ""])
 def test_approvals_for_operations_that_do_not_exist_yet_cannot_be_made(state, operation):
     with pytest.raises(ValueError, match="operation"):
         grant(state, operation=operation)
@@ -343,4 +343,58 @@ def test_using_up_a_deploy_approval_keeps_the_binding_apart_from_the_reference(s
     record = grant(state, operation="deploy", plan_hash=H1, candidate_hash=H2, binding_hash=H2)
     used = approvals.consume(state, lambda store: record["record_id"], now=NOW)
     assert used["kind"] == "consumption" and used["ref"] == record["record_id"]
+    assert approvals.read(state).status == "ok"
+
+
+# --- STEP 04-04: a rollback approval carries a binding hash too (AT-0404-09)
+
+
+def test_a_rollback_approval_holds_the_binding_hash_and_is_valid_in_the_ledger(state):
+    record = grant(state, operation="rollback", plan_hash=H1, candidate_hash=H2, binding_hash=H2)
+    assert record["ref"] == H2 and record["operation"] == "rollback" and record["scope"] == "once"
+    assert approvals.read(state).status == "ok"
+    assert approvals.BINDING_OPERATIONS == ("deploy", "rollback")
+
+
+def test_a_rollback_approval_needs_a_plan_a_candidate_and_a_binding(state):
+    for fields in (
+        {"plan_hash": None, "candidate_hash": H2, "binding_hash": H2},
+        {"plan_hash": H1, "candidate_hash": None, "binding_hash": H2},
+        {"plan_hash": H1, "candidate_hash": H2, "binding_hash": None},
+        {"plan_hash": H1, "candidate_hash": H2, "binding_hash": "nope"},
+    ):
+        with pytest.raises(ValueError, match="rollback|binding|hash"):
+            grant(state, operation="rollback", **fields)
+    assert not state.exists()
+
+
+def test_a_rollback_approval_lasts_at_most_24_hours_like_the_others(state):
+    with pytest.raises(ValueError, match="expires_at"):
+        grant(
+            state, operation="rollback", plan_hash=H1, candidate_hash=H2, binding_hash=H2,
+            expires_at=NOW + timedelta(hours=24, seconds=1),
+        )  # fmt: skip
+
+
+@pytest.mark.parametrize("ref", [None, "nope", "sha256:zz"])
+def test_a_ledger_whose_rollback_approval_has_no_valid_binding_is_not_trusted(state, ref):
+    grant(state, operation="rollback", plan_hash=H1, candidate_hash=H2, binding_hash=H2)
+    forge(state, 0, ref=ref)
+    assert approvals.read(state).status == "invalid"
+
+
+@pytest.mark.parametrize("missing", ["plan_hash", "candidate_hash"])
+def test_a_ledger_whose_rollback_approval_lacks_its_plan_or_candidate_is_not_trusted(
+    state, missing
+):
+    grant(state, operation="rollback", plan_hash=H1, candidate_hash=H2, binding_hash=H2)
+    forge(state, 0, **{missing: None})
+    assert approvals.read(state).status == "invalid"
+
+
+def test_using_up_a_rollback_approval_records_a_consumption_that_names_it(state):
+    record = grant(state, operation="rollback", plan_hash=H1, candidate_hash=H2, binding_hash=H2)
+    used = approvals.consume(state, lambda store: record["record_id"], now=NOW)
+    assert used["kind"] == "consumption" and used["operation"] == "rollback"
+    assert used["ref"] == record["record_id"]
     assert approvals.read(state).status == "ok"

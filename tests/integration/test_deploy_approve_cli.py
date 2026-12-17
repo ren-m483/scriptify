@@ -201,3 +201,35 @@ def test_the_name_taken_while_the_user_is_deciding_records_nothing(stage):
     )  # fmt: skip
     assert code == 6 and "changed while you were deciding" in err
     assert deploy_records(stage) == []
+
+
+# --- STEP 04-04: the dialog of an update says which generation it replaces
+
+
+def test_the_dialog_of_an_update_says_it_replaces_a_generation_and_keeps_it(capsys, stage):
+    from tests.integration.test_deploy_cli import approve as give
+    from tests.integration.test_deploy_cli import deploy as apply_it
+    from tests.integration.test_rollback_cli import next_candidate
+
+    first = make_ready(stage)
+    root = make_root(stage)
+    give(stage, root, first)
+    assert apply_it(capsys, stage, root)[0] == 0
+    second = next_candidate(stage, "second")
+    code, terminal, _, err = run_in_terminal(args(stage, root, second), ["deploy"])
+    assert code == 0, err
+    assert "replace generation 1" in terminal and "restored" in terminal
+    assert "all new" not in terminal
+
+
+def test_the_same_candidate_again_gets_no_approval_to_be_applied(capsys, stage):
+    from tests.integration.test_deploy_cli import approve as give
+    from tests.integration.test_deploy_cli import deploy as apply_it
+
+    first = make_ready(stage)
+    root = make_root(stage)
+    give(stage, root, first)
+    assert apply_it(capsys, stage, root)[0] == 0
+    code, _, _, err = run_in_terminal(args(stage, root, first), ["deploy"])
+    assert code == 3 and "already_applied" in err
+    assert len(deploy_records(stage)) == 1  # only the one that was given for the application

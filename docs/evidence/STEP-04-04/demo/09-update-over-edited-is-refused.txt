@@ -1,0 +1,8 @@
+$ scriptfy convert deploy personal:0d18a79b55c8/csv-sales-summary --frozen <tmp>/state/plans/plan-353bdf8cad594f70.json --cases-root <tmp>/cases-root --personal-root <tmp>/home/.claude/skills --project-root <tmp>/project --plugin-root <tmp>/plugins/example-plugin --state-dir <tmp>/state --target-root <tmp>/test-skill-root
+
+Scriptfy convert deploy
+
+Stopped (edited): the applied skill was edited by hand; Scriptfy does not write over edits (see the differences with `scriptfy rollback --preview`)
+Nothing was applied and no approval was used.
+
+[exit code 6]

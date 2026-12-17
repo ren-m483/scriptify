@@ -1,0 +1,8 @@
+.scriptfy-326251171e104f6d.old/
+.scriptfy-326251171e104f6d.old/SKILL.md
+.scriptfy-326251171e104f6d.old/input.schema.json
+.scriptfy-326251171e104f6d.old/output.schema.json
+.scriptfy-326251171e104f6d.old/result.schema.json
+.scriptfy-326251171e104f6d.old/scriptfy.manifest.json
+.scriptfy-326251171e104f6d.old/scripts/
+.scriptfy-326251171e104f6d.old/scripts/run.py
