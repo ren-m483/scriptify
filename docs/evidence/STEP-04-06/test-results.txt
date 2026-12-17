@@ -1,0 +1,25 @@
+STEP 04-06 (temporary) test results, 2026-12-18
+
+[Run]
+1. RED check (before implementation): tests/unit/test_candidate_inline.py -> 10 failed, 3 errors (no plan, no candidate yet).
+2. New tests after implementation:
+   - tests/unit/test_candidate_inline.py: 13 passed
+   - tests/integration/test_candidate_inline_docker.py (real Docker, no model): 11 passed
+     (7 cases in a container, inline result == result.json == expected, 4096/4097 byte boundary,
+      UTF-8 bytes vs characters, 300-region result, unreadable input)
+3. Mutation testing of the new logic (21 mutations of run.py limit/size counting/inline logic,
+   SKILL.md, output.schema.json, plan file, plan generator): first run 20 killed, 1 survived (D08:
+   size counted in characters not bytes = a test gap); a test was added; D08 then killed. 21/21 killed.
+4. Full suite: ~/.venvs/scriptfy/bin/python -m pytest -> 4183 passed in 836.14s, exit 0 (04-05: 4159; +24)
+5. ruff check: All checks passed. ruff format --check: 279 files already formatted.
+6. Fixtures: 105 files, FROZEN.sha256 check 0 failures.
+7. Design/plan hashes (16): 9aa727b1c6f16c33 / e191d59a589de861 (unchanged).
+8. `.claude` directories in the repo: 0. Containers left (docker ps -a): 0.
+9. src/ and design/plan/acceptance matrix/ADR 0003, 0006, 0009: no diff against HEAD.
+10. make_plan.py --check: the file on disk is exactly what the generator makes.
+
+[Not run]
+- Any Claude session (original or candidate), the 3-turn estimate, the -30% judgement.
+- plan freeze/approve (real), convert validate, convert benchmark, deploy, rollback.
+- A Bash-enabled original (ADR 0010 proposal 2): the isolating wrapper is not implemented.
+- ADR 0010 proposal 5-A (direct --csv argument): needs src/ changes; not built.

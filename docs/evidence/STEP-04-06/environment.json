@@ -1,0 +1,33 @@
+{
+ "step": "04-06 (temporary, ADR 0010)",
+ "date": "2026-12-18",
+ "os": {"name": "macOS", "version": "26.6.2", "arch": "x86_64"},
+ "python": {"version": "3.12.13", "venv": "~/.venvs/scriptfy"},
+ "tools": {"pytest": "9.2.0", "ruff": "0.17.7", "git": "2.50.1 (/usr/bin/git)"},
+ "runtime_dependencies": [
+  {"name": "PyYAML", "version": "6.0.5", "license": "MIT", "changed_in_this_step": false}
+ ],
+ "new_runtime_dependencies": "none",
+ "claude_code": {"used_in_this_step": false, "purpose": "none: this step runs no model session", "sessions": 0},
+ "spend_usd": 0.0,
+ "ai_called_by_scriptfy": false,
+ "docker": {
+  "used_in_this_step": "the candidate's 7 cases and the size-limit tests in a container (runner.execute), and the existing test suite",
+  "desktop": "4.102.0",
+  "engine": "29.10.1",
+  "images_pulled_in_this_step": 0,
+  "pruned_or_deleted_by_this_step": false,
+  "containers_left_after_the_step": 0
+ },
+ "candidate_executed": "only in the isolated container",
+ "candidate_executed_on_host": false,
+ "original_skill_executed": false,
+ "original_skill_changed": false,
+ "real_skill_folders_written": false,
+ "user_skills_settings_credentials_touched": false,
+ "fixtures_changed": false,
+ "src_changed": false,
+ "plan_frozen_or_approved": false,
+ "approvals_by_test_helper": "only inside tests (the freeze in the unit tests); no real approval was made or used",
+ "design_and_plan_hashes_16": ["9aa727b1c6f16c33", "e191d59a589de861"]
+}
