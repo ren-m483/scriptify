@@ -1,0 +1,63 @@
+$ scriptfy convert validate <skill> --frozen <plan> --cases-root <cases> --original-results <original-results.json>
+(exit code 4)
+
+Scriptfy convert validate
+
+Result: FAIL: the candidate is not validated
+Name:   csv-sales-summary-scriptfy
+Candidate: sha256:24abfe1f54be6aa676c58f5b1baaaf6d1274c6b674d6e5e581c3b5b343c39c75
+Run only inside a container (no network, read-only input, one output folder). host execution: no
+The one-time approval was used up.
+Original skill's recorded runs: 8 of 8 cases (claude-code 2.1.333, model sonnet, 2026-12-17T01:02:03Z)
+
+  CASE                               KIND         CANDIDATE  ORIGINAL  SAME
+  csv-01-normal                      normal       FAIL       pass      -
+  csv-02-header-only                 boundary     pass       pass      same
+  csv-03-quoted-unicode-ties         boundary     FAIL       pass      -
+  csv-04-missing-column              abnormal     pass       pass      same
+  csv-05-bad-quantity                abnormal     pass       pass      same
+  csv-06-independent-normal          independent  FAIL       pass      -
+  csv-07-independent-negative        independent  pass       pass      same
+  csv-08-independent-three-decimals  independent  pass       pass      same
+  csv-01-normal: [result_differs] the result differs: $.total_quantity: expected 21, got 27
+  csv-03-quoted-unicode-ties: [result_differs] the result differs: $.total_quantity: expected 7, got 11
+  csv-06-independent-normal: [result_differs] the result differs: $.total_quantity: expected 14, got 21
+
+Gates:
+  FAIL G01 every frozen case passes: 5 of 8 cases passed
+  FAIL G02 every critical requirement is covered and passes: 1 of 10 critical requirements pass; R01 fail; R02 fail; R03 fail; R04 fail; R05 fail; R06 fail; R07 fail; R08 fail; R10 fail
+  FAIL G03 the independent cases pass: 2 of 3 independent cases passed (at least 2 are required)
+  ok   G04 the comparison, schemas and cases did not change: unchanged
+  ok   G05 the original skill did not change: the original skill's content hash is the planned one, before and after
+  ok   G06 the candidate is the one that was sealed and approved: sealed, approved and run candidate hashes are equal
+  ok   G07 the static check has no finding: 0 static finding(s)
+  ok   G08 no external side effect and no limit stop: no case wrote anything but the result file or hit a limit
+  ok   G09 the original skill's recorded results are complete: the original skill's recorded results cover every case
+
+Critical requirements:
+  ID   RESULT  CASES  CHECKS             TITLE
+  R01  fail    2      -                  Required columns
+  R02  fail    4      -                  Blank records and numbering
+  R03  fail    4      -                  Validation and first failure
+  R04  fail    2      -                  Exact revenue
+  R05  fail    3      -                  Grouping by region
+  R06  fail    4      -                  Output shape
+  R07  fail    3      -                  Order of regions
+  R08  fail    1      -                  Quoted fields and extra columns
+  R09  pass    4      -                  Error output shape
+  R10  fail    0      K01:pass,K02:fail  Read-only, no network
+
+Ledger: 2 failed run(s) of this plan; 1 fix(es) left.
+
+Fix the candidate (its hash must change), seal it, approve it and validate again; 1 fix(es) left for this plan.
+
+A pass is not a finding that the candidate is correct for every input:
+  - The container shares the Docker VM's kernel: it is a strong boundary, not a perfect one (ADR 0002 section 7). Dangerous external code is not run even here.
+  - The size of /out is watched every 20 ms, so a fast writer can write more than the limit between two looks (measured about 330 MB/s: roughly 7 MB). Free space of 256 MiB is required to absorb that.
+  - The time limit counts from the start of `docker run`, so it includes the container's start (about 0.5 s).
+  - Only a candidate with no network, no external package and one file path as input is supported; anything else stops with exit code 8.
+  - A pass means the candidate gave the expected results on the frozen cases, not that it is correct for every input. The comparison with the original skill is STEP 04-01.
+  - The frozen expected results decide; the original skill's recorded output is shown beside the candidate's and never changes a verdict by itself.
+  - The original skill was run once per case, by a model: one run shows what happened, not how often it happens (STEP 04-02 measures repeated runs).
+  - The independent cases were seen by whoever wrote the candidate; they check the candidate on inputs the plan author hand-calculated, not on inputs nobody saw.
+  - VALIDATED is not READY: speed and token cost are not checked here.

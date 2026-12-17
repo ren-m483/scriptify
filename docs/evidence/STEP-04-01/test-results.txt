@@ -1,0 +1,73 @@
+# STEP 04-01 テスト結果（2026-12-17）
+
+実行場所: ~/Projects/Scriptfy、Python 3.12.13（~/.venvs/scriptfy）、macOS 26.6.2 x86_64、Docker Desktop 4.102.0 / Engine 29.10.1。終了コードは 1 つずつ確認した。
+
+## 1. 全テスト（Docker 実機のテストを含む）
+$ ~/.venvs/scriptfy/bin/python -m pytest -q -p no:cacheprovider
+.....................................................................    [100%]
+3165 passed in 397.57s (0:06:37)
+exit 0
+
+新規 176 件（2989 → 3165）: tests/unit/test_validation.py 97、test_validation_ledger.py 36、tests/integration/test_validate_cli.py 30、test_validate_docker.py 6（docker）、tests/security/test_validation_safety.py 4、test_isolated_run_gates.py +1、test_runner_safety.py の PURE に 2 モジュール（+2）。スキップ 0。
+
+## 2. lint とフォーマット
+$ ~/.venvs/scriptfy/bin/ruff check .
+All checks passed!
+$ ~/.venvs/scriptfy/bin/ruff format --check .
+198 files already formatted
+
+## 3. fixture の凍結（ADR 0002 §4）
+$ (cd tests/fixtures && shasum -a 256 -c FROZEN.sha256)
+105 件 OK
+0 件 NG
+
+## 4. 設計書・実装計画書のハッシュ（先頭 16 桁。変更なし）
+9aa727b1c6f16c33
+e191d59a589de861
+
+## 5. リポジトリ内の .claude ディレクトリ
+0 件
+
+## 6. RED の確認（実装の前のコミットに新しいテストだけを重ねて実行）
+git archive HEAD（b3684e6）を一時フォルダに展開し、新しいテストを重ねて PYTHONPATH をその src にして実行した。
+- tests/unit/test_validation.py、test_validation_ledger.py、tests/integration/test_validate_cli.py: 収集で失敗（ImportError: cannot import name 'validation' from 'scriptfy'）。3 errors
+- tests/security/test_validation_safety.py、test_isolated_run_gates.py、test_runner_safety.py: 7 failed, 24 passed（validation.py・validation_ledger.py がない、keep_result がない）
+
+## 7. ミューテーション（1 か所ずつ書き換えて、その箇所を試すテストを実行し、ファイルを戻す）
+- 検証モジュールと台帳（53 件）: 最初に 44 件を検出。生存 9 件のうち 8 件はテストを足して検出、1 件は同等（下の 2）。
+- CLI（15 件）: 13 件を検出（1 件は書き換え位置の指定の誤りで、直して再実行して検出）、1 件は同等。
+- 合計 68 件（有効 68）: 検出 66、残り 2 件は同等の変更（二重の防御。report.md §5）。
+
+### 最初の実行（mut41a）
+validation-1 total 53 killed 44 not killed: [(7, 'SURVIVED', 'bool(identity["candidate"])             and identity["candidate"][0] i', 27.9), (15, 'SURVIVED', 'failing = [name for name in linked if state.get(name) != "pass"]', 27.3), (17, 'SURVIVED', 'checks = {"K01": static_problems == 0, "K02": all_pass}', 29.2), (18, 'SURVIVED', '"pass" if checks.get(c["id"], False) else "fail"', 31.6), (22, 'SURVIVED', '        if "```" in inner:', 27.0), (27, 'SURVIVED', 'or len(runs) > MAX_RUNS:', 25.5), (28, 'SURVIVED', '    if len(raw) > MAX_ORIGINAL_BYTES:', 26.1), (37, 'SURVIVED', 'if state == "pass" and candidate is not None and judged["state"] != "m', 25.3), (52, 'SURVIVED', '        result["resu
+### CLI（mut41b）
+validation-cli total 15 killed 13 not killed: [(8, 'SURVIVED', '    state = judged["state"] if verdict == "pass" else None', 28.2), (13, 'BAD-PATTERN', '        original_hash=original["hash"]', 0)]
+### 生存への対応（mut41c: テストを足したあと）
+
+validation-rerun total 9 killed 9 not killed: []
+
+## 8. 元 Skill の実際の実行（利用者が承認した 8 回。モデルの費用 約 0.19 USD）
+csv-01-normal: exit 0, 12051 ms, cost 0.0252359
+csv-02-header-only: exit 0, 7983 ms, cost 0.0225422
+csv-03-quoted-unicode-ties: exit 0, 9139 ms, cost 0.0264003
+csv-04-missing-column: exit 0, 7877 ms, cost 0.022520500000000002
+csv-05-bad-quantity: exit 0, 7823 ms, cost 0.0227971
+csv-06-independent-normal: exit 0, 9368 ms, cost 0.025290800000000002
+csv-07-independent-negative: exit 0, 7698 ms, cost 0.0226988
+csv-08-independent-three-decimals: exit 0, 8002 ms, cost 0.0228617
+done: 8 runs, 0.190 USD
+exit 0
+
+## 9. Docker 実機での検証の実演（docs/evidence/STEP-04-01/demo/）
+01-pass-with-real-original-runs.txt: (exit code 0)
+02-without-the-original-runs-is-incomplete.txt: (exit code 4)
+03-wrong-sort-order-fails.txt: (exit code 4)
+04-second-wrong-candidate-fails.txt: (exit code 4)
+05-third-failure-stops-the-plan.txt: (exit code 4)
+06-a-fixed-candidate-after-the-stop-is-refused.txt: (exit code 4)
+
+## 10. 実行していない検査
+- AT-08-04・AT-08-05（file-inventory のケース）: 利用者の決定で 04-01 の範囲に入れない（report.md 決めたこと 9）。
+- 端末（pty）での承認の対話そのもの: 03-04 で試験済み。この STEP のテストと実演は、端末の承認を補助関数で記録した（利用者の承認ではない）。
+- 元 Skill の複数回の実行・トークンと時間の比較: 04-02。
+- Windows・Linux、別の Docker、別のモデル: 未検証。

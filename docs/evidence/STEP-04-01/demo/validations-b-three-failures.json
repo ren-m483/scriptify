@@ -1,0 +1,65 @@
+{
+ "schema_version": 1,
+ "records": [
+  {
+   "record_id": "8dd9f2cf1d404d12a6d067008e3f6acb",
+   "kind": "validation",
+   "created_at": "2026-12-17T04:00:18Z",
+   "prev": null,
+   "skill_id": "personal:718df9455de7/csv-sales-summary",
+   "plan_hash": "sha256:3baab748f0bfa8c7d27029df2804ba745b2cc2a2d4ba3fa466a6059bba942ccb",
+   "candidate_hash": "sha256:5f441ccfedcbc06e5ad0c4004e99d603c9727a4007e4952138a1e2c19ca59e95",
+   "verdict": "fail",
+   "gates_failed": [
+    "G01",
+    "G02",
+    "G03"
+   ],
+   "cases_passed": 6,
+   "cases_total": 8,
+   "original_hash": "sha256:4191960282c956fb34056f7fe944eb0ff5981e6f4b8b3df46541b6600df4a941",
+   "evaluation_hash": "sha256:227ffe5a08602c7355d02076e562347ad62fdc95da4003995c0bf33246716b26",
+   "hash": "sha256:95ead24e47f24d9711f385f5b3712c1c30807b667be8b2020804b574f32a7a9e"
+  },
+  {
+   "record_id": "43c6ddd946ed4d44a669c96ffe5dd6bf",
+   "kind": "validation",
+   "created_at": "2026-12-17T04:00:25Z",
+   "prev": "sha256:95ead24e47f24d9711f385f5b3712c1c30807b667be8b2020804b574f32a7a9e",
+   "skill_id": "personal:718df9455de7/csv-sales-summary",
+   "plan_hash": "sha256:3baab748f0bfa8c7d27029df2804ba745b2cc2a2d4ba3fa466a6059bba942ccb",
+   "candidate_hash": "sha256:24abfe1f54be6aa676c58f5b1baaaf6d1274c6b674d6e5e581c3b5b343c39c75",
+   "verdict": "fail",
+   "gates_failed": [
+    "G01",
+    "G02",
+    "G03"
+   ],
+   "cases_passed": 5,
+   "cases_total": 8,
+   "original_hash": "sha256:4191960282c956fb34056f7fe944eb0ff5981e6f4b8b3df46541b6600df4a941",
+   "evaluation_hash": "sha256:227ffe5a08602c7355d02076e562347ad62fdc95da4003995c0bf33246716b26",
+   "hash": "sha256:3085420b3828650f74ed91c099d6e23c527a3516e086c52fc443e9fab810c15d"
+  },
+  {
+   "record_id": "36c06302c8284e92ac35c05311a18ea4",
+   "kind": "validation",
+   "created_at": "2026-12-17T04:00:33Z",
+   "prev": "sha256:3085420b3828650f74ed91c099d6e23c527a3516e086c52fc443e9fab810c15d",
+   "skill_id": "personal:718df9455de7/csv-sales-summary",
+   "plan_hash": "sha256:3baab748f0bfa8c7d27029df2804ba745b2cc2a2d4ba3fa466a6059bba942ccb",
+   "candidate_hash": "sha256:c17d9c6bbc52c28cf8e51532b81524f600baf013e2b1d93ff2222767911b1a23",
+   "verdict": "fail",
+   "gates_failed": [
+    "G01",
+    "G02",
+    "G03"
+   ],
+   "cases_passed": 4,
+   "cases_total": 8,
+   "original_hash": "sha256:4191960282c956fb34056f7fe944eb0ff5981e6f4b8b3df46541b6600df4a941",
+   "evaluation_hash": "sha256:227ffe5a08602c7355d02076e562347ad62fdc95da4003995c0bf33246716b26",
+   "hash": "sha256:f5de9b54224d0cc0fa3bbff7aaa8737731a27615ae481706bd7d33bea5cf0ef3"
+  }
+ ]
+}

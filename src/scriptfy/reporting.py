@@ -845,9 +845,9 @@ def convert_env_table(result: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
-def convert_run_table(result: dict) -> str:
+def convert_run_table(result: dict, name: str = "run") -> str:
     """The table printed by ``scriptfy convert run``: the cases, K02, or why nothing was run."""
-    lines = ["Scriptfy convert run", ""]
+    lines = [f"Scriptfy convert {name}", ""]
     stopped = result.get("stopped")
     if stopped:
         lines += [
@@ -903,6 +903,106 @@ def convert_run_table(result: dict) -> str:
             lines.append(
                 f"  {escape(case['id'])}: standard error (untrusted): {escape(case['stderr'])}"
             )
+    lines += ["", "A pass is not a finding that the candidate is correct for every input:"]
+    lines += [f"  - {escape(item)}" for item in result["limits"]]
+    return "\n".join(lines) + "\n"
+
+
+_VERDICTS = {
+    "pass": "PASS: the candidate is VALIDATED (not READY: the performance check, STEP 04-02, "
+    "is still to do)",
+    "fail": "FAIL: the candidate is not validated",
+    "incomplete": "INCOMPLETE: the candidate is not validated, and not found wrong",
+}
+_CASE_WORD = {"pass": "pass", "fail": "FAIL", "not_run": "not run"}
+_ORIGINAL_WORD = {"pass": "pass", "fail": "differs", "missing": "-"}
+
+
+def _same_word(value) -> str:
+    return "-" if value is None else ("same" if value else "DIFFERENT")
+
+
+def convert_validate_table(result: dict) -> str:
+    """The table printed by ``scriptfy convert validate``: the verdict, cases, gates, coverage."""
+    if result.get("stopped"):
+        return convert_run_table(result, "validate")
+    lines = ["Scriptfy convert validate", ""]
+    verdict = result["verdict"]
+    lines.append(f"Result: {_VERDICTS[verdict]}")
+    if result["changed"]:
+        lines.append("Something that must not move changed during the run (exit code 6).")
+    lines += [
+        f"Name:   {escape(result['alias'])}",
+        f"Candidate: {result['candidate_hash']}",
+        "Run only inside a container (no network, read-only input, one output folder). "
+        "host execution: no",
+        "The one-time approval was used up.",
+    ]
+    original = result["original"]
+    if original["usable"]:
+        meta = original["meta"]
+        total = result["summary"]["cases_total"]
+        have = total - result["summary"]["original_cases_missing"]
+        lines.append(
+            f"Original skill's recorded runs: {have} of {total} cases ({escape(meta['tool'])}, "
+            f"model {escape(meta['model'])}, {escape(meta['executed_at'])})"
+        )
+    else:
+        lines.append(
+            "Original skill's recorded runs: not usable: "
+            + escape("; ".join(original["problems"][:2]))
+        )
+    lines.append("")
+    rows = [["CASE", "KIND", "CANDIDATE", "ORIGINAL", "SAME"]]
+    for row in result["rows"]:
+        rows.append(
+            [
+                escape(row["id"]),
+                "independent" if row["independent"] else row["category"],
+                _CASE_WORD[row["candidate"]],
+                _ORIGINAL_WORD[row["original"]],
+                _same_word(row["equivalent"]),
+            ]
+        )
+    lines += _columns(rows)
+    for row in result["rows"]:
+        for failure in row["failures"]:
+            lines.append(
+                f"  {escape(row['id'])}: [{escape(failure['code'])}] {escape(failure['message'])}"
+            )
+        for failure in row["original_failures"]:
+            lines.append(
+                f"  {escape(row['id'])}: original [{escape(failure['code'])}] "
+                f"{escape(failure['message'])} (untrusted)"
+            )
+    lines += ["", "Gates:"]
+    lines += [
+        f"  {'ok  ' if g['passed'] else 'FAIL'} {g['id']} {escape(g['title'])}: "
+        f"{escape(g['detail'])}"
+        for g in result["gates"]
+    ]
+    lines += ["", "Critical requirements:"]
+    rows = [["ID", "RESULT", "CASES", "CHECKS", "TITLE"]]
+    for item in result["requirements"]:
+        if not item["critical"]:
+            continue
+        rows.append(
+            [
+                item["id"],
+                item["result"],
+                str(len(item["cases"])),
+                ",".join(f"{c['id']}:{c['result']}" for c in item["checks"]) or "-",
+                escape(item["title"]),
+            ]
+        )
+    lines += _columns(rows)
+    ledger = result["ledger"]
+    lines += [
+        "",
+        f"Ledger: {ledger['fails']} failed run(s) of this plan; "
+        + ("stopped." if ledger["stopped"] else f"{ledger['retries_left']} fix(es) left."),
+    ]
+    lines += [""] + [escape(step) for step in result.get("next_steps", [])]
     lines += ["", "A pass is not a finding that the candidate is correct for every input:"]
     lines += [f"  - {escape(item)}" for item in result["limits"]]
     return "\n".join(lines) + "\n"

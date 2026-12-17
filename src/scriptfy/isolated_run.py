@@ -101,18 +101,33 @@ def _stderr_text(raw: bytes) -> str:
     return text if len(text) <= STDERR_SHOWN else text[:STDERR_SHOWN] + "..."
 
 
+def _result_value(document: dict, run: dict):
+    """The candidate's result file as strict JSON, or ``None`` if it wrote none or a bad one."""
+    raw = run["out_files"].get(document["contract"]["output"]["result"]["path"])
+    if raw is None:
+        return None
+    try:
+        return casecheck.parse(raw)
+    except (ValueError, RecursionError):
+        return None
+
+
 def run_one(
     document: dict, case: dict, files: dict[str, bytes], command: list[str], *,
-    base_dir, env, limits: runner.Limits,
+    base_dir, env, limits: runner.Limits, keep_result: bool = False,
 ) -> dict:  # fmt: skip
-    """One case: run it in a container and judge it. The result is small and safe to print."""
+    """One case: run it in a container and judge it. The result is small and safe to print.
+
+    With ``keep_result`` the parsed result file is kept as ``result_value`` (for the regression
+    comparison of STEP 04-01); it is never printed as it is.
+    """
     _, request = casecheck.request_for(document, case["input_name"])
     run = runner.execute(
         files, command, {case["input_name"]: case["input"], casecheck.INPUT_NAME: request},
         base_dir=base_dir, limits=limits, env=env,
     )  # fmt: skip
     failures = casecheck.judge(document, case["expected"], run)
-    return {
+    result = {
         "id": case["id"],
         "independent": case["independent"],
         "category": case["category"],
@@ -131,11 +146,14 @@ def run_one(
         "out_peak_bytes": run["out_peak_bytes"],
         "infra_error": run["infra_error"],
     }
+    if keep_result:
+        result["result_value"] = _result_value(document, run)
+    return result
 
 
 def run_all(
     record: dict, cases: list[dict], files: dict[str, bytes], manifest: dict, *,
-    base_dir, env, limits: runner.Limits | None = None,
+    base_dir, env, limits: runner.Limits | None = None, keep_result: bool = False,
 ) -> list[dict]:  # fmt: skip
     """Every case, in order. The run stops at the first one that could not be run at all."""
     document = record["plan"]
@@ -146,7 +164,10 @@ def run_all(
     )
     results = []
     for case in cases:
-        result = run_one(document, case, files, command, base_dir=base_dir, env=env, limits=limits)
+        result = run_one(
+            document, case, files, command, base_dir=base_dir, env=env, limits=limits,
+            keep_result=keep_result,
+        )  # fmt: skip
         results.append(result)
         if result["not_run"]:
             break

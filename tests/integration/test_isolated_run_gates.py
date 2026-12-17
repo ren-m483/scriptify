@@ -69,3 +69,39 @@ def test_k02_is_not_a_pass_when_there_are_more_results_than_frozen_cases():
     ok = {"passed": True, "not_run": False}
     bad = {"passed": False, "not_run": False}
     assert isolated_run.summary([ok] * 8 + [bad], 8)["result"] == "fail"
+
+
+# --- STEP 04-01: the candidate's result is kept only when asked for
+
+
+def test_run_one_keeps_the_parsed_result_only_when_asked(sealed, monkeypatch):
+    import json
+
+    from scriptfy import casecheck, runner
+    from tests.unit.test_casecheck import OK, run_of
+
+    stage, record, report = sealed
+    _, manifest = isolated_run.read_candidate(stage.folder, report)
+    case = {
+        "id": "x", "independent": False, "category": "normal", "input_name": "input.csv",
+        "input": b"", "expected": OK,
+    }  # fmt: skip
+    monkeypatch.setattr(runner, "execute", lambda *a, **k: run_of(OK))
+    command = ["python3", "x"]
+    kept = isolated_run.run_one(
+        record["plan"], case, {}, command, base_dir=None, env={}, limits=runner.LIMITS,
+        keep_result=True,
+    )  # fmt: skip
+    plain = isolated_run.run_one(
+        record["plan"], case, {}, command, base_dir=None, env={}, limits=runner.LIMITS
+    )  # fmt: skip
+    assert kept["result_value"] == OK and kept["passed"] is True
+    assert "result_value" not in plain
+    broken = run_of(OK, out_files={"result.json": b"{not json"})
+    monkeypatch.setattr(runner, "execute", lambda *a, **k: broken)
+    bad = isolated_run.run_one(
+        record["plan"], case, {}, command, base_dir=None, env={}, limits=runner.LIMITS,
+        keep_result=True,
+    )  # fmt: skip
+    assert bad["result_value"] is None and bad["passed"] is False
+    assert json.loads(json.dumps(kept))["result_value"] == OK and casecheck.parse(b"{}") == {}

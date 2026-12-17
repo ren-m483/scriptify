@@ -1,0 +1,62 @@
+{
+ "step": "04-01",
+ "date": "2026-12-17",
+ "os": {"name": "macOS", "version": "26.6.2", "arch": "x86_64"},
+ "python": {"version": "3.12.13", "venv": "~/.venvs/scriptfy"},
+ "tools": {"pytest": "9.2.0", "ruff": "0.17.7", "git": "2.50.1 (/usr/bin/git)"},
+ "runtime_dependencies": [
+  {"name": "PyYAML", "version": "6.0.5", "license": "MIT", "changed_in_this_step": false}
+ ],
+ "new_runtime_dependencies": "none",
+ "claude_code": {
+  "used_in_this_step": true,
+  "version": "2.1.333",
+  "purpose": "one run of the ORIGINAL csv-sales-summary skill per frozen case (8 runs), approved by the user on 2026-12-17",
+  "model": "claude-sonnet-5-5 (--model sonnet)",
+  "how": "claude -p, --no-session-persistence, --tools Read, --allowedTools Read(<one input file>), --permission-mode dontAsk, --disable-slash-commands, --strict-mcp-config, --max-turns 6, --max-budget-usd 0.5; in an empty temporary folder outside the repository and every skills folder; the original SKILL.md was given as text (not installed)",
+  "runs": 8,
+  "failed_runs": 0,
+  "permission_denials": 0,
+  "spent_usd": 0.1903473,
+  "budget_usd_approved": 2.0,
+  "tokens_total": {"input_tokens": 32, "output_tokens": 1850, "cache_creation_input_tokens": 41288, "cache_read_input_tokens": 66313},
+  "duration_ms_total": 55696,
+  "script": "docs/evidence/STEP-04-01/run_original.py",
+  "recorded": "docs/evidence/STEP-04-01/original-runs.json (no paths, no session ids)"
+ },
+ "ai_called_by_scriptfy": false,
+ "docker": {
+  "used_in_this_step": true,
+  "desktop": "4.102.0",
+  "engine": "29.10.1",
+  "image": "python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016",
+  "images_pulled_in_this_step": 0,
+  "pruned_or_deleted_by_this_step": false,
+  "run_options": "unchanged from STEP 03-04"
+ },
+ "original_skill_executed": "yes, 8 times with Claude Code (one per frozen case), as approved; never installed, never modified",
+ "original_skill_changed": false,
+ "candidate_executed": "only inside containers (tests, demo); never on the host",
+ "candidate_executed_on_host": false,
+ "candidate_imported_or_evaluated_on_host": false,
+ "approval_given_by_a_person_at_a_terminal_in_this_step": false,
+ "approvals_recorded_by_test_helpers": "the validate approvals in tests and in the demo",
+ "repository": "~/Projects/Scriptfy (outside iCloud, D-11)",
+ "design_documents_sha256_prefix": {
+  "docs/01_Scriptfy_設計書.md": "9aa727b1c6f16c33",
+  "docs/02_Scriptfy_実装計画書.md": "e191d59a589de861"
+ },
+ "fixtures": {"files_frozen": 105, "unchanged": true},
+ "modules": {
+  "lines": {"validation.py": 494, "validation_ledger.py": 188, "isolated_run.py": 195}
+ },
+ "tests": {
+  "total": 3165,
+  "new": 176,
+  "docker_marked": 92,
+  "skipped": 0,
+  "passed": 3165,
+  "mutations": {"total": 68, "killed_first": 57, "killed_final": 66, "equivalent": 2}
+ },
+ "demo": {"layout": "a temporary folder (tempfile.mkdtemp); a folder under /private/tmp/... is not shared with Docker Desktop and was refused as BLOCKED (environment_blocked)", "real_user_skills_read": false}
+}

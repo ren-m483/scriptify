@@ -15,7 +15,7 @@ from tests.conftest import REPO_ROOT
 
 SRC = REPO_ROOT / "src" / "scriptfy"
 RUNNER = SRC / "runner.py"
-PURE = ("schema.py", "casecheck.py", "isolated_run.py")
+PURE = ("schema.py", "casecheck.py", "isolated_run.py", "validation.py", "validation_ledger.py")
 BANNED_CALLS = {"eval", "exec", "compile", "__import__", "breakpoint", "input"}
 BANNED_NAMES = {
     "importlib", "runpy", "pty", "ctypes", "multiprocessing", "socket", "pickle", "marshal",

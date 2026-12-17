@@ -1,0 +1,9 @@
+$ scriptfy convert validate <skill> --frozen <plan> --cases-root <cases> --original-results <original-results.json>
+(exit code 4)
+
+Scriptfy convert validate
+
+Stopped (retries_exhausted): this plan has failed validation 3 times (the first run and two fixes); the work stops here and goes back to you
+Nothing was run on this computer and the approval was not used.
+
+The work stops here: this plan has failed validation 3 times. Report it to the user; only a new plan starts again.

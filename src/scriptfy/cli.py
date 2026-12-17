@@ -50,6 +50,8 @@ from scriptfy import (
     reporting,
     runner,
     staging,
+    validation,
+    validation_ledger,
 )
 
 EXIT_OK = 0
@@ -388,6 +390,26 @@ def build_parser() -> argparse.ArgumentParser:
             "ready or failed a case, 5 no isolated environment, 6 something changed, 7 a run "
             "could not be made, 8 not supported."
         ),
+    )
+    validate = conv_commands.add_parser(
+        "validate",
+        parents=[target, cases, roots, state],
+        help="run the sealed candidate on the plan's cases and judge it against the originals",
+        description=(
+            "Run the sealed candidate once on each frozen case in a container, like `run`, then "
+            "judge it: every case and critical requirement must pass against the frozen expected "
+            "results, and the original skill's recorded output (--original-results) is compared "
+            "beside it. Needs your `validate` approval for this exact candidate. A pass is "
+            "VALIDATED, never READY. After a failure the candidate may be fixed and run again "
+            "twice; then the work stops. Exit codes: 0 validated, 3 refused, 4 failed, "
+            "incomplete or stopped, 5 no isolated environment, 6 something changed, 7 a run "
+            "could not be made, 8 not supported."
+        ),
+    )
+    validate.add_argument(
+        "--original-results",
+        metavar="FILE",
+        help="the original skill's recorded outputs for the cases (docs/specs/validation.md)",
     )
     commands.add_parser(
         "status",
@@ -1229,9 +1251,11 @@ def run_convert_env(args: argparse.Namespace) -> int:
     return EXIT_OK if found["ready"] else EXIT_STORE
 
 
-def _stop(args, record: dict, code: str, message: str, exit_code: int, **more) -> int:
+def _stop(
+    args, record: dict, code: str, message: str, exit_code: int, *, command="run", **more
+) -> int:
     body = {
-        "command": "run",
+        "command": command,
         "stopped": {"code": code, "message": message},
         "plan_hash": record["plan_hash"],
         "approval": {"consumed": False},
@@ -1239,19 +1263,22 @@ def _stop(args, record: dict, code: str, message: str, exit_code: int, **more) -
         "host_execution": False,
         "next_steps": [],
     } | more
-    text = _convert_text(args, body, reporting.convert_run_table)
+    table = (
+        reporting.convert_validate_table if command == "validate" else reporting.convert_run_table
+    )
+    text = _convert_text(args, body, table)
     if not _fits(text):
-        return _too_large("convert run", "the answer is larger than 16 KiB.")
+        return _too_large(f"convert {command}", "the answer is larger than 16 KiB.")
     sys.stdout.write(text)
     return exit_code
 
 
-def _validate_steps(args, record: dict, candidate: str) -> list[str]:
+def _validate_steps(args, record: dict, candidate: str, command: str = "run") -> list[str]:
     return [
         "Next, at your own terminal (it cannot be piped or scripted):",
         f"  scriptfy approve {args.skill_id} --operation validate --plan <the plan.json> "
         f"--candidate-hash {candidate}",
-        "then run `convert run` again.",
+        f"then run `convert {command}` again.",
     ]
 
 
@@ -1270,16 +1297,25 @@ def _run_report(args, body: dict) -> str | None:
     return None
 
 
-def run_convert_run(args: argparse.Namespace, loaded) -> int:  # noqa: PLR0911, PLR0912
+def _run_context(args: argparse.Namespace, loaded, command: str, ledger_gate=None):  # noqa: PLR0911
+    """Every gate of a container run, up to and including the environment check.
+
+    Returns the exit code of a command that was stopped (its answer is already printed), or a
+    dict of what the run needs. The approval has not been used yet. ``ledger_gate(candidate)``
+    may stop the command before the approval is even looked at (STEP 04-01: a stopped plan).
+    """
     record, report, state_dir, skill = loaded
     document, digest = record["plan"], record["plan_hash"]
     reasons = casecheck.unsupported(document)
     if reasons:
-        return _stop(args, record, "plan_unsupported", "; ".join(reasons[:3]), EXIT_UNSUPPORTED)
+        return _stop(
+            args, record, "plan_unsupported", "; ".join(reasons[:3]), EXIT_UNSUPPORTED,
+            command=command,
+        )  # fmt: skip
     folder = staging.staging_dir(state_dir, digest, document["deploy"]["alias"])
     if not folder.is_dir() or folder.is_symlink():
         print(
-            "scriptfy convert run: error: there is no staging folder for this plan; "
+            f"scriptfy convert {command}: error: there is no staging folder for this plan; "
             "run `scriptfy convert prepare` first.",
             file=sys.stderr,
         )
@@ -1292,10 +1328,14 @@ def run_convert_run(args: argparse.Namespace, loaded) -> int:  # noqa: PLR0911, 
             else "the candidate is not sealed"
         )
         return _stop(
-            args, record, "candidate_not_ready", why, EXIT_FAILED,
+            args, record, "candidate_not_ready", why, EXIT_FAILED, command=command,
             next_steps=["Run `scriptfy convert check`, fix what it lists, then `convert seal`."],
         )  # fmt: skip
     candidate = inspected["candidate_hash"]
+    if ledger_gate is not None:
+        stopped = ledger_gate(candidate)
+        if stopped is not None:
+            return stopped
     now = datetime.now(UTC)
     declared, given = declarations.read(state_dir), approvals.read(state_dir)
     (rec,) = policy.build(report, declared, given, now, {args.skill_id})["skills"]
@@ -1305,8 +1345,8 @@ def run_convert_run(args: argparse.Namespace, loaded) -> int:  # noqa: PLR0911, 
     if not decision["allowed"]:
         return _stop(
             args, record, decision["reason"], policy.REFUSALS[decision["reason"]], EXIT_REFUSED,
-            candidate_hash=candidate,
-            next_steps=_validate_steps(args, record, candidate)
+            command=command, candidate_hash=candidate,
+            next_steps=_validate_steps(args, record, candidate, command)
             if decision["reason"] in _VALIDATE_FIXES
             else [],
         )  # fmt: skip
@@ -1314,7 +1354,9 @@ def run_convert_run(args: argparse.Namespace, loaded) -> int:  # noqa: PLR0911, 
         files, manifest = isolated_run.read_candidate(folder, inspected)
         cases = isolated_run.load_cases(record, args.cases_root)
     except isolated_run.CandidateError as exc:
-        return _stop(args, record, "changed", f"{exc}; nothing was run", EXIT_CHANGED)
+        return _stop(
+            args, record, "changed", f"{exc}; nothing was run", EXIT_CHANGED, command=command
+        )
     env = runner.docker_env()
     runs = state_dir / "runs"
     runner.cleanup_stale(env)
@@ -1322,28 +1364,54 @@ def run_convert_run(args: argparse.Namespace, loaded) -> int:  # noqa: PLR0911, 
     if not found["ready"]:
         return _stop(
             args, record, "environment_blocked", "; ".join(found["blocked"]), EXIT_STORE,
-            environment=found,
+            command=command, environment=found,
             next_steps=["Run `scriptfy convert env`; Scriptfy never starts Docker for you."],
         )  # fmt: skip
-    try:  # the approval is used up only now: the environment and the candidate are ready
+    return {
+        "record": record, "document": document, "digest": digest, "state_dir": state_dir,
+        "skill": skill, "folder": folder, "inspected": inspected, "candidate": candidate,
+        "files": files, "manifest": manifest, "cases": cases, "env": env, "runs": runs,
+        "found": found, "rec": rec, "now": now,
+    }  # fmt: skip
+
+
+def _use_approval(args: argparse.Namespace, ctx: dict, command: str) -> int | None:
+    """Use up the one-time approval; the exit code of a command that must stop, or ``None``."""
+    try:  # used only now: the environment and the candidate are ready
         outcome = policy.consume(
-            state_dir, rec, "validate", now, plan_hash=digest, candidate_hash=candidate
-        )
+            ctx["state_dir"], ctx["rec"], "validate", ctx["now"],
+            plan_hash=ctx["digest"], candidate_hash=ctx["candidate"],
+        )  # fmt: skip
     except approvals.StoreError as exc:
         print(
-            f"scriptfy convert run: error: the approval could not be used up ({exc.reason}).",
+            f"scriptfy convert {command}: error: the approval could not be used up ({exc.reason}).",
             file=sys.stderr,
         )
         return EXIT_STORE
     if not outcome["allowed"] or not outcome["consumed"]:
         reason = outcome["reason"] if not outcome["allowed"] else "approval_used"
-        return _stop(args, record, reason, policy.REFUSALS[reason], EXIT_REFUSED)
-    results = isolated_run.run_all(record, cases, files, manifest, base_dir=runs, env=env)
+        return _stop(
+            args, ctx["record"], reason, policy.REFUSALS[reason], EXIT_REFUSED, command=command
+        )
+    return None
+
+
+def run_convert_run(args: argparse.Namespace, loaded) -> int:
+    ctx = _run_context(args, loaded, "run")
+    if isinstance(ctx, int):
+        return ctx
+    stopped = _use_approval(args, ctx, "run")
+    if stopped is not None:
+        return stopped
+    record, document, cases = ctx["record"], ctx["document"], ctx["cases"]
+    results = isolated_run.run_all(
+        record, cases, ctx["files"], ctx["manifest"], base_dir=ctx["runs"], env=ctx["env"]
+    )
     k02 = isolated_run.summary(results, len(cases))
     body = {
         "command": "run",
-        "plan_hash": digest,
-        "candidate_hash": candidate,
+        "plan_hash": ctx["digest"],
+        "candidate_hash": ctx["candidate"],
         "alias": document["deploy"]["alias"],
         "approval": {"consumed": True},
         "cases": results,
@@ -1351,7 +1419,7 @@ def run_convert_run(args: argparse.Namespace, loaded) -> int:  # noqa: PLR0911, 
         "passed": k02["result"] == "pass",
         "executed": True,
         "host_execution": False,
-        "environment": {"image": runner.IMAGE, "docker": found["docker"]},
+        "environment": {"image": runner.IMAGE, "docker": ctx["found"]["docker"]},
         "limits": list(runner.LIMITS_TEXT),
     }
     text = _run_report(args, body)
@@ -1361,6 +1429,197 @@ def run_convert_run(args: argparse.Namespace, loaded) -> int:  # noqa: PLR0911, 
     if k02["result"] == "pass":
         return EXIT_OK
     return EXIT_RUN_FAILED if k02["result"] == "not_run" else EXIT_FAILED
+
+
+# --- validate (STEP 04-01)
+
+
+def _read_original_results(path: str | None) -> bytes | None | int:
+    """The bytes of the original skill's recorded results, ``None`` if none was named, or the
+    exit code of a path that cannot be read (nothing has been done by then)."""
+    if path is None:
+        return None
+    try:
+        return plan.read_bytes(path, validation.MAX_ORIGINAL_BYTES)
+    except plan.PlanError as exc:
+        print(
+            f"scriptfy convert validate: error: --original-results: {Path(path).name}: {exc}",
+            file=sys.stderr,
+        )
+        return EXIT_INPUT_ERROR
+
+
+def _after_run(args: argparse.Namespace, ctx: dict) -> dict:
+    """What must not have moved during the run, looked at again from the start."""
+    record, folder = ctx["record"], ctx["folder"]
+    before = plan.evaluation(record["plan"])
+    after_evaluation = None
+    try:
+        again = plan.read_frozen(args.frozen)
+        if not plan.verify(again, args.cases_root, Path(args.frozen).name):
+            after_evaluation = plan.evaluation(again["plan"])
+    except plan.PlanError:
+        pass
+    after_source, after_candidate, files = None, None, ctx["skill"]["files"] or []
+    report, _ = _scan_for(args, "convert validate")
+    if report is not None:
+        now = next((s for s in report["skills"] if s["skill_id"] == args.skill_id), None)
+        if now is not None:
+            after_source, files = now["content_hash"], now["files"] or []
+    again_candidate = staging.inspect(folder, record, files)
+    if again_candidate["sealed"] and not again_candidate["problems_total"]:
+        after_candidate = again_candidate["candidate_hash"]
+    return {
+        "evaluation": [before, after_evaluation],
+        "source": [ctx["skill"]["content_hash"], after_source],
+        "candidate": [ctx["candidate"], after_candidate],
+    }
+
+
+def _validated_report(args, body: dict) -> str | None:
+    """The text of a validation, dropping the least useful details until it fits 16 KiB."""
+    for drop in (None, "original_failures", "failures"):
+        if drop:
+            for row in body["rows"]:
+                row[drop] = row[drop][:1] if drop == "failures" else []
+        text = _convert_text(args, body, reporting.convert_validate_table)
+        if _fits(text):
+            return text
+    return None
+
+
+def _validate_next_steps(verdict: str, ledger: dict, original: dict) -> list[str]:
+    if verdict == "pass":
+        return [
+            "The candidate is VALIDATED for this plan. It is not READY: the performance check "
+            "(STEP 04-02) comes next, and nothing was applied to any skill."
+        ]
+    if verdict == "incomplete":
+        if not original["usable"]:
+            return [
+                "Record the original skill's output for each frozen case (see "
+                "docs/specs/validation.md), then validate again with --original-results.",
+                "The candidate itself was not found wrong; a new `validate` approval is needed.",
+            ]
+        return ["The run could not be completed; fix the cause and validate again."]
+    if ledger["stopped"]:
+        return [
+            "The work stops here: this plan has failed validation 3 times. Report it to the "
+            "user; only a new plan starts again."
+        ]
+    return [
+        f"Fix the candidate (its hash must change), seal it, approve it and validate again; "
+        f"{ledger['retries_left']} fix(es) left for this plan."
+    ]
+
+
+def run_convert_validate(args: argparse.Namespace, loaded) -> int:  # noqa: PLR0911, PLR0912
+    record, _, state_dir, _ = loaded
+    digest = record["plan_hash"]
+    raw = _read_original_results(args.original_results)
+    if isinstance(raw, int):
+        return raw
+    store = validation_ledger.read(state_dir)
+    if store.status not in declarations.TRUSTED:
+        print(
+            f"scriptfy convert validate: error: validations.json cannot be trusted "
+            f"({store.reason or store.status}); nothing was run and no approval was used. "
+            "Validate again once the ledger is restored.",
+            file=sys.stderr,
+        )
+        return EXIT_CHANGED
+    standing = validation_ledger.standing(store.records, args.skill_id, digest)
+
+    def ledger_gate(candidate: str) -> int | None:
+        reason = validation_ledger.refusal(standing, candidate)
+        if reason is None:
+            return None
+        return _stop(
+            args, record, reason, validation_ledger.MESSAGES[reason], EXIT_FAILED,
+            command="validate", candidate_hash=candidate,
+            ledger={k: standing[k] for k in ("fails", "retries_left", "stopped")},
+            next_steps=_validate_next_steps(
+                "fail", {"stopped": standing["stopped"], "retries_left": standing["retries_left"]},
+                {"usable": True},
+            ),
+        )  # fmt: skip
+
+    ctx = _run_context(args, loaded, "validate", ledger_gate)
+    if isinstance(ctx, int):
+        return ctx
+    stopped = _use_approval(args, ctx, "validate")
+    if stopped is not None:
+        return stopped
+    document, cases = ctx["document"], ctx["cases"]
+    results = isolated_run.run_all(
+        record, cases, ctx["files"], ctx["manifest"], base_dir=ctx["runs"], env=ctx["env"],
+        keep_result=True,
+    )  # fmt: skip
+    original = (
+        validation.no_original("no original-results file was given (--original-results)")
+        if raw is None
+        else validation.read_original(raw, record, cases)
+    )
+    judged = validation.evaluate(
+        document, cases, results, original, _after_run(args, ctx),
+        ctx["inspected"]["problems_total"],
+    )  # fmt: skip
+    not_run = any(r["not_run"] for r in results) or len(results) != len(cases)
+    verdict = "incomplete" if not_run and not judged["changed"] else judged["verdict"]
+    failed = [g["id"] for g in judged["gates"] if not g["passed"]]
+    try:
+        written = validation_ledger.record(
+            state_dir, skill_id=args.skill_id, plan_hash=digest, candidate_hash=ctx["candidate"],
+            verdict=verdict, gates_failed=failed, cases_passed=judged["summary"]["cases_passed"],
+            cases_total=judged["summary"]["cases_total"], original_hash=original["hash"],
+            evaluation_hash=plan.hash_json(plan.evaluation(document)),
+        )  # fmt: skip
+    except (declarations.StoreError, validation_ledger.Refused, ValueError) as exc:
+        print(
+            "scriptfy convert validate: error: the result could not be recorded "
+            f"({getattr(exc, 'reason', exc)}); it is not a validation.",
+            file=sys.stderr,
+        )
+        return EXIT_STORE
+    standing_now = validation_ledger.standing([*store.records, written], args.skill_id, digest)
+    ledger = {
+        "recorded": True,
+        "record_id": written["record_id"],
+        **{k: standing_now[k] for k in ("fails", "retries_left", "stopped")},
+    }
+    state = judged["state"] if verdict == "pass" else None
+    body = {
+        "command": "validate",
+        "plan_hash": digest,
+        "candidate_hash": ctx["candidate"],
+        "alias": document["deploy"]["alias"],
+        "approval": {"consumed": True},
+        "verdict": verdict,
+        "state": state,
+        "changed": judged["changed"],
+        "gates": judged["gates"],
+        "rows": judged["rows"],
+        "requirements": judged["requirements"],
+        "summary": judged["summary"],
+        "original": {k: original[k] for k in ("usable", "problems", "hash", "meta")},
+        "k02": isolated_run.summary(results, len(cases)),
+        "ledger": ledger,
+        "executed": True,
+        "host_execution": False,
+        "environment": {"image": runner.IMAGE, "docker": ctx["found"]["docker"]},
+        "limits": [t for t in runner.LIMITS_TEXT if "is STEP 04-01" not in t]
+        + list(validation.LIMITS_TEXT),
+        "next_steps": _validate_next_steps(verdict, ledger, original),
+    }
+    text = _validated_report(args, body)
+    if text is None:
+        return _too_large("convert validate", "the answer is larger than 16 KiB.")
+    sys.stdout.write(text)
+    if verdict == "pass":
+        return EXIT_OK
+    if judged["changed"]:
+        return EXIT_CHANGED
+    return EXIT_RUN_FAILED if not_run else EXIT_FAILED
 
 
 _VALIDATE_FIXES = frozenset(
@@ -1379,4 +1638,6 @@ def run_convert(args: argparse.Namespace) -> int:
         return run_convert_prepare(args, loaded)
     if args.convert_command == "run":
         return run_convert_run(args, loaded)
+    if args.convert_command == "validate":
+        return run_convert_validate(args, loaded)
     return run_convert_check(args, loaded, args.convert_command == "seal")

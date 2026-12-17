@@ -1,0 +1,39 @@
+{
+ "schema_version": 1,
+ "records": [
+  {
+   "record_id": "f1459fbcfc0641218eaac10427f4bb05",
+   "kind": "validation",
+   "created_at": "2026-12-17T04:00:04Z",
+   "prev": null,
+   "skill_id": "personal:8f2ed361c855/csv-sales-summary",
+   "plan_hash": "sha256:8b162c84e4a51c0056de2087c5a74be7e9c761e67e2f839265aadab4cae08b28",
+   "candidate_hash": "sha256:14fe034aa5fddb2fbf5c0755ba502f762657618eb309379ff48f5392d90cdaa3",
+   "verdict": "pass",
+   "gates_failed": [],
+   "cases_passed": 8,
+   "cases_total": 8,
+   "original_hash": "sha256:9d0706eb15cdf71a383135047ddd433898d72bf9a67dd330ea4788e98f3e8f5b",
+   "evaluation_hash": "sha256:227ffe5a08602c7355d02076e562347ad62fdc95da4003995c0bf33246716b26",
+   "hash": "sha256:5c577792236c4e9a03daaf86dfb57c90c93625f8b0447763578bc9137b11ee0e"
+  },
+  {
+   "record_id": "10fbb445ce674ca18773ab1f10e62fd1",
+   "kind": "validation",
+   "created_at": "2026-12-17T04:00:11Z",
+   "prev": "sha256:5c577792236c4e9a03daaf86dfb57c90c93625f8b0447763578bc9137b11ee0e",
+   "skill_id": "personal:8f2ed361c855/csv-sales-summary",
+   "plan_hash": "sha256:8b162c84e4a51c0056de2087c5a74be7e9c761e67e2f839265aadab4cae08b28",
+   "candidate_hash": "sha256:14fe034aa5fddb2fbf5c0755ba502f762657618eb309379ff48f5392d90cdaa3",
+   "verdict": "incomplete",
+   "gates_failed": [
+    "G09"
+   ],
+   "cases_passed": 8,
+   "cases_total": 8,
+   "original_hash": null,
+   "evaluation_hash": "sha256:227ffe5a08602c7355d02076e562347ad62fdc95da4003995c0bf33246716b26",
+   "hash": "sha256:2b5edec3e2f82f61e7ca5becaed0125192b0e83d56f27f3c9edbaf54a03693d3"
+  }
+ ]
+}

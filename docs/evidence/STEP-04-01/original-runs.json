@@ -1,0 +1,133 @@
+{
+ "runs": [
+  {
+   "case_id": "csv-01-normal",
+   "input_sha256": "sha256:1a376f85f5e826cb34c9dd94617e2bb163c9e501e73f33aea0e78d2f5ee0617d",
+   "output_text": "{\"status\":\"ok\",\"row_count\":6,\"total_quantity\":21,\"total_revenue\":\"525.75\",\"regions\":[{\"region\":\"East\",\"row_count\":3,\"quantity\":8,\"revenue\":\"374.25\"},{\"region\":\"West\",\"row_count\":2,\"quantity\":11,\"revenue\":\"135.00\"},{\"region\":\"North\",\"row_count\":1,\"quantity\":2,\"revenue\":\"16.50\"}]}",
+   "is_error": false,
+   "cost_usd": 0.0252359,
+   "duration_ms": 9032,
+   "num_turns": 2,
+   "exit_code": 0,
+   "tokens": {
+    "input_tokens": 4,
+    "output_tokens": 356,
+    "cache_creation_input_tokens": 5210,
+    "cache_read_input_tokens": 8279
+   }
+  },
+  {
+   "case_id": "csv-02-header-only",
+   "input_sha256": "sha256:4df6d0042bbcfb61417616ed25bd482530037565a79abd2fe0412d95829c690e",
+   "output_text": "{\"status\": \"ok\", \"row_count\": 0, \"total_quantity\": 0, \"total_revenue\": \"0.00\", \"regions\": []}",
+   "is_error": false,
+   "cost_usd": 0.0225422,
+   "duration_ms": 6175,
+   "num_turns": 2,
+   "exit_code": 0,
+   "tokens": {
+    "input_tokens": 4,
+    "output_tokens": 137,
+    "cache_creation_input_tokens": 5084,
+    "cache_read_input_tokens": 8282
+   }
+  },
+  {
+   "case_id": "csv-03-quoted-unicode-ties",
+   "input_sha256": "sha256:c68b597dd0865d21ed7f5f9f3cec6b25f1d09d4bdf1c28d47eabb8979981426c",
+   "output_text": "{\"status\":\"ok\",\"row_count\":4,\"total_quantity\":7,\"total_revenue\":\"90.00\",\"regions\":[{\"region\":\"Kyushu\",\"row_count\":1,\"quantity\":4,\"revenue\":\"30.00\"},{\"region\":\"\u95a2\u6771\",\"row_count\":1,\"quantity\":1,\"revenue\":\"30.00\"},{\"region\":\"\u95a2\u897f\",\"row_count\":2,\"quantity\":2,\"revenue\":\"30.00\"}]}",
+   "is_error": false,
+   "cost_usd": 0.0264003,
+   "duration_ms": 7639,
+   "num_turns": 2,
+   "exit_code": 0,
+   "tokens": {
+    "input_tokens": 4,
+    "output_tokens": 459,
+    "cache_creation_input_tokens": 5243,
+    "cache_read_input_tokens": 8303
+   }
+  },
+  {
+   "case_id": "csv-04-missing-column",
+   "input_sha256": "sha256:009f213dd59480a965d3c01693d3a9a1f66a632869080cba984448d4fb4f7ec3",
+   "output_text": "{\"status\": \"error\", \"error\": {\"code\": \"missing_column\", \"columns\": [\"unit_price\"]}}",
+   "is_error": false,
+   "cost_usd": 0.022520500000000002,
+   "duration_ms": 6221,
+   "num_turns": 2,
+   "exit_code": 0,
+   "tokens": {
+    "input_tokens": 4,
+    "output_tokens": 128,
+    "cache_creation_input_tokens": 5101,
+    "cache_read_input_tokens": 8285
+   }
+  },
+  {
+   "case_id": "csv-05-bad-quantity",
+   "input_sha256": "sha256:cd6b2815a21e96423e53fdcb90b66682c3c6cf5e2ed31f4d7e72a73234491e59",
+   "output_text": "{\"status\": \"error\", \"error\": {\"code\": \"invalid_value\", \"row\": 2, \"column\": \"quantity\", \"value\": \"abc\"}}",
+   "is_error": false,
+   "cost_usd": 0.0227971,
+   "duration_ms": 6254,
+   "num_turns": 2,
+   "exit_code": 0,
+   "tokens": {
+    "input_tokens": 4,
+    "output_tokens": 140,
+    "cache_creation_input_tokens": 5140,
+    "cache_read_input_tokens": 8291
+   }
+  },
+  {
+   "case_id": "csv-06-independent-normal",
+   "input_sha256": "sha256:758eb3b9c7b837c327e2d31dd6cabf554af31daa3292ce8c33954b44db30f691",
+   "output_text": "{\"status\":\"ok\",\"row_count\":7,\"total_quantity\":14,\"total_revenue\":\"919.91\",\"regions\":[{\"region\":\"South\",\"row_count\":3,\"quantity\":4,\"revenue\":\"429.99\"},{\"region\":\"North\",\"row_count\":2,\"quantity\":4,\"revenue\":\"309.97\"},{\"region\":\"East\",\"row_count\":2,\"quantity\":6,\"revenue\":\"179.95\"}]}",
+   "is_error": false,
+   "cost_usd": 0.025290800000000002,
+   "duration_ms": 7672,
+   "num_turns": 2,
+   "exit_code": 0,
+   "tokens": {
+    "input_tokens": 4,
+    "output_tokens": 347,
+    "cache_creation_input_tokens": 5246,
+    "cache_read_input_tokens": 8288
+   }
+  },
+  {
+   "case_id": "csv-07-independent-negative",
+   "input_sha256": "sha256:b164d91d2bd10e09e4791b42533d042b94b883ce198dbbe8a34c4a7cf3ed4f5c",
+   "output_text": "{\"status\": \"error\", \"error\": {\"code\": \"invalid_value\", \"row\": 1, \"column\": \"quantity\", \"value\": \"-2\"}}",
+   "is_error": false,
+   "cost_usd": 0.0226988,
+   "duration_ms": 6191,
+   "num_turns": 2,
+   "exit_code": 0,
+   "tokens": {
+    "input_tokens": 4,
+    "output_tokens": 139,
+    "cache_creation_input_tokens": 5118,
+    "cache_read_input_tokens": 8288
+   }
+  },
+  {
+   "case_id": "csv-08-independent-three-decimals",
+   "input_sha256": "sha256:77e50c58deab3896dbf90f8ce9364ae5dc8d2839d559fd6e187fcf14bceace5a",
+   "output_text": "{\"status\": \"error\", \"error\": {\"code\": \"invalid_value\", \"row\": 2, \"column\": \"unit_price\", \"value\": \"1.505\"}}",
+   "is_error": false,
+   "cost_usd": 0.0228617,
+   "duration_ms": 6512,
+   "num_turns": 2,
+   "exit_code": 0,
+   "tokens": {
+    "input_tokens": 4,
+    "output_tokens": 144,
+    "cache_creation_input_tokens": 5146,
+    "cache_read_input_tokens": 8297
+   }
+  }
+ ],
+ "spent_usd": 0.1903473
+}
