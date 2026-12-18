@@ -42,7 +42,11 @@ def test_the_paragraph_is_in_the_design_exactly_once_and_inside_section_8_2():
 
 
 def test_taking_the_paragraph_out_gives_exactly_the_old_design():
-    text = DESIGN.read_text(encoding="utf-8").replace(ADDED, "")
+    """STEP 04-13 added one paragraph to section 9.2 (``test_design_section_9_2.py``); it is taken
+    out too, so the guarantee is the same: nothing else in the design changed since the old one."""
+    from tests.unit.test_design_section_9_2 import ADDED as ADDED_9_2  # noqa: PLC0415
+
+    text = DESIGN.read_text(encoding="utf-8").replace(ADDED, "").replace(ADDED_9_2, "")
     assert sha(text.encode("utf-8")) == OLD_DESIGN_SHA256
 
 

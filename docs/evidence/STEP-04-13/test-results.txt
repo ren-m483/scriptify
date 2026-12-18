@@ -1,0 +1,23 @@
+STEP 04-13 (temporary) test results, 2026-12-18
+
+[Run]
+1. New tests (written before the design change; RED confirmed first: 1 failed, the paragraph was not in the design yet):
+   tests/unit/test_design_section_9_2.py   9  (the paragraph exactly once and inside section 9.2, at the end; removing BOTH added
+                                              paragraphs gives the sha256 the design had before STEP 04-09; the plan is unchanged;
+                                              the wording against the code: key, optional, range 3.8-3.19 (accepts/rejects), wrong
+                                              form fails the candidate check, both stops and exit code 3, no declaration does not stop,
+                                              the version check only prints the version with -I -c)
+2. One existing test changed: tests/unit/test_design_section_8_2.py::test_taking_the_paragraph_out_gives_exactly_the_old_design
+   now also takes the section 9.2 paragraph out (same guarantee: the design minus the added paragraphs = the old design).
+3. Check of the wording against the code by breaking the code (src/ restored byte-identically, git diff -- src empty):
+   11 mutations (staging 4, deployment 5, hostpython 2); 11/11 detected.
+4. Full suite: ~/.venvs/scriptfy/bin/python -m pytest -> 4678 passed in 716.48s (0:11:56), exit 0 (04-12: 4669 collected; +9).
+5. ruff check: All checks passed. ruff format --check: 370 files already formatted.
+6. Fixtures: 105 files, FROZEN.sha256 check 0 failures.
+7. Hashes: design c75190bd9b38... (new), plan e191d59a589de861 (unchanged); design minus both paragraphs = 9aa727b1... (checked by the test).
+8. `.claude` directories in the repo: 0. Containers left (docker ps -a): 0. src/ diff: none. ~/.claude/skills: no file changed.
+
+[Not run]
+- Any real run, Claude Code session, world, deploy or launch (none is needed: the paragraph describes behaviour implemented and
+  measured in STEP 04-09 to 04-12). No cost.
+- Making min_python mandatory (not done on purpose). A change to the implementation plan. 05-01 onward.

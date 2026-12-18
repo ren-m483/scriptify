@@ -1,0 +1,49 @@
+{
+ "step": "04-13 (temporary)",
+ "date": "2026-12-18",
+ "os": {
+  "name": "macOS",
+  "version": "26.6.2",
+  "arch": "x86_64"
+ },
+ "python": {
+  "dev_venv": "3.12.13 (~/.venvs/scriptfy)",
+  "host_python3_used_by_the_launch": "3.9.6 (/usr/bin/python3)"
+ },
+ "tools": {
+  "pytest": "9.2.0",
+  "ruff": "0.17.7",
+  "git": "2.50.1 (/usr/bin/git)"
+ },
+ "new_runtime_dependencies": "none",
+ "ai_called_by_scriptfy": false,
+ "generated_code_executed_on_host": "none",
+ "generated_code_executed_in_container": "none (the full pytest suite runs its own container tests as before)",
+ "approvals": "none needed: a design-document change at the user's instruction; the approval of the step is the user's",
+ "real_skill_folders_written": false,
+ "original_skill_changed": false,
+ "src_changed": [],
+ "design_document_and_plan_document_changed": false,
+ "fixtures_changed": false,
+ "docker": {
+  "images_pulled_in_this_step": 0,
+  "containers_left_after_the_step": 0
+ },
+ "design_and_plan_hashes_16": [
+  "6e7134e17297b477 (design, unchanged since 04-09)",
+  "e191d59a589de861 (plan, unchanged)"
+ ],
+ "pytest": "4678 passed in 716.48s (0:11:56)",
+ "claude_code": "not used in this step",
+ "spend_usd": {
+  "this_step": 0.0,
+  "total": 7.603628,
+  "limit": 8.0
+ },
+ "design_and_plan_hashes": {
+  "design_new": "c75190bd9b382e2bc757e7f9bcebebd3208fcb2309a3d33354e6467138207910",
+  "design_after_8_2": "6e7134e17297b477dfcd77fe462911a109d36d83ec475f52167b4adb99dfd8ea",
+  "design_before_04_09": "9aa727b1c6f16c334186ac72f579a838fb05dae8525bed0fff5536bc0496391b",
+  "plan_unchanged": "e191d59a589de861f236870fd62057ac442a590794535f907c1e4467ff478060"
+ }
+}
