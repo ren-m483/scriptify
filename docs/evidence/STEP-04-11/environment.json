@@ -1,0 +1,57 @@
+{
+ "step": "04-11 (temporary)",
+ "date": "2026-12-18",
+ "os": {
+  "name": "macOS",
+  "version": "26.6.2",
+  "arch": "x86_64"
+ },
+ "python": {
+  "dev_venv": "3.12.13 (~/.venvs/scriptfy)",
+  "host_python3_used_by_the_launch": "3.9.6 (/usr/bin/python3)"
+ },
+ "tools": {
+  "pytest": "9.2.0",
+  "ruff": "0.17.7",
+  "git": "2.50.1 (/usr/bin/git)"
+ },
+ "new_runtime_dependencies": "none",
+ "claude_code": {
+  "version": "2.1.333",
+  "model": "sonnet",
+  "sessions": 49,
+  "purpose": "7 original runs and 42 measured sessions; no launch (the verdict was HOLD)",
+  "persistence": "none (--no-session-persistence)",
+  "plugin_dir_used": "none in the sessions (the skill text is put in the prompt)",
+  "permission_mode": "dontAsk",
+  "bash_allowed": "one launcher (run-sandbox or run-candidate) and exactly `mkdir <session>/out`, for both versions"
+ },
+ "spend_usd": {
+  "this_step": 1.765311,
+  "previous_steps": 4.08446,
+  "total": 5.849771,
+  "limit": 8.0
+ },
+ "ai_called_by_scriptfy": false,
+ "generated_code_executed_on_host": "none in this step (no launch: the verdict was HOLD)",
+ "generated_code_executed_in_container": "the 7 validation cases and the 21 candidate sessions of the measurement (python:3.12-slim, no network, read-only)",
+ "approvals": "declare, plan, convert and validate were typed by the user at their own terminal; none was made by a helper or script; no deploy/launch/rollback was asked for (HOLD)",
+ "deploy_target": "none (not deployed)",
+ "real_skill_folders_written": false,
+ "original_skill_changed": false,
+ "src_changed": [],
+ "design_document_and_plan_document_changed": false,
+ "fixtures_changed": false,
+ "docker": {
+  "images_pulled_in_this_step": 0,
+  "containers_left_after_the_step": 0
+ },
+ "design_and_plan_hashes_16": [
+  "6e7134e17297b477 (design, unchanged since 04-09)",
+  "e191d59a589de861 (plan, unchanged)"
+ ],
+ "plan_hash": "sha256:88a770598168563901c699856d0c3e672980614dd7fa2c4bba42915e32bfadb0",
+ "candidate_hash": "sha256:49f6bf923f6b59b316324765f40bbba5e62639ceb6ec93f40d02a245b50dabec",
+ "world": "~/Projects/scriptfy-e2e-0411",
+ "verdict": "HOLD (tokens +27.67% worse; wall -25.12%)"
+}

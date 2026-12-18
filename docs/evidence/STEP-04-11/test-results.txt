@@ -1,0 +1,36 @@
+STEP 04-11 (temporary) test results, 2026-12-18
+
+[Run]
+1. New tests (written before the code, RED confirmed first):
+   tests/unit/test_candidate_skill_folder_step.py     4  (SKILL.md step 1 makes the folder; run.py bytes unchanged)
+   tests/unit/test_remeasure_tools_0411.py           14  (session builder: exactly two Bash rules, same for both versions;
+                                                          the candidate prompt no longer says the program makes its folder)
+   tests/integration/test_wrappers_0411.py            7  (the candidate wrapper does not make the out folder; exit 2 and the
+                                                          program's own error line; container not run)
+   tests/security/test_remeasure_safety_0411.py      49  (the 04-11 measurement scripts keep the project's rules; one mkdir rule)
+   tests/security/test_launch_safety_0411.py         18  (the launch script of the E candidate: prompt allows, does not order, mkdir)
+   Counts add up to the +92 of the full suite (4478 -> 4570). RED first: 2 failed (SKILL.md), 6 failed (measurement frame), 3 failed + 14 errors (launch script, missing) before the code.
+2. Mutation check of the changed tooling and of SKILL.md: 25 mutations (launch script x12, sessions.py x5, wrappers.py x5,
+   SKILL.md x3); 25/25 killed; every file was restored byte-identically (sha256 checked).
+3. Candidate in the container: tests/integration/test_candidate_direct_docker.py + unit candidate tests -> 39 passed
+   (7 cases, outputs unchanged, SKILL.md change does not touch run.py: sha256 39713d70... equal to STEP 04-09).
+4. Full suite: ~/.venvs/scriptfy/bin/python -m pytest -> 4570 passed in 1217.14s (0:20:17), exit 0 (04-10: 4478; +92).
+5. ruff check: All checks passed. ruff format --check: 344 files already formatted.
+6. Fixtures: 105 files, FROZEN.sha256 check 0 failures.
+7. Hashes (16): design 6e7134e17297b477, plan e191d59a589de861 (both unchanged).
+8. `.claude` directories in the repo: 0. Containers left (docker ps -a): 0. src/ diff: none. ~/.claude/skills: no file changed.
+   world.py check (new world): the original skill is unchanged.
+
+[Real run, new world ~/Projects/scriptfy-e2e-0411] (Claude Code 2.1.333, model sonnet)
+- Candidate hash sha256:49f6bf92... (SKILL.md changed, run.py equal to 04-09). Static check: 0 findings.
+- 7 original runs (failed 0) -> user `approve validate` -> VALIDATED 7/7, G01-G09 ok.
+- 42 measured sessions (failed 0): verdict **HOLD** (reasons: not_met). tokens 23,281 -> 29,724 (reduction -27.67%, i.e. 27.67%
+  MORE; 30% needed; "tokens not worse": no), wall 21,133 -> 15,825 ms (-25.12%, 20% met), quality 21/21 vs 21/21.
+  The candidate uses 3 turns and 2 tool calls (the mkdir is the second).
+- No deploy, no launch, no rollback (not READY).
+- Spend (USD): this STEP 1.7653 (originals 0.3175, benchmark 1.4478); total 5.8498 of the 8 USD limit.
+
+[Not run]
+- Deploy, Claude Code launch, AI-less run in the container, rollback (the verdict was HOLD).
+- D (run.py makes the folder: refused by the static check C107) and any change of that rule.
+- Re-measurement of the 04-09 candidate in the new frame (it cannot run: it needs the folder to exist).

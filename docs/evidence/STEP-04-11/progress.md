@@ -1,0 +1,6 @@
+- 04-11: acceptance 書いた。D は C107 に当たるため行わない（利用者が E だけを選択）。計測の枠も実物に合わせる
+- 04-11: SKILL.md(E)・計測の枠(sessions/wrappers 04-11 複製)・run_launch 04-11 を実装、テストは先に RED。変異 25/25 検出。次: コンテナテスト、新しい世界
+- 04-11: 新しい世界 e2e-0411 作成、台帳 4.08446、declare/approve plan 済み
+- 04-11: freeze/convert 承認済み、prepare/install/check(指摘0)/seal。originals 開始
+- 04-11: approve validate(利用者) → VALIDATED 7/7 G01-G09 ok。measure 開始
+- 04-11: measure 42 sessions done, failures 0, spent 5.850

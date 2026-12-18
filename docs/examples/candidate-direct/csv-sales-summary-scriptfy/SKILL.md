@@ -7,7 +7,9 @@ description: Summarize a sales CSV into per-region totals with a script. A Scrip
 
 Do not add up the rows yourself: run the program.
 
-1. Run `python3 scripts/run.py --csv <the sales CSV> --out <an empty folder>`.
+1. Make a new, empty folder for the result with `mkdir` (the program does not make it, and stops
+   with exit code 2 if it is missing), then run
+   `python3 scripts/run.py --csv <the sales CSV> --out <that folder>`.
 2. The program prints one line of JSON. Its `result` is the result of the original skill: the
    ok result, or the error result (`missing_column` or `invalid_value`). Reply with that
    `result` exactly as printed. Only if the line has no `result` (the result was large), read

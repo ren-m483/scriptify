@@ -1,0 +1,50 @@
+{"at": "2026-12-18T08:33:25Z", "stage": "previous steps 04-07..04-10", "usd": 4.08446, "note": "carried over from the earlier worlds"}
+{"at": "2026-12-18T08:49:07Z", "stage": "originals", "usd": 0.05423, "note": "csv-l1-normal-3200"}
+{"at": "2026-12-18T08:49:26Z", "stage": "originals", "usd": 0.044626, "note": "csv-l2-quoted-unicode-ties-3200"}
+{"at": "2026-12-18T08:49:45Z", "stage": "originals", "usd": 0.043018, "note": "csv-l3-bad-quantity-deep-3200"}
+{"at": "2026-12-18T08:50:05Z", "stage": "originals", "usd": 0.044531, "note": "csv-s1-header-only"}
+{"at": "2026-12-18T08:50:23Z", "stage": "originals", "usd": 0.040342, "note": "csv-s2-missing-columns"}
+{"at": "2026-12-18T08:50:43Z", "stage": "originals", "usd": 0.048574, "note": "csv-h1-independent-normal-3200"}
+{"at": "2026-12-18T08:51:01Z", "stage": "originals", "usd": 0.042192, "note": "csv-h2-independent-negative-deep-3200"}
+{"at": "2026-12-18T08:52:44Z", "stage": "benchmark", "usd": 0.045271, "note": "01 original csv-l1-normal-3200"}
+{"at": "2026-12-18T08:52:59Z", "stage": "benchmark", "usd": 0.02923, "note": "02 candidate csv-l1-normal-3200"}
+{"at": "2026-12-18T08:53:24Z", "stage": "benchmark", "usd": 0.043507, "note": "03 original csv-l2-quoted-unicode-ties-3200"}
+{"at": "2026-12-18T08:53:37Z", "stage": "benchmark", "usd": 0.028726, "note": "04 candidate csv-l2-quoted-unicode-ties-3200"}
+{"at": "2026-12-18T08:54:00Z", "stage": "benchmark", "usd": 0.041243, "note": "05 original csv-l3-bad-quantity-deep-3200"}
+{"at": "2026-12-18T08:54:18Z", "stage": "benchmark", "usd": 0.024964, "note": "06 candidate csv-l3-bad-quantity-deep-3200"}
+{"at": "2026-12-18T08:54:37Z", "stage": "benchmark", "usd": 0.039974, "note": "07 original csv-s1-header-only"}
+{"at": "2026-12-18T08:54:52Z", "stage": "benchmark", "usd": 0.024914, "note": "08 candidate csv-s1-header-only"}
+{"at": "2026-12-18T08:55:13Z", "stage": "benchmark", "usd": 0.042485, "note": "09 original csv-s2-missing-columns"}
+{"at": "2026-12-18T08:55:26Z", "stage": "benchmark", "usd": 0.024848, "note": "10 candidate csv-s2-missing-columns"}
+{"at": "2026-12-18T08:55:43Z", "stage": "benchmark", "usd": 0.040875, "note": "11 original csv-h1-independent-normal-3200"}
+{"at": "2026-12-18T08:55:58Z", "stage": "benchmark", "usd": 0.02888, "note": "12 candidate csv-h1-independent-normal-3200"}
+{"at": "2026-12-18T08:56:23Z", "stage": "benchmark", "usd": 0.045243, "note": "13 original csv-h2-independent-negative-deep-3200"}
+{"at": "2026-12-18T08:56:37Z", "stage": "benchmark", "usd": 0.024964, "note": "14 candidate csv-h2-independent-negative-deep-3200"}
+{"at": "2026-12-18T08:56:56Z", "stage": "benchmark", "usd": 0.045873, "note": "15 original csv-l1-normal-3200"}
+{"at": "2026-12-18T08:57:12Z", "stage": "benchmark", "usd": 0.02923, "note": "16 candidate csv-l1-normal-3200"}
+{"at": "2026-12-18T08:57:33Z", "stage": "benchmark", "usd": 0.044781, "note": "17 original csv-l2-quoted-unicode-ties-3200"}
+{"at": "2026-12-18T08:57:49Z", "stage": "benchmark", "usd": 0.028726, "note": "18 candidate csv-l2-quoted-unicode-ties-3200"}
+{"at": "2026-12-18T08:58:14Z", "stage": "benchmark", "usd": 0.044543, "note": "19 original csv-l3-bad-quantity-deep-3200"}
+{"at": "2026-12-18T08:58:32Z", "stage": "benchmark", "usd": 0.024964, "note": "20 candidate csv-l3-bad-quantity-deep-3200"}
+{"at": "2026-12-18T08:58:55Z", "stage": "benchmark", "usd": 0.042163, "note": "21 original csv-s1-header-only"}
+{"at": "2026-12-18T08:59:10Z", "stage": "benchmark", "usd": 0.024914, "note": "22 candidate csv-s1-header-only"}
+{"at": "2026-12-18T08:59:25Z", "stage": "benchmark", "usd": 0.036841, "note": "23 original csv-s2-missing-columns"}
+{"at": "2026-12-18T08:59:41Z", "stage": "benchmark", "usd": 0.024848, "note": "24 candidate csv-s2-missing-columns"}
+{"at": "2026-12-18T09:00:02Z", "stage": "benchmark", "usd": 0.045943, "note": "25 original csv-h1-independent-normal-3200"}
+{"at": "2026-12-18T09:00:16Z", "stage": "benchmark", "usd": 0.02888, "note": "26 candidate csv-h1-independent-normal-3200"}
+{"at": "2026-12-18T09:00:36Z", "stage": "benchmark", "usd": 0.040861, "note": "27 original csv-h2-independent-negative-deep-3200"}
+{"at": "2026-12-18T09:00:51Z", "stage": "benchmark", "usd": 0.024964, "note": "28 candidate csv-h2-independent-negative-deep-3200"}
+{"at": "2026-12-18T09:01:10Z", "stage": "benchmark", "usd": 0.041519, "note": "29 original csv-l1-normal-3200"}
+{"at": "2026-12-18T09:01:32Z", "stage": "benchmark", "usd": 0.02923, "note": "30 candidate csv-l1-normal-3200"}
+{"at": "2026-12-18T09:01:55Z", "stage": "benchmark", "usd": 0.041645, "note": "31 original csv-l2-quoted-unicode-ties-3200"}
+{"at": "2026-12-18T09:02:16Z", "stage": "benchmark", "usd": 0.028726, "note": "32 candidate csv-l2-quoted-unicode-ties-3200"}
+{"at": "2026-12-18T09:02:36Z", "stage": "benchmark", "usd": 0.038075, "note": "33 original csv-l3-bad-quantity-deep-3200"}
+{"at": "2026-12-18T09:02:52Z", "stage": "benchmark", "usd": 0.024964, "note": "34 candidate csv-l3-bad-quantity-deep-3200"}
+{"at": "2026-12-18T09:03:11Z", "stage": "benchmark", "usd": 0.041774, "note": "35 original csv-s1-header-only"}
+{"at": "2026-12-18T09:03:29Z", "stage": "benchmark", "usd": 0.024914, "note": "36 candidate csv-s1-header-only"}
+{"at": "2026-12-18T09:03:54Z", "stage": "benchmark", "usd": 0.037193, "note": "37 original csv-s2-missing-columns"}
+{"at": "2026-12-18T09:04:21Z", "stage": "benchmark", "usd": 0.024848, "note": "38 candidate csv-s2-missing-columns"}
+{"at": "2026-12-18T09:04:53Z", "stage": "benchmark", "usd": 0.046035, "note": "39 original csv-h1-independent-normal-3200"}
+{"at": "2026-12-18T09:05:21Z", "stage": "benchmark", "usd": 0.02888, "note": "40 candidate csv-h1-independent-normal-3200"}
+{"at": "2026-12-18T09:05:51Z", "stage": "benchmark", "usd": 0.041631, "note": "41 original csv-h2-independent-negative-deep-3200"}
+{"at": "2026-12-18T09:06:19Z", "stage": "benchmark", "usd": 0.025709, "note": "42 candidate csv-h2-independent-negative-deep-3200"}

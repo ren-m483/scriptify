@@ -1,0 +1,24 @@
+{
+ "schema_version": 1,
+ "records": [
+  {
+   "record_id": "eee6e1b847f945f7bd7820316d7b8041",
+   "kind": "benchmark",
+   "created_at": "2026-12-18T09:06:44Z",
+   "prev": null,
+   "skill_id": "personal:3edad0e7a470/csv-sales-summary",
+   "plan_hash": "sha256:88a770598168563901c699856d0c3e672980614dd7fa2c4bba42915e32bfadb0",
+   "candidate_hash": "sha256:49f6bf923f6b59b316324765f40bbba5e62639ceb6ec93f40d02a245b50dabec",
+   "validation_record_id": "14c0f6968fba4c60b2d141622cd6a0cb",
+   "verdict": "hold",
+   "reasons": [
+    "not_met"
+   ],
+   "results_hash": "sha256:247a90969837cc7cc5c579f27f08c0b9e8508d90da005d98c833cf1c37b9be6c",
+   "evaluation_hash": "sha256:e10afcf62d008cdee542a0e5a333e71ae52433beaecffaa436de7aff7a0ede1b",
+   "token_reduction_percent": "-27.67",
+   "time_reduction_percent": "25.12",
+   "hash": "sha256:0058d089facb7f0da24b5e5bf654cf8116f8917d9170c67a48b6ad517a9869c5"
+  }
+ ]
+}

@@ -1,0 +1,8 @@
+csv-l1-normal-3200: error=False turns=3 tools=1 total=23931 cost=0.0542 wall=22882 ms (spent 4.139)
+csv-l2-quoted-unicode-ties-3200: error=False turns=3 tools=1 total=23569 cost=0.0446 wall=18861 ms (spent 4.183)
+csv-l3-bad-quantity-deep-3200: error=False turns=3 tools=1 total=23341 cost=0.0430 wall=19768 ms (spent 4.226)
+csv-s1-header-only: error=False turns=4 tools=2 total=35008 cost=0.0445 wall=20064 ms (spent 4.271)
+csv-s2-missing-columns: error=False turns=3 tools=1 total=22957 cost=0.0403 wall=18095 ms (spent 4.311)
+csv-h1-independent-normal-3200: error=False turns=3 tools=1 total=24133 cost=0.0486 wall=19854 ms (spent 4.360)
+csv-h2-independent-negative-deep-3200: error=False turns=3 tools=1 total=23223 cost=0.0422 wall=18045 ms (spent 4.402)
+wrote original-results.json (7 runs, sha256 8637867fa5ba715a)
