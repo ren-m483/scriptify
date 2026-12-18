@@ -1,0 +1,59 @@
+{
+ "step": "04-12 (temporary)",
+ "date": "2026-12-18",
+ "os": {
+  "name": "macOS",
+  "version": "26.6.2",
+  "arch": "x86_64"
+ },
+ "python": {
+  "dev_venv": "3.12.13 (~/.venvs/scriptfy)",
+  "host_python3_used_by_the_launch": "3.9.6 (/usr/bin/python3)"
+ },
+ "tools": {
+  "pytest": "9.2.0",
+  "ruff": "0.17.7",
+  "git": "2.50.1 (/usr/bin/git)"
+ },
+ "new_runtime_dependencies": "none",
+ "claude_code": {
+  "version": "2.1.333",
+  "model": "sonnet",
+  "sessions": 50,
+  "purpose": "7 original runs, 42 measured sessions, 1 launch with the deployed alias",
+  "persistence": "none (--no-session-persistence)",
+  "launch_permission_mode": "dontAsk",
+  "measurement_bash_allowed": "one launcher (run-sandbox or run-candidate) for each version; no mkdir",
+  "launch_bash_allowed": "python3 <deployed run.py> * (one rule; no mkdir)"
+ },
+ "spend_usd": {
+  "this_step": 1.753857,
+  "previous_steps": 5.849771,
+  "total": 7.603628,
+  "limit": 8.0,
+  "launch": 0.066309
+ },
+ "ai_called_by_scriptfy": false,
+ "generated_code_executed_on_host": "once: the deployed alias's scripts/run.py, by Claude Code on the user's own approval in chat (python3 3.9.6, outside the container), with --out = the folder that holds the CSV (the session's own folder)",
+ "generated_code_executed_in_container": "the 7 validation cases, the 21 candidate sessions of the measurement, the AI-less run (python:3.12-slim, no network, read-only)",
+ "approvals": "declare, plan, convert, validate, deploy and rollback were typed by the user at their own terminal; the launch was approved by the user in chat once, after the exact command was shown; none was made by a helper or script",
+ "deploy_target": "~/Projects/scriptfy-e2e-0412/plugin/skills (a test folder inside the world; not ~/.claude); rolled back afterwards (second rollback: exit 6)",
+ "real_skill_folders_written": false,
+ "original_skill_changed": false,
+ "src_changed": [],
+ "design_document_and_plan_document_changed": false,
+ "fixtures_changed": false,
+ "docker": {
+  "images_pulled_in_this_step": 0,
+  "containers_left_after_the_step": 0
+ },
+ "design_and_plan_hashes_16": [
+  "6e7134e17297b477 (design, unchanged since 04-09)",
+  "e191d59a589de861 (plan, unchanged)"
+ ],
+ "plan_hash": "sha256:d591611bebf0c165580b14c790bccd9f7e0a5ff6e22e8a05c46adf7b27b726a9",
+ "candidate_hash": "sha256:89e15e0b45d16f9b3ae3ac2ee9ee620a4951f2f2e0910048b9b386892e3c35a1",
+ "world": "~/Projects/scriptfy-e2e-0412",
+ "verdict": "READY (time criterion): tokens -15.04% (30% not met, not worse: yes), wall -30.17% (20% met), quality 21/21 vs 21/21",
+ "pytest": "4669 collected: 4668 passed, 1 failed in the first full run (test_runner_docker disk-free measurement; passed alone and with its whole file)"
+}

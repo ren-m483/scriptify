@@ -1,0 +1,51 @@
+{"at": "2026-12-18T09:57:34Z", "stage": "previous steps 04-07..04-11", "usd": 5.849771, "note": "carried over from the earlier worlds"}
+{"at": "2026-12-18T10:01:21Z", "stage": "originals", "usd": 0.04618, "note": "csv-l1-normal-3200"}
+{"at": "2026-12-18T10:01:44Z", "stage": "originals", "usd": 0.045036, "note": "csv-l2-quoted-unicode-ties-3200"}
+{"at": "2026-12-18T10:02:05Z", "stage": "originals", "usd": 0.037484, "note": "csv-l3-bad-quantity-deep-3200"}
+{"at": "2026-12-18T10:02:25Z", "stage": "originals", "usd": 0.044913, "note": "csv-s1-header-only"}
+{"at": "2026-12-18T10:02:43Z", "stage": "originals", "usd": 0.041102, "note": "csv-s2-missing-columns"}
+{"at": "2026-12-18T10:03:02Z", "stage": "originals", "usd": 0.044476, "note": "csv-h1-independent-normal-3200"}
+{"at": "2026-12-18T10:03:22Z", "stage": "originals", "usd": 0.041824, "note": "csv-h2-independent-negative-deep-3200"}
+{"at": "2026-12-18T10:46:00Z", "stage": "benchmark", "usd": 0.046241, "note": "01 original csv-l1-normal-3200"}
+{"at": "2026-12-18T10:46:16Z", "stage": "benchmark", "usd": 0.026809, "note": "02 candidate csv-l1-normal-3200"}
+{"at": "2026-12-18T10:46:39Z", "stage": "benchmark", "usd": 0.044921, "note": "03 original csv-l2-quoted-unicode-ties-3200"}
+{"at": "2026-12-18T10:46:59Z", "stage": "benchmark", "usd": 0.026279, "note": "04 candidate csv-l2-quoted-unicode-ties-3200"}
+{"at": "2026-12-18T10:47:19Z", "stage": "benchmark", "usd": 0.041197, "note": "05 original csv-l3-bad-quantity-deep-3200"}
+{"at": "2026-12-18T10:47:35Z", "stage": "benchmark", "usd": 0.022517, "note": "06 candidate csv-l3-bad-quantity-deep-3200"}
+{"at": "2026-12-18T10:47:56Z", "stage": "benchmark", "usd": 0.046356, "note": "07 original csv-s1-header-only"}
+{"at": "2026-12-18T10:48:10Z", "stage": "benchmark", "usd": 0.022089, "note": "08 candidate csv-s1-header-only"}
+{"at": "2026-12-18T10:48:30Z", "stage": "benchmark", "usd": 0.041519, "note": "09 original csv-s2-missing-columns"}
+{"at": "2026-12-18T10:48:49Z", "stage": "benchmark", "usd": 0.022023, "note": "10 candidate csv-s2-missing-columns"}
+{"at": "2026-12-18T10:49:13Z", "stage": "benchmark", "usd": 0.041153, "note": "11 original csv-h1-independent-normal-3200"}
+{"at": "2026-12-18T10:49:28Z", "stage": "benchmark", "usd": 0.026055, "note": "12 candidate csv-h1-independent-normal-3200"}
+{"at": "2026-12-18T10:49:50Z", "stage": "benchmark", "usd": 0.041265, "note": "13 original csv-h2-independent-negative-deep-3200"}
+{"at": "2026-12-18T10:50:07Z", "stage": "benchmark", "usd": 0.022543, "note": "14 candidate csv-h2-independent-negative-deep-3200"}
+{"at": "2026-12-18T10:50:28Z", "stage": "benchmark", "usd": 0.044207, "note": "15 original csv-l1-normal-3200"}
+{"at": "2026-12-18T10:50:48Z", "stage": "benchmark", "usd": 0.026405, "note": "16 candidate csv-l1-normal-3200"}
+{"at": "2026-12-18T10:51:09Z", "stage": "benchmark", "usd": 0.045761, "note": "17 original csv-l2-quoted-unicode-ties-3200"}
+{"at": "2026-12-18T10:51:25Z", "stage": "benchmark", "usd": 0.026305, "note": "18 candidate csv-l2-quoted-unicode-ties-3200"}
+{"at": "2026-12-18T10:51:43Z", "stage": "benchmark", "usd": 0.037753, "note": "19 original csv-l3-bad-quantity-deep-3200"}
+{"at": "2026-12-18T10:51:57Z", "stage": "benchmark", "usd": 0.022543, "note": "20 candidate csv-l3-bad-quantity-deep-3200"}
+{"at": "2026-12-18T10:52:25Z", "stage": "benchmark", "usd": 0.044808, "note": "21 original csv-s1-header-only"}
+{"at": "2026-12-18T10:52:39Z", "stage": "benchmark", "usd": 0.022089, "note": "22 candidate csv-s1-header-only"}
+{"at": "2026-12-18T10:53:01Z", "stage": "benchmark", "usd": 0.042751, "note": "23 original csv-s2-missing-columns"}
+{"at": "2026-12-18T10:53:16Z", "stage": "benchmark", "usd": 0.022023, "note": "24 candidate csv-s2-missing-columns"}
+{"at": "2026-12-18T10:53:39Z", "stage": "benchmark", "usd": 0.044081, "note": "25 original csv-h1-independent-normal-3200"}
+{"at": "2026-12-18T10:53:54Z", "stage": "benchmark", "usd": 0.026055, "note": "26 candidate csv-h1-independent-normal-3200"}
+{"at": "2026-12-18T10:54:13Z", "stage": "benchmark", "usd": 0.038283, "note": "27 original csv-h2-independent-negative-deep-3200"}
+{"at": "2026-12-18T10:54:28Z", "stage": "benchmark", "usd": 0.022139, "note": "28 candidate csv-h2-independent-negative-deep-3200"}
+{"at": "2026-12-18T10:54:46Z", "stage": "benchmark", "usd": 0.041015, "note": "29 original csv-l1-normal-3200"}
+{"at": "2026-12-18T10:54:59Z", "stage": "benchmark", "usd": 0.026405, "note": "30 candidate csv-l1-normal-3200"}
+{"at": "2026-12-18T10:55:15Z", "stage": "benchmark", "usd": 0.040999, "note": "31 original csv-l2-quoted-unicode-ties-3200"}
+{"at": "2026-12-18T10:55:28Z", "stage": "benchmark", "usd": 0.025901, "note": "32 candidate csv-l2-quoted-unicode-ties-3200"}
+{"at": "2026-12-18T10:55:47Z", "stage": "benchmark", "usd": 0.040525, "note": "33 original csv-l3-bad-quantity-deep-3200"}
+{"at": "2026-12-18T10:55:59Z", "stage": "benchmark", "usd": 0.022139, "note": "34 candidate csv-l3-bad-quantity-deep-3200"}
+{"at": "2026-12-18T10:56:17Z", "stage": "benchmark", "usd": 0.041314, "note": "35 original csv-s1-header-only"}
+{"at": "2026-12-18T10:56:31Z", "stage": "benchmark", "usd": 0.022467, "note": "36 candidate csv-s1-header-only"}
+{"at": "2026-12-18T10:56:48Z", "stage": "benchmark", "usd": 0.037911, "note": "37 original csv-s2-missing-columns"}
+{"at": "2026-12-18T10:57:00Z", "stage": "benchmark", "usd": 0.022401, "note": "38 candidate csv-s2-missing-columns"}
+{"at": "2026-12-18T10:57:15Z", "stage": "benchmark", "usd": 0.040707, "note": "39 original csv-h1-independent-normal-3200"}
+{"at": "2026-12-18T10:57:27Z", "stage": "benchmark", "usd": 0.026055, "note": "40 candidate csv-h1-independent-normal-3200"}
+{"at": "2026-12-18T10:57:52Z", "stage": "benchmark", "usd": 0.040385, "note": "41 original csv-h2-independent-negative-deep-3200"}
+{"at": "2026-12-18T10:58:04Z", "stage": "benchmark", "usd": 0.022139, "note": "42 candidate csv-h2-independent-negative-deep-3200"}
+{"at": "2026-12-18T11:00:05Z", "stage": "launch", "usd": 0.066309, "note": "claude launch with the alias"}

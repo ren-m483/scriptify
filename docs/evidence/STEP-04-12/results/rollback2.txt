@@ -1,0 +1,8 @@
+Scriptfy rollback
+
+Stopped (nothing_to_roll_back): no generation of this skill is applied in this folder; nothing to roll back
+Nothing was changed and no approval was used.
+
+State:  NOT_APPLIED
+Name:   csv-sales-summary-scriptfy
+Target: skills (root:fc92d038)

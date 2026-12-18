@@ -1,0 +1,45 @@
+STEP 04-12 (temporary) test results, 2026-12-18
+
+[Run]
+1. Tests written before the code (RED confirmed first):
+   tests/unit/test_candidate_skill_folder_step.py        5  (SKILL.md = G; this file replaces the E checks of STEP 04-11, ADR 0010 s16.1)
+                                                            RED first: 2 failed
+   tests/unit/test_remeasure_tools_0412.py              14  RED first: 4 failed (one Bash rule, the prompt of 04-07 without the false clause)
+   tests/integration/test_wrappers_0412.py              12  RED first: 3 failed (non-empty out folder, the session's own folder, replace result.json)
+   tests/security/test_launch_safety_0412.py            23  RED first: 8 failed (launch frame) + 4 errors (the AI-less run, added after the launch)
+   tests/security/test_remeasure_safety_0412.py         49  NOT written RED-first: derived from the 04-11 file after sessions.py was
+                                                            changed; its strength is shown by the mutation check below
+   Counts: +98 new tests and 5 instead of 4 in the replaced file = 4570 -> 4669 collected.
+2. Mutation check of the changed tooling and of SKILL.md: 35 mutations (launch script 14, sessions.py 5, wrappers.py 12, SKILL.md 4);
+   35/35 detected (2 of them by non-termination: without the range check the loop up from a path outside the session never ends,
+   so the test run hung until its time limit); every file was restored byte-identically (sha256 checked, git status clean).
+3. Candidate in the container: test_candidate_direct_docker.py + unit candidate tests -> 44 passed (7 cases, outputs unchanged;
+   run.py sha256 39713d70... equal to STEP 04-09).
+4. Full suite: ~/.venvs/scriptfy/bin/python -m pytest -> **1 failed, 4668 passed** in 1082.25s (0:18:02).
+   The one failure: tests/integration/test_runner_docker.py::test_a_program_that_writes_as_fast_as_it_can_is_stopped_near_the_limit
+   `assert free_before - shutil.disk_usage(tmp_path).free < 64 MiB` saw 735 MB less free disk on the whole machine. That test measures the
+   free space of the whole volume, so other processes writing in the same minutes (the Docker VM, the app, indexing) can break it; nothing
+   in this STEP touches src/ or that test. It passed alone, and the whole file passed again (40 passed in 58 s). It is NOT hidden or
+   changed; a full second run was not made (about 18 more minutes).
+5. ruff check: All checks passed. ruff format --check: 364 files already formatted.
+6. Fixtures: 105 files, FROZEN.sha256 check 0 failures.
+7. Hashes (16): design 6e7134e17297b477, plan e191d59a589de861 (both unchanged).
+8. `.claude` directories in the repo: 0. Containers left (docker ps -a): 0. src/ diff: none. ~/.claude/skills: no file changed.
+   world.py check (new world): the original skill is unchanged.
+
+[Real run, new world ~/Projects/scriptfy-e2e-0412] (Claude Code 2.1.333, model sonnet)
+- Candidate hash sha256:89e15e0b... (SKILL.md = G; run.py equal to 04-09). Static check: 0 findings.
+- 7 original runs (failed 0) -> user `approve validate` -> VALIDATED 7/7, G01-G09 ok.
+- 42 measured sessions (failed 0): verdict READY (state READY, reasons none). tokens 23,108 -> 19,632 (15.04% less; 30% not met,
+  "not worse": yes), wall 20,441 -> 14,274 ms (30.17% less; 20% met), quality 21/21 vs 21/21. The candidate: 2 turns, 1 tool call.
+- Deploy (user `approve deploy`; applied bytes equal the sealed candidate's) -> Claude Code launch (once, user's chat approval):
+  the alias was called with the Skill tool; one Bash command (run.py on the host python3 3.9.6 with --out = the folder that holds the
+  CSV); no mkdir tried; the answer equals the expected result; 4 turns, 2 tool calls, 40,932 tokens, 0.0663 USD.
+- AI-less run in the container (the deployed program, this step's wrapper, --out = the CSV's folder): exit 0, result equals expected, 0 tokens.
+- Rollback (user `approve rollback`): the applied skill removed; a second rollback: exit 6 (nothing_to_roll_back). Original skill unchanged.
+- Spend (USD): this STEP 1.7539 (originals 0.3010, benchmark 1.3865, launch 0.0663); total 7.6036 of the 8 USD limit.
+
+[Not run]
+- D / D' (run.py makes the folder; an exception in C107), repeated launch, real ~/.claude deploy, publishing, 05-01 onward.
+- A second full pytest run after the one failure.
+- Measuring reproducibility of the launch (one launch only).

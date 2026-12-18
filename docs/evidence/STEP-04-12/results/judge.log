@@ -1,0 +1,64 @@
+results written (42 sessions, sha256 5903f694047b95f0)
+Scriptfy convert benchmark
+
+Result: PASS (state READY)
+Reasons: none
+Name:   csv-sales-summary-scriptfy
+Candidate: sha256:89e15e0b45d16f9b3ae3ac2ee9ee620a4951f2f2e0910048b9b386892e3c35a1
+Measured: 42 sessions, model sonnet, claude-code 2.1.333, 2026-12-18T10:58:27Z
+Nothing was run by this command: no model, no container, no approval used.
+
+Conditions:
+  ok   B01 every case ran the same number of times (at least 3) in each version
+  ok   B02 the sessions ran in one unbroken order that alternates the versions
+  ok   B03 both versions had the same prompt, tools and permissions, in fresh sessions
+  ok   B04 no session counted its tokens twice
+
+Quality (the frozen expected results decide; failed sessions are counted):
+  VERSION    SESSIONS  PASSED  FAILED RUNS  RATE %
+  original   21        21      0            100.00
+  candidate  21        21      0            100.00
+  equivalent: yes
+
+Median per version (N/A = not measured in every session):
+  METRIC                        ORIGINAL  CANDIDATE
+  input_tokens                  4         4
+  output_tokens                 1,408     247
+  cache_creation_tokens         6,395     4,648
+  cache_read_tokens             15,290    14,733
+  total_tokens                  23,108    19,632
+  wall_ms                       20,441    14,274
+  duration_ms                   18,500    12,782
+  num_turns                     3         2
+  tool_calls                    1         1
+  cost_usd                      0.041265  0.0225433
+  peak_prompt_tokens (derived)  11,622    9,875
+
+Total tokens: 23,108 -> 19,632, reduction 15.04% (needs 30%): not met
+Tokens not worse: yes
+Wall time: 20,441 -> 14,274 ms, reduction 30.17% (needs 20%): met
+
+Break-even: n/a, runs N/A; saving per run 3,476 tokens; optimization cost N/A tokens
+
+Per case (median total tokens; passed sessions):
+  CASE                                   ORIGINAL  PASSED  CANDIDATE  PASSED
+  csv-l1-normal-3200                     23,527    3/3     20,179     3/3
+  csv-l2-quoted-unicode-ties-3200        23,629    3/3     20,161     3/3
+  csv-l3-bad-quantity-deep-3200          23,001    3/3     19,627     3/3
+  csv-s1-header-only                     35,104    3/3     19,562     3/3
+  csv-s2-missing-columns                 23,143    3/3     19,556     3/3
+  csv-h1-independent-normal-3200         23,092    3/3     20,129     3/3
+  csv-h2-independent-negative-deep-3200  22,981    3/3     19,573     3/3
+
+Recorded in benchmarks.json: yes.
+Reports written: comparison.json, comparison.md
+
+The candidate is READY: validated and fast enough. Nothing was applied to any skill; applying it (STEP 04-03) needs your explicit approval.
+
+Limits of this measurement:
+  - Each version ran in fresh sessions of one model on one machine; the SKILL.md text was put in the prompt, so the cost of a skill's description in the skill list is not measured.
+  - Tokens are the model's own counts: total = input + output + cache creation + cache read. Cache reads are cheap in money but are counted as tokens, as design section 12 says.
+  - peak_prompt_tokens is derived from the per-call usage of the stream; it is not a field the tool documents, and it does not decide anything.
+  - The inputs are the frozen cases (small files); a larger input may change the result.
+
+convert benchmark: exit 0

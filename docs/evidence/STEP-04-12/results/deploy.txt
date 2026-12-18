@@ -1,0 +1,31 @@
+Scriptfy convert deploy
+
+Applied: csv-sales-summary-scriptfy is now in the folder skills (root:fc92d038), generation 1.
+Journal: committed (bafda276defe4f22882b0b4c693cab31).
+Hash:   sha256:89e15e0b45d16f9b3ae3ac2ee9ee620a4951f2f2e0910048b9b386892e3c35a1
+The original skill was not changed. The one-time approval was used up.
+
+Name:   csv-sales-summary-scriptfy
+Target: skills (root:fc92d038)
+Candidate: sha256:89e15e0b45d16f9b3ae3ac2ee9ee620a4951f2f2e0910048b9b386892e3c35a1
+Tests:  pass (record 26cdd0465e714d39aec23db692990e6b)
+Measured: pass; tokens 15.04% less, time 30.17% less (record cd25ca3931244bf78052550f119e2c55)
+Python: needs Python 3.9 or newer; the python3 of this computer is 3.9.6: ok
+
+Files (6), all new:
+  CHANGE  BYTES  FILE
+  new     996    SKILL.md
+  new     166    input.schema.json
+  new     3045   output.schema.json
+  new     2196   result.schema.json
+  new     978    scriptfy.manifest.json
+  new     6533   scripts/run.py
+
+What it may do once applied:
+  - when you use the applied skill, Claude Code runs `python3 scripts/run.py` on this computer, outside any container (the candidate was validated inside one)
+  - allowed-tools: none (the skill adds no permission and no hook)
+  - network: none declared by the plan; the script itself does not use the network (checked statically)
+
+To undo: the original skill is never changed; to undo this, run `scriptfy rollback` with this target folder (it asks for your approval; added in STEP 04-04)
+
+The candidate is now in the test folder under its alias; the original skill was not changed. To undo this, run `scriptfy rollback` for this folder (it asks for your approval).

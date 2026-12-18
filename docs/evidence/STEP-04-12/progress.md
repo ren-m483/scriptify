@@ -1,0 +1,14 @@
+- 04-12: acceptance 書いた。G: --out は既存フォルダ、mkdir なし、枠は実物と同じ。READY の訂正も記録
+- 04-12: テスト RED→GREEN（SKILL.md 2 件 RED、枠 4 件 RED、起動 8 件 RED）。実装後 99 件 pass。次: 変異テスト、Docker 候補テスト、世界
+- 04-12: 変異 35/35 検出（2 件は無限ループ＝テストが止まる）。SKILL.md=G、枠、起動を実装済み
+- 04-12: 世界 e2e-0412 作成、台帳 5.849771、declare/approve plan 済み
+- 04-12: freeze/convert 承認、prepare/install/check(指摘0)/seal 89e15e0b。originals 開始（台帳 5.849771）
+- 04-12: approve validate(利用者)→VALIDATED 7/7 G01-G09 ok。measure 開始（台帳 6.151）
+- 04-12: measure 42 done 失敗0 spent 7.537
+- 04-12: judge READY（時間の基準）tokens -15.04% wall -30.17% 品質21/21 対 21/21
+- 04-12: deploy 承認・適用(世代1)。起動をユーザーが承認（1回）
+- 04-12: 起動 1 回で合格（Skill 呼び出し、mkdir なし、--out=CSV のフォルダ、host python3 3.9.6、答え一致、0.0663 USD）
+- 04-12: 起動後に run_launch.py へ --ai-less を追加（テスト先行、RED 4 件）。AI なしの実行を実施
+- 04-12: approve rollback(利用者)→復元、2回目 exit 6、元の Skill 不変。次: 全テスト・文書・証拠
+- 04-12: ADR §16、台帳、results 保存。全テスト開始
+- 04-12: 証拠 report/ledger/test-results/environment/changes 完了。承認待ち

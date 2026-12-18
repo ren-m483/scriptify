@@ -1,9 +1,10 @@
-"""AT-0411-01: the direct candidate's SKILL.md tells Claude to make the output folder (E).
+"""AT-0412-01: the direct candidate's SKILL.md uses an EXISTING folder for the result (G).
 
-STEP 04-09's launch failed because run.py does not make its ``--out`` folder and nothing told
-Claude to make it. ``run.py`` must stay as it is: a ``mkdir()`` in a candidate is refused by the
-static check (rule C107), so the program is not changed (D is not done). Nothing here runs the
-candidate.
+STEP 04-11 (E: "make the folder with mkdir") measured HOLD: the extra ``mkdir`` turn cost more
+tokens than it saved. STEP 04-12 replaces that decision (ADR 0010 section 16): step 1 passes a
+folder that already exists (the one that holds the sales CSV), so no ``mkdir`` is needed and the
+skill stays one command. ``run.py`` must stay as it is (a ``mkdir()`` in a candidate is refused by
+the static check, rule C107). Nothing here runs the candidate.
 """
 
 import hashlib
@@ -14,7 +15,7 @@ from tests.direct_helpers import CANDIDATE
 SKILL = CANDIDATE / "SKILL.md"
 RUN = CANDIDATE / "scripts" / "run.py"
 RUN_SHA256 = "39713d702a9c1668493ee1e609bb847563ad1b0f1c42bac74e891f026740f180"
-# ^ the bytes of STEP 04-09 (with the future import): not changed by E
+# ^ the bytes of STEP 04-09 (with the future import): not changed by E or by G
 
 
 def step_one() -> str:
@@ -26,12 +27,18 @@ def test_run_py_is_not_changed_by_this_step():
     assert hashlib.sha256(RUN.read_bytes()).hexdigest() == RUN_SHA256
 
 
-def test_step_one_tells_claude_to_make_the_folder_before_the_program_runs():
+def test_step_one_passes_the_folder_that_holds_the_csv_and_needs_no_mkdir():
     one = step_one()
-    assert "mkdir" in one
-    assert one.index("mkdir") < one.index("python3 scripts/run.py")
-    assert re.search(r"does not make", one) and "exit code 2" in one
-    assert "--out <that folder>" in one
+    assert "mkdir" not in one and "mkdir" not in SKILL.read_text(encoding="utf-8")
+    assert "--out <the folder that holds the sales CSV>" in one
+    assert "python3 scripts/run.py --csv <the sales CSV>" in one
+
+
+def test_step_one_says_the_program_does_not_make_the_folder_and_what_it_replaces():
+    one = " ".join(step_one().split())
+    assert "already exist" in one
+    assert "does not make" in one and "exit code 2" in one
+    assert "result.json" in one and "replac" in one  # the program replaces a file of that name
 
 
 def test_the_skill_still_has_two_steps_and_one_program_line():
@@ -41,7 +48,6 @@ def test_the_skill_still_has_two_steps_and_one_program_line():
     assert "request" not in text.lower() and "--input" not in text
 
 
-def test_it_names_no_fixed_folder_and_no_option_of_mkdir():
+def test_it_names_no_fixed_folder():
     one = step_one()
-    assert "mkdir -p" not in one and "/t" + "mp" not in one
-    assert re.search(r"mkdir`", one) or "`mkdir " in one
+    assert "/t" + "mp" not in one and "/Users" not in one and "~/" not in one

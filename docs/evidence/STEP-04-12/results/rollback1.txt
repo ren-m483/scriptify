@@ -1,0 +1,13 @@
+Scriptfy rollback
+
+Done: take the applied skill away (nothing of the original is touched).
+Journal: committed (f9266c7d42574d3cb053aa91fc9abb19).
+The original skill was not changed. The one-time approval was used up.
+
+State:  DEPLOYED
+Name:   csv-sales-summary-scriptfy
+Target: skills (root:fc92d038)
+Action: remove - take the applied skill away (nothing of the original is touched)
+Generation: 1
+
+The original skill was not changed. The one-time approval was used up.
