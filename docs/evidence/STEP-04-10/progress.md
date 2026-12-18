@@ -1,0 +1,6 @@
+- 04-10: acceptance 書いた。F の枠: Bash は run.py と mkdir <session>/out の 2 つだけ。起動のやり直しは直前に承認を取る
+- 04-10: テスト 17 件（先に RED）、run_launch.py 実装、変異 15/15 検出。次: deploy 承認
+- 04-10: deploy 承認(利用者)→ convert deploy 済み
+- 04-10: ユーザー『起動を承認します』→ 起動のやり直し 1 回
+- 04-10: 起動 1 回: 成功 (mkdir 使用, program on host py3.9.6, answer==expected, 0.0676 USD)。次: rollback 承認
+- 04-10: rollback ok, again exit 6。次: 最終確認と証拠

@@ -1,0 +1,33 @@
+{
+ "exit_code": 0,
+ "wall_ms": 16582,
+ "metrics": {
+  "input_tokens": 8,
+  "output_tokens": 697,
+  "cache_creation_tokens": 14147,
+  "cache_read_tokens": 39796,
+  "total_tokens": 54648,
+  "duration_ms": 13801,
+  "num_turns": 5,
+  "tool_calls": 3,
+  "cost_usd": 0.06755359999999999,
+  "peak_prompt_tokens": 14149,
+  "usage_consistent": true
+ },
+ "session_ok": true,
+ "skill_tool_calls": [
+  {
+   "skill": "scriptfy-e2e:csv-sales-summary-scriptfy"
+  }
+ ],
+ "skill_tool_named_the_alias": true,
+ "program_ran_on_the_host": true,
+ "mkdir_used": true,
+ "bash_commands": [
+  "mkdir ~/Projects/scriptfy-e2e-0409/work/launch-04-10/session/out",
+  "python3 ~/Projects/scriptfy-e2e-0409/plugin/skills/csv-sales-summary-scriptfy/scripts/run.py --csv ~/Projects/scriptfy-e2e-0409/work/launch-04-10/session/input.csv --out ~/Projects/scriptfy-e2e-0409/work/launch-04-10/session/out"
+ ],
+ "answer_equals_expected": true,
+ "case_id": "csv-l1-normal-3200",
+ "claude": "2.1.333 (Claude Code)"
+}

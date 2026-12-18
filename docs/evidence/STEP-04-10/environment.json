@@ -1,0 +1,56 @@
+{
+ "step": "04-10 (temporary)",
+ "date": "2026-12-18",
+ "os": {
+  "name": "macOS",
+  "version": "26.6.2",
+  "arch": "x86_64"
+ },
+ "python": {
+  "dev_venv": "3.12.13 (~/.venvs/scriptfy)",
+  "host_python3_used_by_the_launch": "3.9.6 (/usr/bin/python3)"
+ },
+ "tools": {
+  "pytest": "9.2.0",
+  "ruff": "0.17.7",
+  "git": "2.50.1 (/usr/bin/git)"
+ },
+ "new_runtime_dependencies": "none",
+ "claude_code": {
+  "version": "2.1.333",
+  "model": "sonnet",
+  "sessions": 1,
+  "purpose": "the second launch of the applied alias (the user changed the once-only agreement to one retry and approved it in chat just before)",
+  "persistence": "none (--no-session-persistence)",
+  "plugin_dir_used": "the test plugin folder of the world only",
+  "permission_mode": "dontAsk",
+  "bash_allowed": "exactly two commands: python3 <the applied scripts/run.py> * ; mkdir <session folder>/out"
+ },
+ "spend_usd": {
+  "this_step": 0.067554,
+  "previous_steps_and_04_09": 4.016906,
+  "total": 4.08446,
+  "limit": 8.0
+ },
+ "ai_called_by_scriptfy": false,
+ "generated_code_executed_on_host": "once more, with the user's approval: the applied scripts/run.py, started by Claude Code on host python3 3.9.6; exit 0, answer equals expected",
+ "generated_code_executed_in_container": "none in this step (the AI-less run of STEP 04-09 used the same bytes)",
+ "approvals": "deploy and rollback were typed by the user at their own terminal; the second launch was approved by the user in chat before it ran; none was made by a helper or script",
+ "deploy_target": "~/Projects/scriptfy-e2e-0409/plugin/skills (a test folder; generation 2; removed again by rollback)",
+ "real_skill_folders_written": false,
+ "original_skill_changed": false,
+ "src_changed": [],
+ "design_document_and_plan_document_changed": false,
+ "fixtures_changed": false,
+ "docker": {
+  "images_pulled_in_this_step": 0,
+  "containers_left_after_the_step": 0
+ },
+ "design_and_plan_hashes_16": [
+  "6e7134e17297b477 (design, unchanged since 04-09)",
+  "e191d59a589de861 (plan, unchanged)"
+ ],
+ "plan_hash": "sha256:65c8374e89d1b5ebe27c232a534b64ff1bf32dea18eb6844dd12d31d923065dd",
+ "candidate_hash": "sha256:e52653186db7016f8153a275c7b5fad250bcfc19e720050f6a9f33cf85bafb45 (unchanged)",
+ "world": "~/Projects/scriptfy-e2e-0409"
+}

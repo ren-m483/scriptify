@@ -1,0 +1,29 @@
+STEP 04-10 (temporary) test results, 2026-12-18
+
+[Run]
+1. New tests (written before the script, RED confirmed first: 3 failed + 14 errors with the script missing):
+   tests/security/test_launch_safety_0410.py -> 17 passed (the launch script with Claude Code replaced by a fake).
+   tests/security/test_launch_safety.py (STEP 04-08, unchanged) -> 12 passed.
+2. Mutation check of docs/evidence/STEP-04-10/e2e/run_launch.py: 15 mutations (mkdir rule widened to `mkdir *`, to
+   `mkdir -p`, to `Bash(*)`; sealed-candidate check removed; work folder name back to the old one; session budget 0.30 -> 0.60;
+   the user's-word check removed; permission mode changed; budget check removed; once-only check removed; out folder name
+   changed; program rule widened; --strict-mcp-config removed; byte comparison weakened; mkdir record broken); 15/15 killed;
+   the file was restored byte-identically (sha256 checked).
+3. Full suite: ~/.venvs/scriptfy/bin/python -m pytest -> 4478 passed in 953.03s (0:15:53), exit 0 (04-09: 4461; +17).
+4. ruff check: All checks passed. ruff format --check: 325 files already formatted.
+5. Fixtures: 105 files, FROZEN.sha256 check 0 failures.
+6. Hashes (16): design 6e7134e17297b477 (unchanged since 04-09), plan e191d59a589de861 (unchanged).
+7. `.claude` directories in the repo: 0. Containers left (docker ps -a): 0. src/ diff: none. ~/.claude/skills: no file changed.
+   world.py check: the original skill is unchanged.
+
+[Real run, world ~/Projects/scriptfy-e2e-0409] (same sealed candidate sha256:e5265318..., Claude Code 2.1.333, model sonnet)
+- deploy preview: Python 3.9 or newer needed, this computer 3.9.6: ok. User `approve deploy`; applied (generation 2); bytes equal the sealed candidate.
+- Claude Code launch (once, after the user's chat approval of the retry): Skill called, `mkdir <session>/out` run, run.py run on host
+  python3 3.9.6, exit 0, answer equals expected (5 turns, 54,648 tokens, 0.0676 USD). PASSED (AT-0410-05).
+- User `approve rollback`; rollback ok (target empty); second rollback exit 6 (nothing_to_roll_back).
+- Spend (USD): this STEP 0.0676; total 4.0845 of the 8 USD limit.
+
+[Not run]
+- D / E (changing run.py or SKILL.md so that the program or the skill makes the out folder). Re-validation and re-measurement
+  (the candidate did not change). Repeating the launch to measure how often it works. Any run on the real ~/.claude, publishing,
+  auto-run registration. STEP 05-01 and later.
