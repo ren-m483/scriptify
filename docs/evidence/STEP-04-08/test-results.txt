@@ -1,0 +1,28 @@
+STEP 04-08 (temporary) test results, 2026-12-18
+
+[Run]
+1. New tests: tests/security/test_launch_safety.py -> 12 passed (the launch script with Claude Code replaced by a fake).
+2. Mutation check of docs/evidence/STEP-04-08/e2e/run_launch.py: 6 mutations (Bash rule widened to Bash(*), permission mode
+   changed, "launched once" check removed, session budget 0.30 -> 0.60, the user's-word check removed, the budget check
+   removed); 6/6 killed; the file was restored byte-identically (sha256 checked).
+3. Full suite: ~/.venvs/scriptfy/bin/python -m pytest -> 4365 passed in 613.11s, exit 0 (04-07: 4353; +12).
+4. ruff check: All checks passed. ruff format --check: 306 files already formatted.
+5. Fixtures: 105 files, FROZEN.sha256 check 0 failures.
+6. Design/plan hashes (16): 9aa727b1c6f16c33 / e191d59a589de861 (unchanged).
+7. `.claude` directories in the repo: 0. Containers left (docker ps -a): 0. src/ diff: none.
+8. world.py check (04-07 world): the original skill is unchanged. ~/.claude/skills: nothing newer than this session.
+
+[Measured on the real machine, user-approved]
+- convert deploy --preview: wrote nothing. convert deploy (after the user typed `deploy`): 6 files applied, journal committed;
+  the applied files are byte-identical to the sealed candidate (diff -r).
+- Claude Code launch (ONE session, user approved in chat just before; sonnet, Claude Code 2.1.333): the alias was called with the
+  Skill tool; scripts/run.py ran on the host; it FAILED: TypeError `dict | None` on host python3 3.9.6 (needs 3.10+).
+  Answer != expected result. 4 turns, 40,677 tokens, 0.0662 USD. NOT repeated (agreed: one launch). => AT-0408-05 FAILED.
+- AI-less run of the same applied files in the isolated container (python:3.12-slim): result == expected, 0 tokens,
+  no Skill call, ~1.3 s.
+- rollback (after the user typed `rollback`): the applied alias removed, journal committed, original unchanged;
+  a second rollback -> nothing_to_roll_back (exit 6).
+
+[Not run]
+- A fixed candidate (ADR 0010 12.3 A-C) and its re-validation, re-measurement, re-deploy and re-launch.
+- A second launch. Deployment to a real ~/.claude folder. Proposal 6 in the design document. STEP 05-01.

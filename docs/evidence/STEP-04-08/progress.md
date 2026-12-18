@@ -1,0 +1,3 @@
+- 04-08: §9.2 確認を ADR 0003 に記録、提案 6 の草案を ADR 0010 §11 に記録（設計書は不変）
+- 04-08: 起動スクリプト run_launch.py（claude/cli）と tests/security/test_launch_safety.py（12 件、変異 6/6 検出）を追加。deploy 承認待ち
+- 04-08: deploy/launch(失敗: host python3 3.9.6)/cli/rollback 完了。台帳 FAILED で更新

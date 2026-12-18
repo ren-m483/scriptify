@@ -1,0 +1,33 @@
+{
+ "step": "04-08 (temporary)",
+ "date": "2026-12-18",
+ "os": {"name": "macOS", "version": "26.6.2", "arch": "x86_64"},
+ "python": {"dev_venv": "3.12.13 (~/.venvs/scriptfy)", "host_python3_used_by_the_launch": "3.9.6"},
+ "tools": {"pytest": "9.2.0", "ruff": "0.17.7", "git": "2.50.1 (/usr/bin/git)"},
+ "new_runtime_dependencies": "none",
+ "claude_code": {
+  "version": "2.1.333",
+  "model": "sonnet",
+  "sessions": 1,
+  "purpose": "the one launch of the applied alias (user approved in chat just before)",
+  "persistence": "none (--no-session-persistence)",
+  "plugin_dir_used": "the test plugin folder of the world only",
+  "permission_mode": "dontAsk",
+  "bash_allowed": "one program: python3 <the applied scripts/run.py> *"
+ },
+ "spend_usd": {"launch": 0.066179, "previous_step_04_07": 1.715988, "total": 1.782167, "limit": 8.0},
+ "ai_called_by_scriptfy": false,
+ "generated_code_executed_on_host": "once, by the user's approval: the applied scripts/run.py, started by Claude Code (it failed with a TypeError on host python3 3.9.6)",
+ "generated_code_executed_in_container": "the AI-less run (python:3.12-slim, no network, read-only)",
+ "approvals": "deploy and rollback were typed by the user at their own terminal; the launch was approved by the user in chat before it ran; none was made by a helper or script",
+ "deploy_target": "~/Projects/scriptfy-e2e-0407/plugin/skills (a test folder; removed again by rollback)",
+ "real_skill_folders_written": false,
+ "original_skill_changed": false,
+ "src_changed": false,
+ "design_document_and_plan_document_changed": false,
+ "fixtures_changed": false,
+ "docker": {"images_pulled_in_this_step": 0, "containers_left_after_the_step": 0},
+ "design_and_plan_hashes_16": ["9aa727b1c6f16c33", "e191d59a589de861"],
+ "plan_hash": "sha256:f3641a88e953bf5b69f992779ecdbf7ea6b285f7bc5e2487d228ddf595e5fe09",
+ "candidate_hash": "sha256:7b5ecf27554521fc19fa3e2f95d16a0149a5ec91d19686d51c249d58ae1853db"
+}

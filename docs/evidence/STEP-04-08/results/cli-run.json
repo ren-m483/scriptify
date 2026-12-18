@@ -1,0 +1,10 @@
+{
+ "exit_code": 0,
+ "wall_ms": 1305,
+ "ai_used": false,
+ "tokens": 0,
+ "cost_usd": 0.0,
+ "case_id": "csv-l1-normal-3200",
+ "result_equals_expected": true,
+ "result_sha256": "e86c101dbac06b5a8092ecebf297bbd3c29fd4cb1a7fe7cb3411f9d93afe327d"
+}
