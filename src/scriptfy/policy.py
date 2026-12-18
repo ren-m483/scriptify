@@ -384,7 +384,9 @@ DATA_HANDLING = {
     "deploy": (
         "the validated candidate's files are copied from Scriptfy's staging folder into the "
         "folder you name; nothing is run and nothing is sent anywhere. Once there, Claude Code "
-        "may run its script on this computer, outside any container, when you use the skill"
+        "may run its script on this computer, outside any container, when you use the skill. "
+        "When it runs, the program writes its result into the output folder it is given, and "
+        "a file of the same name already there is replaced without asking"
     ),
     "rollback": (
         "files of the derived skill are read from your disk to compare them with what Scriptfy "

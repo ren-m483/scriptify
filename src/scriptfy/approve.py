@@ -153,6 +153,9 @@ def _deploy_lines(candidate_hash: str | None, view: dict) -> list[str]:
         "  once there  Claude Code may run its script (`python3 scripts/run.py`) on this computer,",
         "              outside any container, when you use the skill; it adds no permission",
         "              and no hook. This does not allow applying it anywhere else.",
+        "  writes      when it runs, its result (for example result.json) goes into the output",
+        "              folder it is given; a file of the same name already there is replaced",
+        "              without asking, so give it a folder with no file of yours of that name.",
         f"  to undo     {escape(view['restore'])}",
     ]
 

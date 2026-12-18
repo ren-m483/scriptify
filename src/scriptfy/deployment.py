@@ -478,6 +478,9 @@ def permissions() -> list[str]:
         "allowed-tools: none (the skill adds no permission and no hook)",
         "network: none declared by the plan; the script itself does not use the network "
         "(checked statically)",
+        "when it runs, the program writes its result (for example `result.json`) into the "
+        "output folder it is given, and a file of the same name already there is replaced "
+        "without asking: give it a folder that holds no file of yours with that name",
     ]
 
 

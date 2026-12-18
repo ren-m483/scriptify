@@ -1,0 +1,26 @@
+STEP 04-14 (temporary) test results, 2026-12-18
+
+[Run]
+1. New tests (written before the code; RED confirmed first: 4 failed, 2 guards passed):
+   tests/unit/test_overwrite_warning_0414.py   6  (the preview list has the warning as its 4th item and the 3 old items are unchanged;
+                                                   the preview body and the printed table carry it; the approval card of a deploy says it;
+                                                   the deploy 'data' line says it and the other operations' lines do not; the old sentences
+                                                   of the deploy texts are still there; no hash and no exit code changes)
+2. Mutation check of the three texts: 8 meaningful mutations (deployment 3, approve 2, policy 3), 8/8 detected; one more
+   mutation only added a word and kept every required phrase (an equivalent mutant) and was replaced by two real ones.
+   src/ restored byte-identically each time (git diff -- src shows only the 10 intended lines).
+3. Related existing tests unchanged and passing: test_deployment, test_min_python, test_policy_gate, test_approve_cli + the new file: 386 passed.
+4. Full suite: ~/.venvs/scriptfy/bin/python -m pytest -> **1 failed, 4683 passed** in 1373.00s (0:22:53).
+   The failure: tests/integration/test_runner_docker.py::test_what_is_in_out_is_never_followed_and_odd_things_are_violations[source3-not an
+   allowed file name]: `assert result["ran"] and result["exit_code"] == 0` saw exit_code 137 (the container was killed). The machine's load average
+   was 45-87 in that time (Docker VM, the app, indexing). Nothing in this STEP touches the runner (three texts only). The whole file passed on
+   its own run afterwards (40 passed in 62 s, load 9), and `docker ps -a` shows 0 containers. NOT hidden or changed. The same file had another
+   load-related failure in STEP 04-12 (a disk-free measurement); a second full run was not made.
+5. ruff check: All checks passed. ruff format --check: 376 files already formatted.
+6. Fixtures: 105 files, FROZEN.sha256 check 0 failures.
+7. Hashes: design c75190bd9b38... and plan e191d59a589de861 (both unchanged).
+8. `.claude` directories in the repo: 0. Containers left (docker ps -a): 0. ~/.claude/skills: no file changed.
+
+[Not run]
+- Any real run, Claude Code session, world, deploy, launch, re-validation or re-measurement (the candidate is unchanged; no cost).
+- A run-time protection (run.py refusing to replace a result.json), a change of the plan or of the candidate, 05-01 onward.
