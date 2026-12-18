@@ -1,0 +1,294 @@
+{
+  "break_even": {
+    "cost_kind": null,
+    "optimization_cost_tokens": null,
+    "runs": null,
+    "saving_per_run": 3475,
+    "state": "n/a"
+  },
+  "candidate_hash": "sha256:e52653186db7016f8153a275c7b5fad250bcfc19e720050f6a9f33cf85bafb45",
+  "conditions": [
+    {
+      "detail": "every case ran the same number of times (at least 3) in each version",
+      "id": "B01",
+      "ok": true
+    },
+    {
+      "detail": "the sessions ran in one unbroken order that alternates the versions",
+      "id": "B02",
+      "ok": true
+    },
+    {
+      "detail": "both versions had the same prompt, tools and permissions, in fresh sessions",
+      "id": "B03",
+      "ok": true
+    },
+    {
+      "detail": "no session counted its tokens twice",
+      "id": "B04",
+      "ok": true
+    }
+  ],
+  "criteria": {
+    "time": {
+      "after": 13334,
+      "before": 17833,
+      "met": true,
+      "percent": "25.23",
+      "threshold_percent": 20
+    },
+    "tokens": {
+      "after": 19686,
+      "before": 23161,
+      "met": false,
+      "percent": "15.00",
+      "threshold_percent": 30
+    },
+    "tokens_not_worse": true
+  },
+  "derived_metrics": [
+    "peak_prompt_tokens"
+  ],
+  "evaluation_hash": "sha256:ff22078baad52482e19463692f1c3d31596d12b5d257cd26296570423e3cb0ef",
+  "limits": [
+    "Each version ran in fresh sessions of one model on one machine; the SKILL.md text was put in the prompt, so the cost of a skill's description in the skill list is not measured.",
+    "Tokens are the model's own counts: total = input + output + cache creation + cache read. Cache reads are cheap in money but are counted as tokens, as design section 12 says.",
+    "peak_prompt_tokens is derived from the per-call usage of the stream; it is not a field the tool documents, and it does not decide anything.",
+    "The inputs are the frozen cases (small files); a larger input may change the result."
+  ],
+  "meta": {
+    "conditions": {
+      "permission_mode": "dontAsk",
+      "same_prompt": true,
+      "session_persistence": false,
+      "tools": [
+        "Bash",
+        "Read",
+        "Write"
+      ]
+    },
+    "executed_at": "2026-12-18T06:03:14Z",
+    "model": "sonnet",
+    "sessions": 42,
+    "tool": "claude-code 2.1.333"
+  },
+  "per_case": [
+    {
+      "candidate": {
+        "passed": 3,
+        "sessions": 3,
+        "total_tokens": 20245
+      },
+      "case_id": "csv-l1-normal-3200",
+      "original": {
+        "passed": 3,
+        "sessions": 3,
+        "total_tokens": 23173
+      }
+    },
+    {
+      "candidate": {
+        "passed": 3,
+        "sessions": 3,
+        "total_tokens": 20177
+      },
+      "case_id": "csv-l2-quoted-unicode-ties-3200",
+      "original": {
+        "passed": 3,
+        "sessions": 3,
+        "total_tokens": 23175
+      }
+    },
+    {
+      "candidate": {
+        "passed": 3,
+        "sessions": 3,
+        "total_tokens": 19632
+      },
+      "case_id": "csv-l3-bad-quantity-deep-3200",
+      "original": {
+        "passed": 3,
+        "sessions": 3,
+        "total_tokens": 22572
+      }
+    },
+    {
+      "candidate": {
+        "passed": 3,
+        "sessions": 3,
+        "total_tokens": 19652
+      },
+      "case_id": "csv-s1-header-only",
+      "original": {
+        "passed": 3,
+        "sessions": 3,
+        "total_tokens": 34785
+      }
+    },
+    {
+      "candidate": {
+        "passed": 3,
+        "sessions": 3,
+        "total_tokens": 19629
+      },
+      "case_id": "csv-s2-missing-columns",
+      "original": {
+        "passed": 3,
+        "sessions": 3,
+        "total_tokens": 22974
+      }
+    },
+    {
+      "candidate": {
+        "passed": 3,
+        "sessions": 3,
+        "total_tokens": 20203
+      },
+      "case_id": "csv-h1-independent-normal-3200",
+      "original": {
+        "passed": 3,
+        "sessions": 3,
+        "total_tokens": 23644
+      }
+    },
+    {
+      "candidate": {
+        "passed": 3,
+        "sessions": 3,
+        "total_tokens": 19665
+      },
+      "case_id": "csv-h2-independent-negative-deep-3200",
+      "original": {
+        "passed": 3,
+        "sessions": 3,
+        "total_tokens": 22583
+      }
+    }
+  ],
+  "performance_status": "PASS",
+  "plan_hash": "sha256:65c8374e89d1b5ebe27c232a534b64ff1bf32dea18eb6844dd12d31d923065dd",
+  "quality": {
+    "candidate": {
+      "failed_sessions": 0,
+      "passed": 21,
+      "rate": "100.00",
+      "sessions": 21
+    },
+    "equivalent": true,
+    "original": {
+      "failed_sessions": 0,
+      "passed": 21,
+      "rate": "100.00",
+      "sessions": 21
+    },
+    "worse_cases": []
+  },
+  "reasons": [],
+  "state": "READY",
+  "thresholds": {
+    "min_runs": 3,
+    "time_percent": 20,
+    "tokens_percent": 30
+  },
+  "verdict": "pass",
+  "versions": {
+    "candidate": {
+      "metrics": {
+        "cache_creation_tokens": {
+          "median": 4669,
+          "missing": 0
+        },
+        "cache_read_tokens": {
+          "median": 14681,
+          "missing": 0
+        },
+        "cost_usd": {
+          "median": 0.023472100000000003,
+          "missing": 0
+        },
+        "duration_ms": {
+          "median": 11884,
+          "missing": 0
+        },
+        "input_tokens": {
+          "median": 4,
+          "missing": 0
+        },
+        "num_turns": {
+          "median": 2,
+          "missing": 0
+        },
+        "output_tokens": {
+          "median": 331,
+          "missing": 0
+        },
+        "peak_prompt_tokens": {
+          "median": 9896,
+          "missing": 0
+        },
+        "tool_calls": {
+          "median": 1,
+          "missing": 0
+        },
+        "total_tokens": {
+          "median": 19686,
+          "missing": 0
+        },
+        "wall_ms": {
+          "median": 13334,
+          "missing": 0
+        }
+      },
+      "sessions": 21
+    },
+    "original": {
+      "metrics": {
+        "cache_creation_tokens": {
+          "median": 6404,
+          "missing": 0
+        },
+        "cache_read_tokens": {
+          "median": 15290,
+          "missing": 0
+        },
+        "cost_usd": {
+          "median": 0.041295,
+          "missing": 0
+        },
+        "duration_ms": {
+          "median": 16524,
+          "missing": 0
+        },
+        "input_tokens": {
+          "median": 4,
+          "missing": 0
+        },
+        "num_turns": {
+          "median": 3,
+          "missing": 0
+        },
+        "output_tokens": {
+          "median": 1415,
+          "missing": 0
+        },
+        "peak_prompt_tokens": {
+          "median": 11631,
+          "missing": 0
+        },
+        "tool_calls": {
+          "median": 1,
+          "missing": 0
+        },
+        "total_tokens": {
+          "median": 23161,
+          "missing": 0
+        },
+        "wall_ms": {
+          "median": 17833,
+          "missing": 0
+        }
+      },
+      "sessions": 21
+    }
+  }
+}

@@ -1,0 +1,12 @@
+- 04-09: acceptance.md を実装の前に作成（AT-0409-01〜14）
+- 04-09: 設計書 §8.2 に提案 6 を追記（旧 sha256 9aa727b1c6f16c33…、新 6e7134e17297b477…）。tests/unit/test_design_section_8_2.py 4 件。B のテスト tests/unit/test_min_python.py を先に書いた（RED 確認）
+- 04-09: B 実装（hostpython.py 新規、staging/deployment/deploy_gate/cli/reporting）、変異 23/23 検出、A: run.py に from __future__ import annotations、直接候補のマニフェストに min_python=3.9。受入表 AT-10-11 追加
+- 04-09: 全テスト 1 件失敗（AT-10-11 の STEP 04-09 が計画書にない）→ 行の STEP を 04-05 に付け替え、欄に注記。期待値はゆるめていない
+- 04-09: 世界 e2e-0409 作成、declare/plan/convert 承認済み、plan freeze (65c8374e…)、候補を install、check 合格、seal
+- 04-09: run_originals を台帳の前に始めてしまい、子セッション(pid 3213)ごと停止。費用不明のため上限 0.50 USD を台帳に計上。work/originals を作り直して再開
+- 04-09: 7 originals (spent 2.559 total), approve validate, convert validate = VALIDATED 7/7, G01-G09 ok。次: measure
+- 04-09: measure 42 sessions done, 0 failures, spent 3.951
+- 04-09: judge = READY (tokens -15.00%, wall -25.23%, quality 21/21 vs 21/21)
+- 04-09: deploy done (gen 1). ユーザー『起動を承認します』→ run_launch claude 1回
+- 04-09: launch 1回: python 3.9.6 で構文は通り集計まで進んだが --out フォルダが無く exit 2（候補は out を作らない。起動枠の Bash は mkdir 不可）。answer_equals_expected=false。やり直さない
+- 04-09: rollback ok, rollback again exit 6. 最終確認へ

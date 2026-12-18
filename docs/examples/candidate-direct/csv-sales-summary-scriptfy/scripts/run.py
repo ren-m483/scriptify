@@ -13,6 +13,8 @@ Only the standard library is used. Money is counted in whole cents with integers
 rounded and no binary floating point is involved.
 """
 
+from __future__ import annotations
+
 import argparse
 import csv
 import json

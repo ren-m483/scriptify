@@ -48,6 +48,7 @@ from scriptfy import (
     deploy_ledger,
     deployer,
     deployment,
+    hostpython,
     inventory,
     isolated_run,
     plan,
@@ -2004,10 +2005,12 @@ def run_convert_deploy(args: argparse.Namespace, loaded) -> int:  # noqa: PLR091
     roots = _roots(args)
     if not roots:
         return EXIT_INPUT_ERROR
+    # Ask python3 of this computer for its version only when the candidate declares a minimum.
+    probed = hostpython.probe() if inspected["min_python"] is not None else None
     found = deploy_gate.gather(
         state_dir=state_dir, skill_id=args.skill_id, digest=digest, document=document,
         skill=skill, report=report, roots=roots, target_root=args.target_root,
-        candidate_hash=inspected["candidate_hash"], inspected=inspected,
+        candidate_hash=inspected["candidate_hash"], inspected=inspected, host_python=probed,
     )  # fmt: skip
     candidate = inspected["candidate_hash"]
     stop = deployment.decide(found["facts"])
@@ -2046,6 +2049,7 @@ def run_convert_deploy(args: argparse.Namespace, loaded) -> int:  # noqa: PLR091
         validation=records["validation"], benchmark=records["benchmark"],
         candidate_hash=candidate, binding=found["binding"], previous=previous,
         replaces=live["generation"] if live is not None else None,
+        host_python=found["facts"]["host_python"],
     )  # fmt: skip
     base = {
         "command": "deploy",

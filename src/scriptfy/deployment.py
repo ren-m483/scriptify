@@ -105,6 +105,16 @@ STOPS = {
     "name_conflict": (
         EXIT_CHANGED, "another skill already has this name; two skills must not share a name"
     ),
+    "host_python_too_old": (
+        EXIT_REFUSED,
+        "the python3 on this computer is older than the candidate says it needs; use a newer "
+        "python3 or a candidate that supports this one",
+    ),
+    "host_python_unknown": (
+        EXIT_REFUSED,
+        "the version of the python3 on this computer could not be read, so the candidate cannot "
+        "be checked against the oldest Python it needs",
+    ),
     "interrupted": (
         EXIT_CHANGED,
         "an earlier application or rollback of this skill did not finish (the journal has a "
@@ -358,6 +368,45 @@ def stop_for(code: str) -> dict:
     return _stop(code)
 
 
+def _version(text) -> tuple[int, int] | None:
+    parts = str(text).split(".")
+    if len(parts) < 2 or not all(p.isdigit() for p in parts):
+        return None
+    return int(parts[0]), int(parts[1])
+
+
+def host_python_fact(declared: str | None, probed: dict | None) -> dict:
+    """What is known about the python3 of this computer against the candidate's minimum.
+
+    ``status`` is ``not_declared`` (nothing to check), ``ok``, ``too_old`` or ``unknown`` (a
+    minimum is declared but the version was not read). The numbers are compared as numbers.
+    """
+    fact = {"status": "not_declared", "declared": declared, "found": None, "reason": None}
+    if declared is None:
+        return fact
+    wanted = _version(declared)
+    found = (probed or {}).get("found")
+    seen = _version(found) if found is not None else None
+    if wanted is None or seen is None:
+        reason = (probed or {}).get("reason") or "python3 was not asked for its version"
+        return fact | {"status": "unknown", "reason": reason}
+    return fact | {"status": "ok" if seen >= wanted else "too_old", "found": found}
+
+
+def _host_python_stop(fact: dict | None) -> dict | None:
+    if fact is None:
+        return None
+    if fact["status"] == "too_old":
+        return _stop(
+            "host_python_too_old",
+            f"{STOPS['host_python_too_old'][1]} "
+            f"(it needs {fact['declared']}, found {fact['found']})",
+        )
+    if fact["status"] == "unknown":
+        return _stop("host_python_unknown", f"{STOPS['host_python_unknown'][1]} ({fact['reason']})")
+    return None
+
+
 def decide(facts: dict) -> dict | None:
     """The first reason an application may not go ahead, or ``None``.
 
@@ -399,6 +448,9 @@ def decide(facts: dict) -> dict | None:
     if facts["conflict"] is not None:
         code, message = facts["conflict"]
         return _stop(code, message)
+    stop = _host_python_stop(facts.get("host_python"))
+    if stop is not None:
+        return stop
     state = facts["state"]
     if state == "EDITED":
         return _stop("edited")
@@ -453,6 +505,7 @@ def _file_changes(files: list[dict], previous: dict[str, str] | None) -> list[di
 def preview_body(
     *, alias, root, files, files_total, validation, benchmark, candidate_hash, binding,
     previous: dict[str, str] | None = None, replaces: int | None = None,
+    host_python: dict | None = None,
 ) -> dict:  # fmt: skip
     """What an application (or an update of the generation ``replaces``) would do, for a person
     to read. No path, no file content."""
@@ -478,6 +531,7 @@ def preview_body(
         "files": shown,
         "files_total": files_total,
         "permissions": permissions(),
+        "host_python": host_python,
         "tests": tests,
         "measurements": measured,
         "restore": RESTORE,

@@ -1,0 +1,71 @@
+{
+ "step": "04-09 (temporary)",
+ "date": "2026-12-18",
+ "os": {
+  "name": "macOS",
+  "version": "26.6.2",
+  "arch": "x86_64"
+ },
+ "python": {
+  "dev_venv": "3.12.13 (~/.venvs/scriptfy)",
+  "host_python3_used_by_the_launch": "3.9.6 (/usr/bin/python3)"
+ },
+ "tools": {
+  "pytest": "9.2.0",
+  "ruff": "0.17.7",
+  "git": "2.50.1 (/usr/bin/git)"
+ },
+ "new_runtime_dependencies": "none",
+ "claude_code": {
+  "version": "2.1.333",
+  "model": "sonnet",
+  "sessions": 50,
+  "purpose": "7 original runs, 42 measured sessions, and the one launch of the applied alias (user approved in chat just before)",
+  "persistence": "none (--no-session-persistence)",
+  "plugin_dir_used": "the test plugin folder of the world only",
+  "permission_mode": "dontAsk",
+  "bash_allowed": "originals/benchmark: the sandbox wrapper only; launch: python3 <the applied scripts/run.py> *"
+ },
+ "spend_usd": {
+  "this_step_measured": 1.7347,
+  "booked_upper_bound_for_a_stopped_session": 0.5,
+  "previous_steps_04_07_04_08": 1.782167,
+  "total": 4.016906,
+  "limit": 8.0
+ },
+ "ai_called_by_scriptfy": false,
+ "generated_code_executed_on_host": "once, with the user's approval: the applied scripts/run.py, started by Claude Code (it ran on host python3 3.9.6 and ended with exit 2: the --out folder did not exist)",
+ "generated_code_executed_in_container": "the AI-less run (python:3.12-slim, no network, read-only)",
+ "approvals": "declare, plan, convert, validate, deploy and rollback were typed by the user at their own terminal; the launch was approved by the user in chat before it ran; none was made by a helper or script",
+ "deploy_target": "~/Projects/scriptfy-e2e-0409/plugin/skills (a test folder; removed again by rollback)",
+ "real_skill_folders_written": false,
+ "original_skill_changed": false,
+ "src_changed": [
+  "staging.py",
+  "deployment.py",
+  "deploy_gate.py",
+  "cli.py",
+  "reporting.py",
+  "hostpython.py (new)"
+ ],
+ "design_document_and_plan_document_changed": "design: yes (section 8.2 addition only, hash changed); plan: no",
+ "fixtures_changed": false,
+ "docker": {
+  "images_pulled_in_this_step": 0,
+  "containers_left_after_the_step": 0
+ },
+ "design_and_plan_hashes_16": [
+  "6e7134e17297b477 (design, new)",
+  "e191d59a589de861 (plan, unchanged)"
+ ],
+ "plan_hash": "sha256:65c8374e89d1b5ebe27c232a534b64ff1bf32dea18eb6844dd12d31d923065dd",
+ "candidate_hash": "sha256:e52653186db7016f8153a275c7b5fad250bcfc19e720050f6a9f33cf85bafb45",
+ "design_hash": {
+  "old": "9aa727b1c6f16c334186ac72f579a838fb05dae8525bed0fff5536bc0496391b",
+  "new": "6e7134e17297b477dfcd77fe462911a109d36d83ec475f52167b4adb99dfd8ea",
+  "plan_unchanged": "e191d59a589de861f236870fd62057ac442a590794535f907c1e4467ff478060",
+  "note": "the plan.json of this world equals that of STEP 04-07 except skill_id, so its plan hash differs (the acceptance text said 'same bytes'; that was wrong)"
+ },
+ "world": "~/Projects/scriptfy-e2e-0409",
+ "safety_test_change": "one narrow exception in tests/security/test_runner_safety.py (hostpython.py), with a dedicated test; disclosed in report.md"
+}

@@ -18,11 +18,12 @@ INLINE_CANDIDATE = (
 )
 MAKER = STEP7 / "e2e" / "make_plan.py"
 COMMAND = ["python3", "scripts/run.py", "--csv", "{input_path}", "--out", "{output_dir}"]
+MIN_PYTHON = "3.9"  # the oldest Python the candidate was run on for real (STEP 04-09)
 
 
 def direct_manifest(document: dict, folder: Path) -> dict:
     data = manifest_for(document, folder)
-    data["runtime"] = data["runtime"] | {"command": list(COMMAND)}
+    data["runtime"] = data["runtime"] | {"command": list(COMMAND), "min_python": MIN_PYTHON}
     return data
 
 

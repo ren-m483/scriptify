@@ -160,7 +160,11 @@ def test_a_pattern_that_could_hang_the_host_is_refused_not_matched():
 def test_no_other_module_of_scriptfy_starts_a_process():
     starters = []
     for path in sorted(SRC.glob("*.py")):
-        if path.name == "runner.py":
+        # STEP 04-09: ``hostpython.py`` starts one program, ``python3 -I -c <version>``, to learn
+        # the version of the python3 of this computer (never a candidate). It is held to that by
+        # ``test_hostpython_is_the_only_other_module_that_starts_a_process`` below and by
+        # ``tests/unit/test_min_python.py``; every other module is still held to this test.
+        if path.name in ("runner.py", "hostpython.py"):
             continue
         if imports(path) & {"subprocess", "multiprocessing", "pty"}:
             starters.append(path.name)
@@ -174,6 +178,28 @@ def test_no_other_module_of_scriptfy_starts_a_process():
             }:
                 starters.append(path.name)
     assert starters == [], starters
+
+
+def test_hostpython_is_the_only_other_module_that_starts_a_process():
+    starters = sorted(
+        path.name for path in SRC.glob("*.py") if imports(path) & {"subprocess", "multiprocessing"}
+    )
+    assert starters == ["hostpython.py", "runner.py"]
+    text = (SRC / "hostpython.py").read_text(encoding="utf-8")
+    assert text.count("subprocess.run(") == 1 and "Popen" not in text
+    for forbidden in (
+        "shell",
+        "os.system",
+        "os.popen",
+        "exec(",
+        "eval(",
+        "importlib",
+        "sys.executable",
+    ):
+        assert forbidden not in text, forbidden
+    # what it starts: the python3 found on an absolute PATH folder, asked for its version only
+    assert '"-I", "-c", CODE' in text and "env={" in text and "stdin=subprocess.DEVNULL" in text
+    assert text.count("shutil.which(") == 1 and 'shutil.which("python3"' in text
 
 
 def test_only_the_cli_and_the_runs_module_use_the_runner():

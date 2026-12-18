@@ -66,9 +66,13 @@ def original_keys(folder: Path | None) -> list[str] | None:
 def gather(
     *, state_dir, skill_id: str, digest: str, document: dict, skill: dict, report: dict,
     roots: list[inventory.Root], target_root: str, candidate_hash: str | None,
-    inspected: dict | None = None,
+    inspected: dict | None = None, host_python: dict | None = None,
 ) -> dict:  # fmt: skip
     """The facts for ``deployment.decide`` and what the preview and the approval show.
+
+    ``host_python`` is what was read from the python3 of this computer (``{"found", "reason"}``);
+    it is judged against the candidate's declared minimum only when the candidate is judged
+    (``inspected`` is given). Nothing is started here.
 
     ``inspected`` is the result of ``staging.inspect`` of the candidate's folder; without it
     (the approval dialog) the folder is not judged and ``candidate_hash`` is taken as given.
@@ -171,6 +175,8 @@ def gather(
         "candidate_hash": digest_of,
         "live_candidate": live["candidate_hash"] if live is not None else None,
     }
+    if inspected is not None:
+        facts["host_python"] = deployment.host_python_fact(inspected.get("min_python"), host_python)
     return {
         "facts": facts,
         "live": live,

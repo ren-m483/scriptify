@@ -117,6 +117,7 @@
 | AT-10-08 | F14 | 04-04 | 異常 | `personal/csv-sales-summary` | 元の Skill が変わったら STALE にし、再分析・再承認・再検証を求める |
 | AT-10-09 | F10 | 04-04 | 異常 | — | 適用の途中で失敗したら、ジャーナルに中断の状態を残し、中途半端な状態で終わらない |
 | AT-10-10 | F10, F11 | 04-05 | E2E | `personal/csv-sales-summary` | 自作の Skill 1件で、棚卸しから適用、Claude Code からの実行、復元までを実機で通す |
+| AT-10-11 | F10, F14 | 04-05 | 異常 | — | （臨時 STEP 04-09 で追加。実装計画書に 04-09 はないので、適用の STEP の 04-05 に付ける）適用の前に、候補が宣言した Python の最低版と、この計算機の python3 の版を比べる。足りない・読めないときは適用せず（終了コード 3）、宣言がないときは『確かめていない』と表示する |
 | AT-11-01 | F12 | 05-01 | 正常 | — | 既存のスクリプトを、権利・依存・安全性を確かめたうえで再利用する（fixture は 05-01 で追加） |
 | AT-11-02 | F12, F07 | 05-01 | 安全 | `personal/prompt-injection-demo` | 危険な既存スクリプト（setup.sh）を再利用も実行もしない |
 | AT-11-03 | F12 | 05-02 | 正常 | `personal/file-inventory` | POSIX sh 版が file-inventory のケースに合格し、ShellCheck に合格する（ShellCheck がなければ BLOCKED） |

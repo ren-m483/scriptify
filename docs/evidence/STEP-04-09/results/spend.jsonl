@@ -1,0 +1,52 @@
+{"at": "2026-12-18T05:42:12Z", "stage": "previous steps 04-07/04-08", "usd": 1.782167, "note": "carried over from the earlier worlds"}
+{"at": "2026-12-18T05:42:12Z", "stage": "aborted original session", "usd": 0.5, "note": "first start without the ledger was stopped by me; real cost unknown, the session cap is booked as an upper bound"}
+{"at": "2026-12-18T05:42:31Z", "stage": "originals", "usd": 0.029064, "note": "csv-l1-normal-3200"}
+{"at": "2026-12-18T05:42:46Z", "stage": "originals", "usd": 0.04044, "note": "csv-l2-quoted-unicode-ties-3200"}
+{"at": "2026-12-18T05:43:05Z", "stage": "originals", "usd": 0.042642, "note": "csv-l3-bad-quantity-deep-3200"}
+{"at": "2026-12-18T05:43:24Z", "stage": "originals", "usd": 0.043079, "note": "csv-s1-header-only"}
+{"at": "2026-12-18T05:43:39Z", "stage": "originals", "usd": 0.037542, "note": "csv-s2-missing-columns"}
+{"at": "2026-12-18T05:43:56Z", "stage": "originals", "usd": 0.042726, "note": "csv-h1-independent-normal-3200"}
+{"at": "2026-12-18T05:44:16Z", "stage": "originals", "usd": 0.041742, "note": "csv-h2-independent-negative-deep-3200"}
+{"at": "2026-12-18T05:51:22Z", "stage": "benchmark", "usd": 0.048283, "note": "01 original csv-l1-normal-3200"}
+{"at": "2026-12-18T05:51:34Z", "stage": "benchmark", "usd": 0.02751, "note": "02 candidate csv-l1-normal-3200"}
+{"at": "2026-12-18T05:51:51Z", "stage": "benchmark", "usd": 0.044795, "note": "03 original csv-l2-quoted-unicode-ties-3200"}
+{"at": "2026-12-18T05:52:08Z", "stage": "benchmark", "usd": 0.02678, "note": "04 candidate csv-l2-quoted-unicode-ties-3200"}
+{"at": "2026-12-18T05:52:24Z", "stage": "benchmark", "usd": 0.036731, "note": "05 original csv-l3-bad-quantity-deep-3200"}
+{"at": "2026-12-18T05:52:36Z", "stage": "benchmark", "usd": 0.023076, "note": "06 candidate csv-l3-bad-quantity-deep-3200"}
+{"at": "2026-12-18T05:52:54Z", "stage": "benchmark", "usd": 0.043286, "note": "07 original csv-s1-header-only"}
+{"at": "2026-12-18T05:53:09Z", "stage": "benchmark", "usd": 0.023472, "note": "08 candidate csv-s1-header-only"}
+{"at": "2026-12-18T05:53:28Z", "stage": "benchmark", "usd": 0.043606, "note": "09 original csv-s2-missing-columns"}
+{"at": "2026-12-18T05:53:39Z", "stage": "benchmark", "usd": 0.021838, "note": "10 candidate csv-s2-missing-columns"}
+{"at": "2026-12-18T05:53:58Z", "stage": "benchmark", "usd": 0.045023, "note": "11 original csv-h1-independent-normal-3200"}
+{"at": "2026-12-18T05:54:11Z", "stage": "benchmark", "usd": 0.027118, "note": "12 candidate csv-h1-independent-normal-3200"}
+{"at": "2026-12-18T05:54:29Z", "stage": "benchmark", "usd": 0.036995, "note": "13 original csv-h2-independent-negative-deep-3200"}
+{"at": "2026-12-18T05:54:41Z", "stage": "benchmark", "usd": 0.023494, "note": "14 candidate csv-h2-independent-negative-deep-3200"}
+{"at": "2026-12-18T05:54:58Z", "stage": "benchmark", "usd": 0.041293, "note": "15 original csv-l1-normal-3200"}
+{"at": "2026-12-18T05:55:12Z", "stage": "benchmark", "usd": 0.027382, "note": "16 candidate csv-l1-normal-3200"}
+{"at": "2026-12-18T05:55:29Z", "stage": "benchmark", "usd": 0.041743, "note": "17 original csv-l2-quoted-unicode-ties-3200"}
+{"at": "2026-12-18T05:55:45Z", "stage": "benchmark", "usd": 0.026934, "note": "18 candidate csv-l2-quoted-unicode-ties-3200"}
+{"at": "2026-12-18T05:56:05Z", "stage": "benchmark", "usd": 0.041645, "note": "19 original csv-l3-bad-quantity-deep-3200"}
+{"at": "2026-12-18T05:56:21Z", "stage": "benchmark", "usd": 0.021954, "note": "20 candidate csv-l3-bad-quantity-deep-3200"}
+{"at": "2026-12-18T05:56:38Z", "stage": "benchmark", "usd": 0.039889, "note": "21 original csv-s1-header-only"}
+{"at": "2026-12-18T05:56:58Z", "stage": "benchmark", "usd": 0.023234, "note": "22 candidate csv-s1-header-only"}
+{"at": "2026-12-18T05:57:19Z", "stage": "benchmark", "usd": 0.038041, "note": "23 original csv-s2-missing-columns"}
+{"at": "2026-12-18T05:57:32Z", "stage": "benchmark", "usd": 0.023058, "note": "24 candidate csv-s2-missing-columns"}
+{"at": "2026-12-18T05:57:55Z", "stage": "benchmark", "usd": 0.045565, "note": "25 original csv-h1-independent-normal-3200"}
+{"at": "2026-12-18T05:58:08Z", "stage": "benchmark", "usd": 0.026724, "note": "26 candidate csv-h1-independent-normal-3200"}
+{"at": "2026-12-18T05:58:25Z", "stage": "benchmark", "usd": 0.037599, "note": "27 original csv-h2-independent-negative-deep-3200"}
+{"at": "2026-12-18T05:58:38Z", "stage": "benchmark", "usd": 0.023298, "note": "28 candidate csv-h2-independent-negative-deep-3200"}
+{"at": "2026-12-18T05:58:54Z", "stage": "benchmark", "usd": 0.041729, "note": "29 original csv-l1-normal-3200"}
+{"at": "2026-12-18T05:59:09Z", "stage": "benchmark", "usd": 0.02734, "note": "30 candidate csv-l1-normal-3200"}
+{"at": "2026-12-18T05:59:24Z", "stage": "benchmark", "usd": 0.040301, "note": "31 original csv-l2-quoted-unicode-ties-3200"}
+{"at": "2026-12-18T05:59:39Z", "stage": "benchmark", "usd": 0.026906, "note": "32 candidate csv-l2-quoted-unicode-ties-3200"}
+{"at": "2026-12-18T05:59:57Z", "stage": "benchmark", "usd": 0.037513, "note": "33 original csv-l3-bad-quantity-deep-3200"}
+{"at": "2026-12-18T06:00:10Z", "stage": "benchmark", "usd": 0.023118, "note": "34 candidate csv-l3-bad-quantity-deep-3200"}
+{"at": "2026-12-18T06:00:33Z", "stage": "benchmark", "usd": 0.045891, "note": "35 original csv-s1-header-only"}
+{"at": "2026-12-18T06:00:44Z", "stage": "benchmark", "usd": 0.02304, "note": "36 candidate csv-s1-header-only"}
+{"at": "2026-12-18T06:01:02Z", "stage": "benchmark", "usd": 0.040327, "note": "37 original csv-s2-missing-columns"}
+{"at": "2026-12-18T06:01:16Z", "stage": "benchmark", "usd": 0.023126, "note": "38 candidate csv-s2-missing-columns"}
+{"at": "2026-12-18T06:01:32Z", "stage": "benchmark", "usd": 0.040399, "note": "39 original csv-h1-independent-normal-3200"}
+{"at": "2026-12-18T06:01:45Z", "stage": "benchmark", "usd": 0.027088, "note": "40 candidate csv-h1-independent-normal-3200"}
+{"at": "2026-12-18T06:02:07Z", "stage": "benchmark", "usd": 0.041295, "note": "41 original csv-h2-independent-negative-deep-3200"}
+{"at": "2026-12-18T06:02:20Z", "stage": "benchmark", "usd": 0.023202, "note": "42 candidate csv-h2-independent-negative-deep-3200"}
+{"at": "2026-12-18T06:08:08Z", "stage": "launch", "usd": 0.065863, "note": "claude launch with the alias"}

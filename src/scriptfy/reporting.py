@@ -1171,6 +1171,19 @@ def convert_deploy_table(result: dict) -> str:
                 f"less, time {measured['time_reduction_percent']}% less "
                 f"(record {measured['record_id']})"
             )
+        python = view.get("host_python")
+        if python:
+            if python["status"] == "not_declared":
+                lines.append(
+                    "Python: the candidate declares no minimum version; the python3 of this "
+                    "computer was not checked"
+                )
+            else:
+                seen = python["found"] or "unknown"
+                lines.append(
+                    f"Python: needs Python {python['declared']} or newer; the python3 of this "
+                    f"computer is {escape(seen)}: {python['status'].replace('_', ' ')}"
+                )
         if view.get("change") == "update":
             lines += [
                 "",

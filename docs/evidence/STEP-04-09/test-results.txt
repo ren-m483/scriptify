@@ -1,0 +1,37 @@
+STEP 04-09 (temporary) test results, 2026-12-18
+
+[Run]
+1. New tests (all written before the code, RED confirmed first):
+   tests/unit/test_design_section_8_2.py            4 passed  (design 8.2 addition; old hash after removing it)
+   tests/unit/test_min_python.py                   66 passed  (manifest key, probe with fake python3, gate, stops, preview)
+   tests/integration/test_deploy_python_cli.py      8 passed  (real `convert deploy` with the probe faked)
+   tests/unit/test_candidate_python_floor.py       17 passed  (ast.parse feature_version=(3,9), 3.10+ APIs, future import, manifest min_python)
+   tests/security/test_runner_safety.py            +1 test, and one NARROW exception added to an existing safety test (disclosed).
+2. Mutation check of the `src/` change (B): 23 mutations over staging.py, deployment.py, deploy_gate.py, cli.py,
+   hostpython.py, reporting.py; 23/23 killed (first run: 4 survived -> added tests/integration/test_deploy_python_cli.py ->
+   1 survived (deploy_gate `if inspected is not None`) -> killed by the approval-dialog test file in the list; one pattern
+   was stale after `ruff format` and was corrected). Every mutated file was restored byte-identically (sha256 checked).
+3. Candidate in the container: tests/integration/test_candidate_direct_docker.py -> passed (7 cases, outputs unchanged).
+4. Full suite: ~/.venvs/scriptfy/bin/python -m pytest -> 4461 passed (994.34s; run again after the documents were written: 4461 passed in 780.12s), exit 0 (04-08: 4365; +96).
+   The first full run (606 s) had 1 failure: tests/integration/test_policy_documents.py (AT-10-11 named STEP 04-09, which
+   the implementation plan does not have). Fixed by naming the real STEP 04-05 in the row; the test was not changed.
+5. ruff check: All checks passed. ruff format --check: 321 files already formatted.
+6. Fixtures: 105 files, FROZEN.sha256 check 0 failures.
+7. Hashes: design 6e7134e17297b477 (new; old 9aa727b1c6f16c33), plan e191d59a589de861 (unchanged).
+8. `.claude` directories in the repo: 0. Containers left (docker ps -a): 0. world.py check: the original skill is unchanged.
+   ~/.claude/skills: no file changed today (plugin cache files of the app changed by themselves; not touched by this work).
+
+[Real run, new world ~/Projects/scriptfy-e2e-0409] (Claude Code 2.1.333, model sonnet, 50 sessions plus 1 stopped early)
+- 7 original runs (failed 0) -> user `approve validate` -> VALIDATED 7/7, G01-G09 ok.
+- 42 measured sessions (failed 0): READY by time. tokens 23,161 -> 19,686 (-15.00%, 30% not met), wall 17,833 -> 13,334 ms
+  (-25.23%, 20% met), quality 21/21 vs 21/21.
+- deploy preview shows "Python: needs Python 3.9 or newer; the python3 of this computer is 3.9.6: ok"; user `approve deploy`; applied.
+- Claude Code launch (once, after the user's chat approval): ran run.py on host python3 3.9.6; exit 2 "the result file cannot be
+  written" (the --out folder did not exist); answer != expected. FAILED (AT-0409-11). Not repeated.
+- AI-less run in the container: result equals expected, 0 tokens. user `approve rollback`; rollback ok; second rollback exit 6.
+- Spend (USD): this STEP 1.7347 measured (originals 0.2772, benchmark 1.3916, launch 0.0659) + 0.50 booked as an upper bound for a stopped
+  session + 1.7822 carried from 04-07/04-08 = 4.0169 of the 8 USD limit.
+
+[Not run]
+- Option C (validation in a container of the minimum Python): needs an image pull (a separate approval).
+- Any run on the real ~/.claude, publishing, auto-run registration. STEP 05-01 and later.

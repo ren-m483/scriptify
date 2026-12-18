@@ -56,6 +56,8 @@ MANIFEST_KEYS = (
 RUNTIME_KEYS = (
     "language", "version", "entry", "command", "timeout_seconds", "stdout_max_bytes",
 )  # fmt: skip
+OPTIONAL_RUNTIME_KEYS = ("min_python",)  # the oldest Python the candidate says it needs
+_MIN_PYTHON = re.compile(r"^3\.(?:[89]|1[0-9])\Z")
 INPUT_PLACEHOLDERS = ("{input}", "{input_path}")  # exactly one: the request file or the input file
 PLACEHOLDERS = (*INPUT_PLACEHOLDERS, "{output_dir}")
 SKILL_KEYS = ("name", "description")
@@ -291,11 +293,18 @@ def _int_problem(value, name: str, high: int) -> list[str]:
     return []
 
 
+def _min_python_ok(value) -> bool:
+    return isinstance(value, str) and _MIN_PYTHON.match(value) is not None
+
+
 def _runtime_problems(runtime, document: dict) -> list[str]:
     if not isinstance(runtime, dict):
         return ["runtime must be an object"]
     found = [f"runtime: missing key {k}" for k in RUNTIME_KEYS if k not in runtime]
-    found += [f"runtime: unknown key {_show(k, 40)}" for k in runtime if k not in RUNTIME_KEYS]
+    allowed = RUNTIME_KEYS + OPTIONAL_RUNTIME_KEYS
+    found += [f"runtime: unknown key {_show(k, 40)}" for k in runtime if k not in allowed]
+    if "min_python" in runtime and not _min_python_ok(runtime["min_python"]):
+        found.append("runtime.min_python must be a version such as 3.9 (3.8 or newer)")
     if runtime.get("language") != "python":
         found.append("runtime.language must be python")
     if runtime.get("version") != document["contract"]["dependencies"]["runtime"]:
@@ -413,7 +422,7 @@ def inspect(folder: Path | str, record: dict, original_files=()) -> dict:
     alias = document["deploy"]["alias"]
     problems: list[str] = []
     result = {"problems": problems, "problems_total": 0, "files": [], "candidate_hash": None,
-              "sealed": False, "static": None}  # fmt: skip
+              "sealed": False, "static": None, "min_python": None}  # fmt: skip
     try:
         info = os.lstat(folder)
     except OSError:
@@ -490,6 +499,9 @@ def inspect(folder: Path | str, record: dict, original_files=()) -> dict:
             problems.append("manifest: must be a JSON object")
         else:
             manifest = data
+            runtime = data.get("runtime")
+            if isinstance(runtime, dict) and _min_python_ok(runtime.get("min_python")):
+                result["min_python"] = runtime["min_python"]
             actual = {r for r in present if r != MANIFEST}
             problems += _manifest_problems(data, record, actual)
     elif MANIFEST in raws:
